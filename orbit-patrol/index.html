@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Patrol</title><meta name="claude:search" content="Orbit Patrol is an arcade space shooter where up to four local pilots steer flying birds, dodge enemy fire and fight waves of space creatures and bosses across 12 stages. Drag or use the keyboard to move and shoot, collect food for missiles and boxes for weapon upgrades. A bright cartoon shoot-em-up in the style of classic vertical shooters.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Patrol</title><meta name="claude:search" content="Orbit Patrol is an arcade space shooter where up to four local pilots steer flying birds, together on one device or online with a room code, dodge enemy fire and fight waves of space creatures and bosses across 12 stages. Drag or use the keyboard to move and shoot, collect food for missiles and boxes for weapon upgrades. A bright cartoon shoot-em-up in the style of classic vertical shooters.">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -87,6 +87,20 @@ summary{color:#ffc979;font-weight:bold;cursor:pointer}p{margin:7px 0}
 #kit #kitPower{grid-template-columns:repeat(6,1fr)}
 #kit button,#kit select{padding:0 1px;font-size:12px;height:32px}
 #kitRead{font:12px monospace;color:#9affea}
+#online{flex-wrap:wrap}
+#roomCode{flex:1;width:0;height:42px;border:1px solid #42547a;border-radius:10px;background:#0e1a33;color:#fff;font:700 16px system-ui;padding:0 10px;text-transform:uppercase;letter-spacing:2px;user-select:text;-webkit-user-select:text}
+#roomCode:focus-visible{outline:2px solid #ffce70}
+#host{background:#2b2350;color:#ffd98a;border-color:#7d63c9}
+#netInfo{margin:0;color:#9affea;font:600 12px system-ui;overflow-wrap:anywhere}
+#remote{position:fixed;inset:0;background:#040820;z-index:9;touch-action:none}
+#feed{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;background:#040820}
+#remoteBar{position:absolute;left:0;right:0;top:max(4px,env(safe-area-inset-top));display:flex;gap:6px;align-items:center;justify-content:space-between;padding:0 max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));pointer-events:none}
+#remoteBar>*{pointer-events:auto}
+#remoteStatus{flex:1;text-align:center;color:#ffe5ab;font:600 12px system-ui;text-shadow:0 1px 3px #000;pointer-events:none}
+#remoteSeat{font:900 18px system-ui;min-width:36px;text-align:center}
+#remote button{height:36px;font-size:13px;background:#430c1bc9;border-color:#ffadad55}
+#remotePad{position:absolute;bottom:max(6px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left));display:flex;gap:6px}
+#remote #rMissile{color:#ffdb8b}
 </style></head><body>
 <main>
 <canvas width="1067" height="600"></canvas>
@@ -124,12 +138,15 @@ summary{color:#ffc979;font-weight:bold;cursor:pointer}p{margin:7px 0}
 <div class="row"><select id="pick" aria-label="Select boss"></select><button id="fight">Fight boss</button></div>
 <div id="sound" class="row"><button id="music"></button><button id="sfx"></button></div>
 <div class="row"><button id="loadAssets" type="button">Load Asfoor Files (0/10)</button><input id="assetPicker" type="file" multiple accept="image/*,audio/*" hidden></div>
+<div class="row" id="online"><button id="host" type="button">Host online</button><input id="roomCode" aria-label="Room code" placeholder="Code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="join" type="button">Join</button></div>
+<div class="row"><p id="netInfo" hidden aria-live="polite"></p><button id="copyLink" type="button" hidden>Copy invite</button></div>
 <p id="storage" hidden>Storage restricted. Saves or audio settings may last only for this tab.</p>
 <details id="help"><summary>Controls &amp; rewards</summary>
 <p>Hold and drag to move and fire. Start each touch in its pilot’s equal lane from left to right. Drag freely across lanes. Tap the weapon name to switch.</p>
 <p><b>P1</b> · WASD + Space · Q switches weapons<br><b>P2</b> · Arrows + Shift · / switches weapons<br><b>P3</b> · IJKL + U · O switches weapons<br><b>P4</b> · TFGH + R · Y switches weapons</p>
 <p>Tap the rocket, right-click or press B or Enter to launch a missile. Press P to pause or resume. Use 1–4 to pause as a specific pilot or tap the P button by Pause to change pilots. Two pauses per pilot per stage. Choose your pilot beside the pause timer. Teammates can resume after 10 seconds.</p>
 <p>Collect 50 food for a shared missile. Each serving earns 250 points. Coins award 100, 1,000 or 10,000. Gifts and Atoms earn 1,500. Kill points scale with difficulty and split by damage. Each surviving bird earns 5,000 per wave and 25,000 per boss clear. Every 200,000 personal points earns one life and 10,000 bonus points.</p>
+<p><b>Online</b> · One player taps Host online and shares the room code or invite link. Friends type the code and tap Join on their own phone or computer. The host’s screen is streamed to everyone and each friend flies their own bird. Keep the host’s game open on screen.</p>
 <p>Down pilots stay in the squad. Give one spare life or skip until the next wave. The next earned life goes to the longest-waiting pilot. The scorer keeps the bonus.</p>
 <p id="testHelp">Wave Jump runs a test mission. Select Boss to fight the boss of that wave’s stage. Practice keeps campaign saves unchanged.</p><p>Take a break saves your pilot progress and restarts the current round when you return. Continue loads this device’s squad save with the selected number of pilots.</p>
 <p>Crack supply crates for wingmen. Their charge bars show remaining ammo. A third wingman replaces the oldest.</p><p>Matching boxes and violet Atoms add one level. Switch weapons without losing power. Level 10 is full strength. Every extra level absorbs one death penalty. Losing a life costs one level, down to level 1.</p>
@@ -142,6 +159,11 @@ summary{color:#ffc979;font-weight:bold;cursor:pointer}p{margin:7px 0}
 <div role="status" id="notice"  hidden></div>
 <div role="alert" id="status">Waiting for JavaScript. If this stays visible, open the file in a browser with JavaScript enabled.</div>
 </main>
+<div id="remote" hidden><video id="feed" autoplay muted playsinline></video>
+<div id="remoteBar"><b id="remoteSeat">…</b><span id="remoteStatus"></span><button id="rPause" type="button">Pause</button><button id="rLeave" type="button">Leave</button></div>
+<div id="remotePad"><button id="rMissile" type="button">Missile</button><button id="rWeapon" type="button">Weapon</button></div>
+</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 function showGameError(err,line,column){
  var panel=document.getElementById('status');
@@ -1568,6 +1590,7 @@ window.addEventListener('resize',resize)
 window.addEventListener('orientationchange',()=>setTimeout(resize,200))
 let last=performance.now()
 function frame(now){
+ if(remoteView){requestAnimationFrame(frame);return}
  try{
   let d=Math.max(0,Math.min(.04,(now-last)/1000));last=now
   if(mode==='countdown'){advanceCountdown(now);d=0}
@@ -3179,6 +3202,187 @@ function collide(p){
  for(const a of bullets)if(a.y<630&&(!a.zones||outsideZones(p.x,a.zones))&&contact(a,p.x,p.y,false,p)){a.y=800;damage(p);return true}
  for(const a of beams)if(a.t<.47&&touchesBeam(p,a)){damage(p);return true}
  return false
+}
+// Online play: the host runs the game and streams the canvas; guests send their pilot's input.
+const NET={peer:null,conn:null,guests:new Map(),room:'',stream:null,slot:-1}
+const ROOM_PREFIX='orbitpatrol-room-'
+function roomCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function inviteLink(){return location.href.split('#')[0]+'#join-'+NET.room}
+function netInfo(text){const n=$('#netInfo');n.textContent=text;n.hidden=!text}
+function seatText(){
+ const seats=[...NET.guests.values()].map(g=>'P'+(g.slot+1)).sort()
+ return 'Room '+NET.room+' · You are P1'+(seats.length?' · '+seats.join(', ')+' connected':' · Waiting for friends')
+}
+function hostRoom(){
+ if(remoteView)return
+ if(NET.peer&&NET.room){netInfo(seatText());return}
+ if(!window.Peer){netInfo('Online mode needs an internet connection. Reload the page and try again.');return}
+ const room=roomCode(),peer=new Peer(ROOM_PREFIX+room)
+ NET.peer=peer;NET.room=room
+ netInfo('Opening room…')
+ peer.on('open',()=>{netInfo(seatText());$('#copyLink').hidden=false;$('#host').textContent='Room '+room})
+ peer.on('error',e=>{
+  if(e.type==='unavailable-id'){peer.destroy();NET.peer=null;NET.room='';hostRoom();return}
+  if(e.type!=='peer-unavailable')netInfo('Online error: '+e.type)
+ })
+ peer.on('disconnected',()=>{try{peer.reconnect()}catch(err){}})
+ peer.on('connection',conn=>{
+  conn.on('open',()=>{
+   const used=new Set([...NET.guests.values()].map(g=>g.slot))
+   let slot=1
+   while(used.has(slot))slot++
+   if(slot>3){conn.send({t:'full'});setTimeout(()=>conn.close(),400);return}
+   const guest={conn,slot,call:null}
+   NET.guests.set(conn.peer,guest)
+   conn.send({t:'hello',slot})
+   if(!NET.stream)NET.stream=canvas.captureStream(30)
+   guest.call=peer.call(conn.peer,NET.stream)
+   seatPilots()
+   notifyGame('P'+(slot+1)+' joined online')
+  })
+  conn.on('data',m=>guestInput(conn.peer,m))
+  conn.on('close',()=>dropGuest(conn.peer))
+  conn.on('error',()=>dropGuest(conn.peer))
+ })
+}
+function seatPilots(){
+ const need=1+Math.max(0,...[...NET.guests.values()].map(g=>g.slot))
+ if(need>count){
+  choose(need)
+  if((mode==='play'||mode==='paused')&&players.length<need)applyTeam()
+ }
+ if(!$('#netInfo').hidden||mode==='ready')netInfo(seatText())
+}
+function dropGuest(id){
+ const g=NET.guests.get(id)
+ if(!g)return
+ lift('net'+id)
+ for(const k of bindings[g.slot])keys.delete(k)
+ const p=players[g.slot]
+ if(p){p.trigger=false;p.input.hold=false}
+ try{g.call&&g.call.close()}catch(err){}
+ NET.guests.delete(id)
+ notifyGame('P'+(g.slot+1)+' left the room')
+ netInfo(seatText())
+}
+const KEY_INDEX={left:0,right:1,up:2,down:3,fire:4,switch:5}
+function guestInput(id,m){
+ const g=NET.guests.get(id)
+ if(!g||!m)return
+ const p=players[g.slot]
+ if(m.t==='pause'){
+  if(mode==='play')requestPause(g.slot)
+  else if(mode==='paused')resumeGame(g.slot)
+  return
+ }
+ if(!p||mode!=='play')return
+ if(m.t==='down'){
+  if(!p.hp||p.input.hold)return
+  sound.unlock()
+  drags.set('net'+id,{p,x:m.x,y:m.y,net:true})
+  p.input.hold=true;p.trigger=true;fire(p)
+ }else if(m.t==='move'){
+  const a=drags.get('net'+id)
+  if(!a)return
+  const rect=canvas.getBoundingClientRect()
+  a.p.input.mx+=(m.x-a.x)*960
+  a.p.input.my+=(m.y-a.y)*rect.height*600/fieldHeight
+  a.x=m.x;a.y=m.y
+ }else if(m.t==='up')lift('net'+id)
+ else if(m.t==='weapon')cycle(p)
+ else if(m.t==='missile')launchMissile()
+ else if(m.t==='key'&&m.k in KEY_INDEX){
+  const name=bindings[g.slot][KEY_INDEX[m.k]]
+  if(m.k==='switch'){if(m.down)cycle(p);return}
+  if(m.down){
+   keys.add(name)
+   if(m.k==='fire'&&p.hp){sound.unlock();p.trigger=true;fire(p)}
+  }else{
+   keys.delete(name)
+   if(m.k==='fire'&&!p.input.hold)p.trigger=false
+  }
+ }
+}
+
+// Guest side
+let remoteView=false
+function remoteStatus(text){$('#remoteStatus').textContent=text}
+function joinRoom(raw){
+ const room=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'')
+ if(room.length<4){netInfo('Type the 5-letter room code from the host.');$('#roomCode').focus();return}
+ if(NET.peer&&NET.room){netInfo('You are hosting room '+NET.room+'. Reload the page to join another room.');return}
+ if(!window.Peer){netInfo('Online mode needs an internet connection. Reload the page and try again.');return}
+ remoteView=true;release();stopAsfoor()
+ $('main').hidden=true;$('#remote').hidden=false
+ remoteStatus('Connecting to room '+room+'…')
+ const peer=new Peer()
+ NET.peer=peer
+ peer.on('open',()=>{
+  const conn=peer.connect(ROOM_PREFIX+room,{reliable:true})
+  NET.conn=conn
+  conn.on('open',()=>remoteStatus('Connected · waiting for the host’s screen'))
+  conn.on('data',m=>{
+   if(m&&m.t==='hello'){NET.slot=m.slot;remoteStatus('You are P'+(m.slot+1)+' · Drag on the screen to fly and fire');$('#remoteSeat').textContent='P'+(m.slot+1);$('#remoteSeat').style.color=colors[m.slot]}
+   if(m&&m.t==='full')remoteStatus('This room already has 4 pilots.')
+  })
+  conn.on('close',()=>remoteStatus('The host closed the room.'))
+ })
+ peer.on('call',call=>{
+  call.answer()
+  call.on('stream',s=>{const v=$('#feed');v.srcObject=s;const r=v.play();if(r&&r.catch)r.catch(()=>{})})
+ })
+ peer.on('error',e=>remoteStatus(e.type==='peer-unavailable'?'Room '+room+' was not found. Check the code with the host.':'Online error: '+e.type))
+}
+function send(m){if(NET.conn&&NET.conn.open)NET.conn.send(m)}
+function feedPoint(e){
+ const v=$('#feed'),r=v.getBoundingClientRect(),vw=v.videoWidth||16,vh=v.videoHeight||9
+ const s=Math.min(r.width/vw,r.height/vh),w=vw*s,h=vh*s
+ return {x:(e.clientX-r.left-(r.width-w)/2)/w,y:(e.clientY-r.top-(r.height-h)/2)/h}
+}
+let touchId=null
+const feed=$('#feed')
+feed.addEventListener('pointerdown',e=>{
+ e.preventDefault()
+ if(touchId!=null)return
+ touchId=e.pointerId
+ try{feed.setPointerCapture(e.pointerId)}catch(err){}
+ send({t:'down',...feedPoint(e)})
+})
+feed.addEventListener('pointermove',e=>{if(e.pointerId===touchId)send({t:'move',...feedPoint(e)})})
+for(const type of ['pointerup','pointercancel','lostpointercapture'])feed.addEventListener(type,e=>{
+ if(e.pointerId!==touchId)return
+ touchId=null;send({t:'up'})
+})
+feed.oncontextmenu=e=>e.preventDefault()
+$('#rWeapon').onclick=()=>send({t:'weapon'})
+$('#rMissile').onclick=()=>send({t:'missile'})
+$('#rPause').onclick=()=>send({t:'pause'})
+$('#rLeave').onclick=()=>{try{NET.peer&&NET.peer.destroy()}catch(err){};location.hash='';location.reload()}
+const GUEST_KEYS={a:'left',arrowleft:'left',d:'right',arrowright:'right',w:'up',arrowup:'up',s:'down',arrowdown:'down',' ':'fire',q:'switch'}
+function guestKey(e,down){
+ if(!remoteView)return
+ const k=keyName(e)
+ if(down&&!e.repeat&&(k==='b'||k==='enter'))send({t:'missile'})
+ else if(down&&!e.repeat&&(k==='p'||k==='escape'))send({t:'pause'})
+ else if(GUEST_KEYS[k]&&!(down&&e.repeat))send({t:'key',k:GUEST_KEYS[k],down})
+ else return
+ e.preventDefault();e.stopImmediatePropagation()
+}
+window.addEventListener('keydown',e=>guestKey(e,true),true)
+window.addEventListener('keyup',e=>guestKey(e,false),true)
+
+$('#host').onclick=hostRoom
+$('#join').onclick=()=>joinRoom($('#roomCode').value)
+$('#roomCode').onkeydown=e=>{if(e.key==='Enter')joinRoom($('#roomCode').value)}
+$('#copyLink').onclick=()=>{
+ const link=inviteLink()
+ const done=()=>netInfo(seatText()+' · Invite link copied')
+ const fail=()=>netInfo(seatText()+' · Invite: '+link)
+ try{navigator.clipboard.writeText(link).then(done,fail)}catch(err){fail()}
+}
+{
+ const m=location.hash.match(/^#join-([A-Za-z0-9]{4,8})$/)
+ if(m){$('#roomCode').value=m[1].toUpperCase();setTimeout(()=>joinRoom(m[1]),50)}
 }
 initFlightMenu()
 bakeFeather()
