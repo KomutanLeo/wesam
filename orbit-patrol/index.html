@@ -163,7 +163,10 @@ summary{color:#ffc979;font-weight:bold;cursor:pointer}p{margin:7px 0}
 <div id="remoteBar"><b id="remoteSeat">…</b><span id="remoteStatus"></span><button id="rPause" type="button">Pause</button><button id="rLeave" type="button">Leave</button></div>
 <div id="remotePad"><button id="rMissile" type="button">Missile</button><button id="rWeapon" type="button">Weapon</button></div>
 </div>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// Loaded from script so page previewers that drop external script tags still get it.
+(function(){var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';s.async=true;document.head.appendChild(s)})()
+</script>
 <script>
 function showGameError(err,line,column){
  var panel=document.getElementById('status');
@@ -3213,6 +3216,15 @@ function seatText(){
  const seats=[...NET.guests.values()].map(g=>'P'+(g.slot+1)).sort()
  return 'Room '+NET.room+' · You are P1'+(seats.length?' · '+seats.join(', ')+' connected':' · Waiting for friends')
 }
+function withPeer(fn){
+ if(window.Peer)return fn()
+ netInfo('Loading online mode…')
+ let tries=0
+ const wait=setInterval(()=>{
+  if(window.Peer){clearInterval(wait);fn()}
+  else if(++tries>150){clearInterval(wait);netInfo('Online mode needs an internet connection. Reload the page and try again.')}
+ },100)
+}
 function hostRoom(){
  if(remoteView)return
  if(NET.peer&&NET.room){netInfo(seatText());return}
@@ -3371,9 +3383,9 @@ function guestKey(e,down){
 window.addEventListener('keydown',e=>guestKey(e,true),true)
 window.addEventListener('keyup',e=>guestKey(e,false),true)
 
-$('#host').onclick=hostRoom
-$('#join').onclick=()=>joinRoom($('#roomCode').value)
-$('#roomCode').onkeydown=e=>{if(e.key==='Enter')joinRoom($('#roomCode').value)}
+$('#host').onclick=()=>withPeer(hostRoom)
+$('#join').onclick=()=>withPeer(()=>joinRoom($('#roomCode').value))
+$('#roomCode').onkeydown=e=>{if(e.key==='Enter')withPeer(()=>joinRoom($('#roomCode').value))}
 $('#copyLink').onclick=()=>{
  const link=inviteLink()
  const done=()=>netInfo(seatText()+' · Invite link copied')
@@ -3382,7 +3394,7 @@ $('#copyLink').onclick=()=>{
 }
 {
  const m=location.hash.match(/^#join-([A-Za-z0-9]{4,8})$/)
- if(m){$('#roomCode').value=m[1].toUpperCase();setTimeout(()=>joinRoom(m[1]),50)}
+ if(m){$('#roomCode').value=m[1].toUpperCase();withPeer(()=>joinRoom(m[1]))}
 }
 initFlightMenu()
 bakeFeather()
