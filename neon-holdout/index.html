@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* The canvas and HUD keep screen directions in every language. Only the words inside them read right to left. */
 canvas,#hud{direction:ltr}
-[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#rotate,#dash span){direction:rtl}
+[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#mut,#rotate,#dash span){direction:rtl}
 :is(#time,#hpText,#final,#adCount,#tally dd){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.25} /* spacing would break joined letters */
 [dir=rtl] #adFill{transform-origin:100% 50%}
@@ -75,7 +75,6 @@ canvas,#hud{direction:ltr}
   #time{font-size:25px}#wave{font-size:13px}
   #bossBar{display:flex;align-items:center;gap:10px;margin-top:0;font-size:13px}
   #bossTrack{flex:1;height:11px;margin:0}
-  #toast{margin-top:6px;font-size:18px}#toast span{font-size:13px}
 }
 /* Left-Handed: everything mirrored */
 [data-layout=left] #vitals{grid-column:3;justify-items:end}
@@ -106,12 +105,28 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #bossTrack::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#0d0f1a calc(12.5% - 2px) 12.5%)}
 #toast{margin-top:14px;text-align:center;font-weight:800;font-size:22px;line-height:1.3;color:var(--ink);text-shadow:0 0 12px #0d0f1a,0 0 4px #0d0f1a;opacity:0;transition:opacity .35s}
 #toast span{display:block;font-size:15px;font-weight:600;color:var(--gold)}
+#toast span:empty{display:none}
+#toast span+span{color:var(--dim)}
+/* Active wave mutator. layout() keeps its place free. */
+#mut{display:flex;align-items:center;gap:6px;width:max-content;max-width:216px;height:24px;margin:4px auto 0;padding:0 9px;border-radius:6px;border:1px solid var(--c);background:#0d0f1acc;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+#mut svg{flex:none;width:15px;height:15px;color:var(--c)}
+#mut.next{border-style:dashed;color:var(--dim)}
+/* Small screens: one step smaller, and without the third line, which the scrap counter shows too */
+@media (max-width:480px){#toast{margin-top:8px;font-size:19px;line-height:1.2}#toast span{font-size:14px}}
+@media (max-width:480px) and (max-height:700px){#toast{margin-top:4px;font-size:min(17px,5vw)}#toast span{font-size:13px}#toast span+span{display:none}}
+@media (max-height:460px) and (orientation:landscape){#toast{margin-top:4px;font-size:18px}#toast span{font-size:13px}#toast span+span{display:none}#mut{height:22px;margin-top:3px;font-size:12px}}
+/* Milestones and notes on menus. In play they use #toast. */
+#notice{position:absolute;left:50%;top:calc(var(--xpH) + 60px);transform:translate(-50%,-10px);width:max-content;max-width:min(380px,calc(100% - 24px));padding:9px 18px;border-radius:12px;background:#262c50;border:1px solid var(--gold);box-shadow:0 6px 24px #000a;text-align:center;font-weight:800;font-size:16px;line-height:1.3;opacity:0;transition:opacity .25s,transform .25s}
+#notice span{display:block;font-size:14px;font-weight:600;color:var(--gold)}
+#notice.on{opacity:1;transform:translate(-50%,0)}
+[dir=rtl] #notice{direction:rtl}
+@media (orientation:landscape) and (max-height:500px){#notice{top:var(--xpH);max-width:min(380px,calc(100% - 320px - 2*max(env(safe-area-inset-left),env(safe-area-inset-right))));font-size:14px;padding:7px 14px}#notice span{font-size:13px}}
 #toast.on{opacity:1}
 
 /* The HUD stays above the screens so mute always works; the rest of it steps back */
-body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#clock,#bossBar){opacity:.35}
+body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#clock,#bossBar,#mut){opacity:.35}
 body:not([data-state=play]):not([data-state=dying]) #toast{opacity:0}
-body[data-state=levelup] :is(#clock,#bossBar){opacity:0!important} /* the heading goes there */
+body[data-state=levelup] :is(#clock,#bossBar,#mut){opacity:0!important} /* the heading goes there */
 
 /* Screens */
 .screen:focus{outline:none}
@@ -209,6 +224,22 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #tabs button[aria-selected=true]{background:#2c3357;color:var(--ink)}
 .mk{display:inline-block;margin-inline-start:7px;padding:0 7px;border-radius:5px;background:var(--c);color:#0d0f1a;font-size:13px;line-height:20px;font-weight:800;vertical-align:2px;white-space:nowrap}
 #skins:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,820px)}
+#miles:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;width:min(100%,820px)}
+.mile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:start}
+[dir=rtl] .mile{padding:9px 10px 9px 14px}
+.medal{display:grid;place-items:center;width:44px;height:48px;background:#2c3357;color:var(--dim);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.medal svg{width:24px;height:24px}
+.mile strong{display:block;font-size:16px;line-height:1.25}
+.mile .now{display:block;color:var(--dim);font-size:13px;line-height:1.35}
+.mile .count{white-space:nowrap}
+.track{height:5px;margin-top:6px;border-radius:3px;background:#2c3357;overflow:hidden}
+.track i{display:block;height:100%;background:var(--c)}
+.mile .pay{display:grid;justify-items:end;gap:2px;font-weight:800;font-size:15px}
+.mile .pay svg{width:15px;height:15px}
+.mile.done{border-color:var(--c)}
+.mile.done .medal{background:var(--c);color:#0d0f1a}
+.mile.done .scrap{color:var(--dim)}
+.mile .got{font-size:13px;color:var(--mint)}
 .skin{display:grid;gap:4px;justify-items:center;padding:8px 10px 10px;border-radius:12px;background:var(--panel);border:2px solid var(--line)}
 .skin.on{border-color:var(--c)}
 .skin canvas{position:static;width:100%;max-width:130px;height:auto;aspect-ratio:130/96}
@@ -220,6 +251,7 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 .skin button:disabled{background:none;color:var(--dim);cursor:default}
 .skin .scrap{color:inherit}
 #cards .pips{justify-content:center;width:100%}
+@media (max-width:480px){#tabs{width:100%}#tabs button{flex:1 1 auto;padding:0 6px;font-size:14px;line-height:1.2}}
 @media (max-width:620px){#cards .pips{justify-content:flex-start}#hangar .inner{gap:12px}#skins:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Dash */
@@ -253,8 +285,23 @@ body:not([data-state=play]) #dash{display:none}
 .pair button{min-height:48px;padding:4px 8px;border-radius:10px;border:1px solid #6a75b5;background:#262c50;font-weight:700;font-size:15px;line-height:1.2}
 .pair button:active{background:#39406b}
 @media (max-height:800px) and (orientation:landscape){#opts{grid-template-columns:1fr 1fr;gap:12px 24px;width:min(100%,820px)}#opts legend{padding-bottom:5px;font-size:15px}#opts .hint{font-size:13px}.seg span{min-height:44px}.full{grid-column:1/-1}}
-body[data-panel] .screen:not(#settings,#customize){visibility:hidden}
-body[data-panel=settings] #hud *{visibility:hidden!important}
+body[data-panel] .screen:not(#settings,#customize,#backup){visibility:hidden}
+body[data-panel]:not([data-panel=customize]) #hud *{visibility:hidden!important}
+
+/* Export and import */
+#backup{background:rgba(7,9,18,.95)}
+#backup .inner{width:min(100%,560px);gap:14px}
+#saveText{width:100%;height:clamp(84px,30vh,210px);padding:10px 12px;border-radius:10px;border:1px solid #6a75b5;background:#10142a;color:var(--ink);font:500 16px/1.4 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;resize:none;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#saveText:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#backup .pair{width:100%}
+#backup .pair button{min-height:52px;font-size:16px}
+#saveDo.sure{background:var(--gold);border-color:var(--gold);color:#231c00}
+#saveNote{min-height:2.7em;font-size:15px;line-height:1.35;color:var(--dim)}
+#saveNote.good{color:var(--mint)}
+#saveNote.bad{color:#ff8fa1}
+
+/* Quality Low: no glow or soft shadows. The outlines that keep text readable over the field stay. */
+[data-quality=low] :is(h1,h2,.go,#xpFlash,#notice,#cards button){text-shadow:none!important;box-shadow:none!important}
 
 /* Customize Positions: the real HUD is shown, and the two movable parts can be dragged */
 #customize{background:none;pointer-events:none}
@@ -265,6 +312,7 @@ body[data-panel=settings] #hud *{visibility:hidden!important}
 #custText{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:min(270px,80vw);text-align:center;font-size:15px;font-weight:600;line-height:1.35;pointer-events:none;text-shadow:0 0 6px #0d0f1a,0 0 3px #0d0f1a}
 body[data-panel=customize] :is(#bar,#xp){visibility:visible!important}
 body[data-panel=customize] :is(#vitals,#clock){opacity:.6!important}
+body[data-panel=customize] :is(#notice,#mut){visibility:hidden}
 body[data-panel=customize] :is(#dash,#tools button){display:grid!important;place-items:center;opacity:1!important}
 body[data-panel=customize] #dash i{display:none}
 body[data-panel=customize] #tools button{pointer-events:none}
@@ -318,7 +366,9 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
   </div>
   <div id="bossBar" role="progressbar" data-label="bossArmor" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossName" data-t="boss"></span><div id="bossTrack"><div id="bossFill"></div></div></div>
   <button id="dash" type="button" hidden><i></i><span data-t="dash"></span></button>
-  <div id="toast" role="status"><b></b><span></span></div>
+  <div id="mut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></div>
+  <div id="toast" role="status"><b></b><span></span><span></span></div>
+  <div id="notice" role="status"><b></b><span></span></div>
   <div id="rotate" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11v11H3zM8 5h9a3 3 0 0 1 3 3v5M17 10l3 3 3-3"/></svg><span></span></div>
   <div id="tools">
     <button id="gear" type="button" data-label="settings">
@@ -357,16 +407,17 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
 </section>
 
 <section id="paused" class="screen" tabindex="-1" role="dialog" aria-modal="true" data-label="paused" hidden>
-  <div class="inner"><h2 data-t="paused"></h2><div class="row"><button id="resume" class="go" type="button" data-t="resume"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div><button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button></div>
+  <div class="inner"><h2 data-t="paused"></h2><p id="pauseMut" class="hint"></p><div class="row"><button id="resume" class="go" type="button" data-t="resume"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div><button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button></div>
 </section>
 
 <section id="hangar" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hangarTitle" hidden>
   <div class="inner">
     <h2 id="hangarTitle" data-t="hangar"></h2>
     <div id="bank" class="scrap"></div>
-    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button></div>
+    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button><button type="button" role="tab" data-tab="miles" data-t="tabMiles"></button></div>
     <div id="shop"></div>
     <div id="skins"></div>
+    <div id="miles"></div>
     <div class="row"><button id="deploy" class="go" type="button" data-t="play"></button><button id="back" class="go alt" type="button" data-t="back"></button></div>
   </div>
 </section>
@@ -390,8 +441,22 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
       <fieldset><legend data-t="layout"></legend><div class="seg"><label><input type="radio" name="layout" value="default"><span data-t="opt_default"></span></label><label><input type="radio" name="layout" value="left"><span data-t="opt_left"></span></label><label><input type="radio" name="layout" value="compact"><span data-t="opt_compact"></span></label></div><div class="pair"><button id="toCustomize" type="button" data-t="customize"></button><button class="resetLayout" type="button" data-t="reset"></button></div><p id="layoutNote" class="hint" role="status"></p></fieldset>
       <fieldset><legend data-t="orient"></legend><div class="seg"><label><input type="radio" name="orient" value="auto"><span data-t="opt_auto"></span></label><label><input type="radio" name="orient" value="landscape"><span data-t="opt_landscape"></span></label><label><input type="radio" name="orient" value="portrait"><span data-t="opt_portrait"></span></label></div><p id="orientNote" class="hint" role="status"></p></fieldset>
       <fieldset><legend data-t="sound"></legend><div class="seg"><label><input type="radio" name="sound" value="on"><span data-t="opt_on"></span></label><label><input type="radio" name="sound" value="off"><span data-t="opt_off"></span></label></div></fieldset>
+      <fieldset><legend data-t="quality"></legend><div class="seg"><label><input type="radio" name="quality" value="low"><span data-t="opt_low"></span></label><label><input type="radio" name="quality" value="high"><span data-t="opt_high"></span></label><label><input type="radio" name="quality" value="auto"><span data-t="opt_auto"></span></label></div><p id="qualityNote" class="hint" role="status"></p></fieldset>
+      <fieldset><legend data-t="saveData"></legend><div class="pair"><button id="toExport" type="button" data-t="exportSave"></button><button id="toImport" type="button" data-t="importSave"></button></div><p class="hint" data-t="saveHint"></p></fieldset>
     </div>
     <button id="setDone" class="go" type="button" data-t="done"></button>
+  </div>
+</section>
+
+<section id="backup" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="backupTitle" hidden>
+  <div class="inner">
+    <h2 id="backupTitle"></h2>
+    <p id="backupHelp" class="hint"></p>
+    <textarea id="saveText" data-label="saveBox" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <input id="saveFile" type="file" accept=".json,application/json,text/plain" hidden>
+    <p id="saveNote" role="status"></p>
+    <div class="pair"><button id="saveAlt" type="button"></button><button id="saveDo" type="button"></button></div>
+    <button id="backupBack" class="go alt" type="button" data-t="back"></button>
   </div>
 </section>
 
@@ -430,9 +495,9 @@ const store = {
   set(k, v) { try { localStorage.setItem('neonHoldout.' + k, v); } catch { /* private mode: play on without saving */ } }
 };
 /* ---------- Settings ---------- */
-const OPTIONS = { lang:/^ar/i.test(navigator.language) ? ['ar', 'en'] : ['en', 'ar'], stick:['floating', 'fixed'], layout:['default', 'left', 'compact'], orient:['auto', 'landscape', 'portrait'] }; // first one is the default; the language starts as the device's
-const settings = (() => {
-  let saved = {}; try { saved = JSON.parse(store.get('settings')) || {}; } catch { /* unreadable: use the defaults */ }
+const OPTIONS = { lang:/^ar/i.test(navigator.language) ? ['ar', 'en'] : ['en', 'ar'], stick:['floating', 'fixed'], layout:['default', 'left', 'compact'], orient:['auto', 'landscape', 'portrait'], quality:['auto', 'high', 'low'] }; // first one is the default; the language starts as the device's
+function readJson(key) { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } } // an unreadable save starts fresh
+function readSettings(saved) { // keeps only values this version knows
   const out = { pos:{ portrait:{}, landscape:{} } };
   for (const k in OPTIONS) out[k] = OPTIONS[k].includes(saved[k]) ? saved[k] : OPTIONS[k][0];
   // Dragged positions are fractions of the safe area, kept apart for each orientation
@@ -441,7 +506,8 @@ const settings = (() => {
     if (Array.isArray(q) && q.length === 2 && q.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) out.pos[o][id] = q;
   }
   return out;
-})();
+}
+const settings = readSettings(readJson('settings'));
 const saveSettings = () => store.set('settings', JSON.stringify(settings));
 
 let best = Number(store.get('best')) || 0, bestWave = Number(store.get('bestWave')) || 0;
@@ -473,9 +539,23 @@ const damageScale = wave => 1 + .015 * Math.max(0, wave - 10); // so late armor 
 let overclocks = 0; // each one taken in a run raises the XP every later level costs
 const xpNeeded = lvl => Math.floor((5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2) * (1 + .05 * overclocks));
 
+const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
+/* ---------- Wave mutators ----------
+   Every fifth wave brings one, and it stays for MUTATOR_WAVES waves. It never changes a stat: the numbers below are factors
+   read through mod() where they apply, so nothing is left behind when it ends.
+   speed: drones. shot: enemy missiles and plasma. scrap: from kills. hurt: damage you take. dmg: damage you deal.
+   extra: more of one kind on the field, each worth more. */
+const MUTATOR_EVERY = 5, MUTATOR_WAVES = 2, MUTATOR_NOTICE = 5; // the last one is seconds of warning
+const MUTATORS = [
+  { id:'swift',   color:'#ff9a2e', speed:1.18, shot:1.3, scrap:1.6, icon:'M3 6l6 6-6 6M10 6l6 6-6 6M17 6l4 6-4 6' },
+  { id:'salvage', color:'#ffd447', scrap:2, hurt:1.35, icon:SCRAP_ICON },
+  { id:'drones',  color:'#7f9bff', extra:{ kind:'gunship', every:2.6, cap:w => Math.min(9, 3 + Math.floor(w / 6)), scrap:3, xp:1 }, icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3' },
+  { id:'column',  color:'#b06bff', extra:{ kind:'tank', every:3.2, cap:w => Math.min(9, 3 + Math.floor(w / 5)), scrap:2, xp:2 }, icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5' },
+  { id:'core',    color:'#ff6b83', dmg:1.35, hurt:1.35, icon:'M13 2L5 14h6l-1 8 8-12h-6z' }
+];
+
 const label = (el, name, key) => { el.setAttribute('aria-label', name); el.title = key ? tx.key(name, key) : name; };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
 const n1 = v => String(Math.round(v * 10) / 10);
 const pct = v => Math.round(v * 100) + '%';
 const short = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? n1(v / 1e3) + 'k' : v < 1e9 ? n1(v / 1e6) + 'M' : v.toExponential(1);
@@ -519,7 +599,7 @@ const F = {
    Every word the game shows is in this table, with the same keys in both languages. In the page, data-t names the text of an
    element and data-label its spoken label; the script reads the current language through tx.
    ups: [name, text(n)], where text says what taking it now does and n is how many you already have.
-   parts: [name, unit]. skins: [name, description]. */
+   parts: [name, unit]. skins, miles: [name, description]. muts: [name, effect]. */
 const from = (n, a, b) => n ? `${a} → ${b}` : b;
 const I18N = {
   en: {
@@ -533,7 +613,7 @@ const I18N = {
     pause:'Pause', pausedChoose:'Paused while you choose an upgrade', mute:'Mute sound', unmute:'Unmute sound', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'Level ' + n, choose:'Choose an upgrade', chooseKeys:'with 1, 2 or 3', pips:(l, max) => `Level ${l} of ${max}`,
     mk:n => 'Mk ' + (ROMAN[n] || n + 1), overclock:name => 'Overclock ' + name, overclockTo:mk => `Overclock to ${mk}:`, change:(a, b, unit) => `${a} → ${b} ${unit}`,
-    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins & Hulls',
+    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins & Hulls', tabMiles:'Milestones',
     buyPart:(name, cost) => `Upgrade ${name} for ${cost} scrap`, overPart:(name, cost) => `Overclock ${name} for ${cost} scrap`,
     equip:'Equip', equipped:'Equipped', adUnlock:'Watch Ad to Unlock',
     sayEquip:name => 'Equip ' + name, sayEquipped:name => name + ' is equipped', sayAd:name => 'Watch an ad to unlock ' + name, sayBuy:(name, cost) => `Buy ${name} for ${cost} scrap`,
@@ -541,6 +621,35 @@ const I18N = {
     revive:'Watch Ad for Extra Life', revivesLeft:n => `${n} left this run`,
     revived:'Back in the fight', livesLeft:n => n ? `${n} extra ${n === 1 ? 'life' : 'lives'} left this run` : 'No extra lives left this run',
     adTitle:'Simulated ad', adText:'This is a placeholder. A real rewarded ad will play here once an ad service is connected.', adClaim:'Claim reward', adClose:'Close without reward',
+    mutNext:name => 'Next wave: ' + name, mutWave:(n, name) => `Wave ${n}: ${name}`, mutUntil:(name, effect, n) => `${name}: ${effect}. Ends after wave ${n}.`,
+    mileGot:name => 'Milestone: ' + name, milePay:n => `+${n} scrap in the Hangar`, mileCount:(a, b) => `${a} of ${b}`, mileDone:'Done',
+    quality:'Quality', opt_high:'High', opt_low:'Low', lowered:'Quality lowered to Low', loweredWhy:'The game was running slowly. You can change it in Settings.',
+    qualityNote:(q, low) => q === 'high' ? 'Full glow, shadows and particles.' : q === 'low' ? 'Less glow, fewer particles and lower resolution, for slower devices.' : low ? 'Running on Low, because High was slow on this device.' : 'Starts on High and drops to Low if the game stays slow.',
+    saveData:'Save Data', exportSave:'Export Save', importSave:'Import Save', saveHint:'Progress is kept only in this browser. Export a copy before you clear it.', saveBox:'Save text',
+    exportHelp:'This is your whole save: scrap, upgrades, skins, milestones and settings. Copy it or download it as a file.', importHelp:'Paste a save here, or choose the file you downloaded.',
+    copy:'Copy', copied:'Copied.', copyFail:'Copying was blocked. The text is selected, so you can copy it yourself.', download:'Download File', downloaded:'Download started. If no file appears, use Copy instead.',
+    chooseFile:'Choose File', importDo:'Import', importSure:'Replace My Progress', imported:'Save imported', importedSub:n => `${n} scrap in the Hangar`,
+    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestones.`, importReplace:(scrap, w) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.`, importRun:'The paused run will end.',
+    importErr:{ empty:'There is nothing to import yet.', broken:'This text is not complete. Copy the whole save and try again.', other:'This is not a Neon Holdout save.', newer:'This save comes from a newer version of the game.', damaged:'This save is damaged, so nothing was changed.', file:'That file could not be read.' },
+    muts: {
+      swift:['Fast Assault', 'Faster drones and missiles, +60% scrap'],
+      salvage:['Salvage Rush', 'Double scrap, lighter armor: +35% damage'],
+      drones:['Missile Barrage', 'Extra missile drones, each worth 3x scrap'],
+      column:['Armored Column', 'Extra heavy pods, double XP and scrap each'],
+      core:['Unstable Core', '+35% damage dealt, +35% damage taken'],
+    },
+    miles: {
+      flight:['First Aircraft Transform', 'Unlock any aircraft hull'],
+      wave10:['Wave 10 Cleared', 'Clear 10 waves in one run'],
+      wave20:['Wave 20 Cleared', 'Clear 20 waves in one run'],
+      wave30:['Wave 30 Cleared', 'Clear 30 waves in one run'],
+      kills1k:['1,000 Kills', 'Counted over all runs'],
+      kills10k:['10,000 Kills', 'Counted over all runs'],
+      overclock:['Overclock Mk.1', 'Take your first Overclock, in a run or in the Hangar'],
+      bosses:['Dreadnought Breaker', 'Destroy 5 Dreadnoughts'],
+      intercept:['Point Defense', 'Shoot down 100 missiles'],
+      mutators:['Under Pressure', 'Outlast 5 wave mutators'],
+    },
     language:'Language', switchTo:'Switch to Arabic',
     stick:'Joystick Mode', opt_fixed:'Fixed', opt_floating:'Floating',
     layout:'HUD Layout', opt_default:'Default', opt_left:'Left-Handed', opt_compact:'Compact', customize:'Customize Positions', reset:'Reset Layout',
@@ -602,7 +711,7 @@ const I18N = {
     pause:'إيقاف مؤقت', pausedChoose:'اللعبة متوقفة حتى تختار ترقية', mute:'كتم الصوت', unmute:'تشغيل الصوت', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'المستوى ' + n, choose:'اختر ترقية', chooseKeys:'بالمفتاح 1 أو 2 أو 3', pips:(l, max) => `المستوى ${l} من ${max}`,
     mk:n => 'طراز ' + (n + 1), overclock:name => 'تعزيز فائق: ' + name, overclockTo:mk => `تعزيز فائق إلى ${mk}:`, change:(a, b, unit) => `${a} ← ${b} ${unit}`,
-    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر والهياكل',
+    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر والهياكل', tabMiles:'الإنجازات',
     buyPart:(name, cost) => `ترقية ${name} مقابل ${cost} خردة`, overPart:(name, cost) => `تعزيز فائق: ${name} مقابل ${cost} خردة`,
     equip:'استخدام', equipped:'قيد الاستخدام', adUnlock:'شاهد إعلانًا لفتحه',
     sayEquip:name => 'استخدام ' + name, sayEquipped:name => name + ' قيد الاستخدام', sayAd:name => 'شاهد إعلانًا لفتح ' + name, sayBuy:(name, cost) => `شراء ${name} مقابل ${cost} خردة`,
@@ -610,6 +719,35 @@ const I18N = {
     revive:'شاهد إعلانًا لحياة إضافية', revivesLeft:n => `المتبقي في هذه الجولة: ${n}`,
     revived:'عدت إلى القتال', livesLeft:n => n ? `الأرواح الإضافية المتبقية: ${n}` : 'لم تبقَ أرواح إضافية في هذه الجولة',
     adTitle:'إعلان تجريبي', adText:'هذا إعلان مؤقت للتجربة. سيظهر هنا إعلان حقيقي بمكافأة بعد ربط خدمة إعلانات.', adClaim:'استلم المكافأة', adClose:'إغلاق دون مكافأة',
+    mutNext:name => 'الموجة التالية: ' + name, mutWave:(n, name) => `الموجة ${n}: ${name}`, mutUntil:(name, effect, n) => `${name}: ${effect}. ينتهي بعد الموجة ${n}.`,
+    mileGot:name => 'إنجاز: ' + name, milePay:n => `+${n} خردة في الهنغار`, mileCount:(a, b) => `${a} من ${b}`, mileDone:'تم',
+    quality:'الجودة', opt_high:'عالية', opt_low:'منخفضة', lowered:'خُفّضت الجودة إلى منخفضة', loweredWhy:'كانت اللعبة بطيئة. يمكنك تغييرها من الإعدادات.',
+    qualityNote:(q, low) => q === 'high' ? 'توهج وظلال وجسيمات كاملة.' : q === 'low' ? 'توهج أقل وجسيمات أقل ودقة أدنى، للأجهزة الأبطأ.' : low ? 'تعمل بجودة منخفضة لأن العالية كانت بطيئة على هذا الجهاز.' : 'تبدأ بجودة عالية، وتنخفض إذا بقيت اللعبة بطيئة.',
+    saveData:'بيانات الحفظ', exportSave:'تصدير الحفظ', importSave:'استيراد الحفظ', saveHint:'يُحفظ تقدمك في هذا المتصفح فقط. صدّر نسخة قبل أن تمسح بياناته.', saveBox:'نص الحفظ',
+    exportHelp:'هذا حفظك كاملًا: الخردة والترقيات والمظاهر والإنجازات والإعدادات. انسخه أو نزّله كملف.', importHelp:'الصق نص الحفظ هنا، أو اختر الملف الذي نزّلته.',
+    copy:'نسخ', copied:'تم النسخ.', copyFail:'مُنع النسخ التلقائي. النص محدَّد، فيمكنك نسخه بنفسك.', download:'تنزيل ملف', downloaded:'بدأ التنزيل. إذا لم يظهر ملف، فاستخدم النسخ.',
+    chooseFile:'اختيار ملف', importDo:'استيراد', importSure:'استبدال تقدمي', imported:'تم استيراد الحفظ', importedSub:n => `${n} خردة في الهنغار`,
+    importFound:(scrap, w, miles) => `وُجد حفظ: ${scrap} خردة، أفضل موجة ${w}، الإنجازات ${miles}.`, importReplace:(scrap, w) => `سيحل محل ما لديك الآن: ${scrap} خردة، أفضل موجة ${w}.`, importRun:'ستنتهي الجولة المتوقفة.',
+    importErr:{ empty:'لا يوجد ما يمكن استيراده بعد.', broken:'هذا النص غير مكتمل. انسخ الحفظ كاملًا ثم حاول مجددًا.', other:'هذا ليس حفظًا من لعبة معقل النيون.', newer:'هذا الحفظ من إصدار أحدث من اللعبة.', damaged:'هذا الحفظ تالف، فلم يتغير شيء.', file:'تعذّرت قراءة هذا الملف.' },
+    muts: {
+      swift:['هجوم خاطف', 'مسيّرات وصواريخ أسرع، +60% خردة'],
+      salvage:['حمّى الخردة', 'خردة مضاعفة، لكن درعك أخف: +35% ضرر عليك'],
+      drones:['وابل الصواريخ', 'مسيّرات صواريخ إضافية، لكل منها خردة ×3'],
+      column:['رتل مدرّع', 'مدرّعات ثقيلة إضافية، بضعف الخبرة والخردة'],
+      core:['نواة غير مستقرة', '+35% لضررك، و+35% للضرر عليك'],
+    },
+    miles: {
+      flight:['أول تحوّل إلى طائرة', 'افتح أي هيكل طائرة'],
+      wave10:['اجتياز الموجة 10', 'اجتز 10 موجات في جولة واحدة'],
+      wave20:['اجتياز الموجة 20', 'اجتز 20 موجة في جولة واحدة'],
+      wave30:['اجتياز الموجة 30', 'اجتز 30 موجة في جولة واحدة'],
+      kills1k:['1,000 إقصاء', 'تُحسب من كل الجولات'],
+      kills10k:['10,000 إقصاء', 'تُحسب من كل الجولات'],
+      overclock:['التعزيز الفائق الأول', 'خذ أول تعزيز فائق، في جولة أو في الهنغار'],
+      bosses:['محطّم البوارج', 'دمّر 5 بوارج مدرّعة'],
+      intercept:['دفاع نقطي', 'أسقط 100 صاروخ'],
+      mutators:['تحت الضغط', 'اصمد أمام 5 تحوّلات للموجات'],
+    },
     language:'اللغة', switchTo:'التبديل إلى الإنجليزية',
     stick:'وضع عصا التحكم', opt_fixed:'ثابتة', opt_floating:'عائمة',
     layout:'تخطيط الواجهة', opt_default:'افتراضي', opt_left:'لليد اليسرى', opt_compact:'مضغوط', customize:'تخصيص المواضع', reset:'إعادة ضبط التخطيط',
@@ -662,7 +800,7 @@ const I18N = {
   }
 };
 // Inside Arabic text a number like +25% or 5:12 needs its own left-to-right island, or its sign lands on the wrong side
-const islands = v => typeof v === 'string' ? v.replace(/[+−×-]?\d+(?:[.:]\d+)*(?:e\+\d+)?[%kM]?/g, '\u2066$&\u2069')
+const islands = v => typeof v === 'string' ? v.replace(/[+−×-]?\d+(?:[.:,]\d+)*(?:e\+\d+)?[%kM]?/g, '\u2066$&\u2069')
   : typeof v === 'function' ? (...a) => islands(v(...a).replace(/[\u2066\u2069]/g, '')).replace(/→/g, '←') : Array.isArray(v) ? v.map(islands) : Object.fromEntries(Object.entries(v).map(([k, q]) => [k, islands(q)]));
 I18N.ar = islands(I18N.ar);
 let tx = I18N[settings.lang];
@@ -725,16 +863,91 @@ const SKINS = [
 ];
 
 const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
-function readJson(key) { try { return JSON.parse(store.get(key)) || {}; } catch { return {}; } } // an unreadable save starts fresh
-const savedParts = readJson('hangar'), savedSkins = readJson('skins');
+// These take whatever was stored or imported and return only what this version can use
+const readParts = o => Object.fromEntries(PARTS.map(q => [q.id, whole(o[q.id], 9999)]));
+const readOwned = o => ['olive', ...SKINS.map(k => k.id).filter(id => id !== 'olive' && Array.isArray(o.owned) && o.owned.includes(id))];
+const readSkin = o => SKINS.find(k => k.id === o.equipped && owned.has(k.id)) || SKINS[0];
+const readStats = o => Object.fromEntries(STATS.map(k => [k, whole(o.stats?.[k], 1e12)]));
+const readDone = o => MILESTONES.map(m => m.id).filter(id => Array.isArray(o.done) && o.done.includes(id));
+
+/* ---------- Milestones ----------
+   Counted over every run in `stats`, and each one pays its scrap into the Hangar once. */
+const STATS = ['kills', 'bosses', 'intercepts', 'mutators', 'overclocks', 'cleared']; // cleared: most waves cleared in one run
+const CHEVRONS = 'M5 9l7-5 7 5M5 15l7-5 7 5M5 21l7-5 7 5', TARGET = 'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z';
+const MILESTONES = [
+  { id:'wave10',    pay:150,  goal:10,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'kills1k',   pay:300,  goal:1000,  color:'#ff7583', icon:TARGET, count:() => stats.kills },
+  { id:'overclock', pay:250,  goal:1,     color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z', count:() => stats.overclocks },
+  { id:'flight',    pay:500,  goal:1,     color:'#8fd8ff', icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z', count:() => SKINS.filter(k => k.jet && owned.has(k.id)).length },
+  { id:'intercept', pay:250,  goal:100,   color:'#9ff4ff', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', count:() => stats.intercepts },
+  { id:'mutators',  pay:300,  goal:5,     color:'#ff9a2e', icon:'M3 6l6 6-6 6M10 6l6 6-6 6M17 6l4 6-4 6', count:() => stats.mutators },
+  { id:'bosses',    pay:600,  goal:5,     color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
+  { id:'wave20',    pay:500,  goal:20,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'wave30',    pay:1500, goal:30,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'kills10k',  pay:2000, goal:10000, color:'#ff7583', icon:TARGET, count:() => stats.kills }
+];
+const savedSkins = readJson('skins'), savedMiles = readJson('milestones');
 let bank = whole(store.get('scrap'), 1e12);
-const parts = Object.fromEntries(PARTS.map(q => [q.id, whole(savedParts[q.id], 9999)]));
-const owned = new Set(['olive', ...SKINS.map(k => k.id).filter(id => Array.isArray(savedSkins.owned) && savedSkins.owned.includes(id))]);
-let skin = SKINS.find(k => k.id === savedSkins.equipped && owned.has(k.id)) || SKINS[0];
+const parts = readParts(readJson('hangar')), owned = new Set(readOwned(savedSkins)), stats = readStats(savedMiles), done = new Set(readDone(savedMiles));
+let skin = readSkin(savedSkins);
+function catchUp() { // what an older save already proves
+  stats.cleared = Math.max(stats.cleared, bestWave - 1);
+  if (PARTS.some(q => mkOf(parts[q.id], PART_MAX))) stats.overclocks = Math.max(1, stats.overclocks);
+  checkMilestones();
+}
+function checkMilestones() {
+  for (const m of MILESTONES) {
+    if (done.has(m.id) || m.count() < m.goal) continue;
+    done.add(m.id); bank += m.pay; saveProgress(); sfx.play('badge');
+    notify(() => [tx.mileGot(tx.miles[m.id][0]), tx.milePay(m.pay)]);
+    if (state === 'hangar') openHangar();
+  }
+}
 const stat = id => PARTS.find(q => q.id === id).stat(parts[id]);
 function saveProgress() {
   store.set('scrap', bank); store.set('hangar', JSON.stringify(parts));
   store.set('skins', JSON.stringify({ owned:[...owned], equipped:skin.id }));
+  store.set('milestones', JSON.stringify({ done:[...done], stats }));
+}
+// Everything a closed tab could lose. A record is written but not taken over yet, so the end of the run can still announce it.
+const topTime = () => Math.max(best, time), topWave = () => time > 0 ? Math.max(bestWave, wave) : bestWave;
+function flush() {
+  saveProgress();
+  if (topTime() > 0) { store.set('best', topTime().toFixed(2)); store.set('bestWave', topWave()); }
+}
+
+/* ---------- Export and import ----------
+   One JSON object holding every key the game stores. parseSave() only reads. Nothing changes until applySave(), and that
+   replaces the values in memory as well, because the page writes those again when it closes. */
+const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 1, SAVE_LIMIT = 1e5;
+const saveText = () => JSON.stringify({ game:SAVE_GAME, version:SAVE_VERSION, saved:new Date().toISOString(), data:{
+  best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, hangar:parts, skins:{ owned:[...owned], equipped:skin.id },
+  milestones:{ done:[...done], stats }, settings, muted:sfx.muted } });
+function parseSave(text) { // gives { save } or { error }
+  text = text.replace(/^\uFEFF/, '').trim();
+  if (!text) return { error:'empty' };
+  if (text.length > SAVE_LIMIT) return { error:'other' };
+  let o; try { o = JSON.parse(text); } catch { return { error:text[0] === '{' ? 'broken' : 'other' }; }
+  const plain = v => v !== null && typeof v === 'object' && !Array.isArray(v), num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  if (!plain(o) || o.game !== SAVE_GAME || !num(o.version) || !plain(o.data)) return { error:'other' };
+  if (o.version > SAVE_VERSION) return { error:'newer' };
+  const d = o.data, nums = (box, keys) => plain(box) && keys.every(k => box[k] === undefined || num(box[k])), names = v => Array.isArray(v) && v.every(q => typeof q === 'string');
+  const sound = num(d.best) && num(d.bestWave) && num(d.scrap) && nums(d.hangar, PARTS.map(q => q.id)) && plain(d.skins) && names(d.skins.owned)
+    && plain(d.milestones) && names(d.milestones.done) && nums(d.milestones.stats, STATS) && (d.settings === undefined || plain(d.settings));
+  return sound ? { save:d } : { error:'damaged' };
+}
+function applySave(d) {
+  best = Math.min(d.best, 1e7); bestWave = whole(d.bestWave, 1e6); bank = whole(d.scrap, 1e12); time = 0; wave = 1;
+  Object.assign(parts, readParts(d.hangar)); Object.assign(stats, readStats(d.milestones));
+  owned.clear(); for (const id of readOwned(d.skins)) owned.add(id);
+  done.clear(); for (const id of readDone(d.milestones)) done.add(id);
+  skin = readSkin(d.skins);
+  if (d.settings) Object.assign(settings, readSettings({ ...settings, ...d.settings }));
+  if (typeof d.muted === 'boolean' && d.muted !== sfx.muted) sfx.toggle();
+  mutator = coming = null; notices.length = 0;
+  notify(() => [tx.imported, tx.importedSub(bank)]); sfx.play('buy');
+  saveSettings(); flush(); catchUp();
+  stepped = false; applyQuality(); setState('title'); openPanel(null); showLanguage(); // the paused run, if there was one, is over
 }
 
 /* ---------- Rewarded ads ----------
@@ -844,7 +1057,7 @@ function hitRock(q, dmg) {
 }
 const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join() + ')';
 function paintChunk(cx, cy) {
-  const own = chunkAt(cx, cy), scale = Math.min(dpr * zoom, 1.3), el = document.createElement('canvas');
+  const own = chunkAt(cx, cy), scale = Math.min(dpr * zoom, low ? 1 : 1.3), el = document.createElement('canvas');
   el.width = el.height = Math.ceil((CHUNK + 2) * scale);
   const c = el.getContext('2d', { alpha:false }); // opaque: background and grid are baked in, so the ground is painted once a frame
   c.scale(el.width / (CHUNK + 2), el.width / (CHUNK + 2)); c.translate(1 - own.X, 1 - own.Y); c.lineJoin = c.lineCap = 'round';
@@ -896,9 +1109,26 @@ function drawRocks(l, t, r, b) {
 }
 
 /* ---------- Viewport and glow sprites ---------- */
+// Low quality: less glow, a third of the particles, no soft shadows and fewer pixels. The game itself plays the same.
+// Auto starts on High and steps down once, for this visit, when the frame rate stays low.
+const SLOW_FRAME = 35, SLOW_SECONDS = 4; // under about 28 frames a second. Phones that hold 30 to save power are left alone.
+let stepped = false, slowFor = 0, low = settings.quality === 'low';
+function applyQuality() {
+  low = settings.quality === 'low' || settings.quality === 'auto' && stepped;
+  document.body.dataset.quality = low ? 'low' : 'high';
+  spriteScale = 0; resize();
+  if (state === 'hangar') openHangar();
+}
+function watchSpeed() { // once a second in play
+  if (settings.quality !== 'auto' || stepped) return;
+  slowFor = pace > SLOW_FRAME ? slowFor + 1 : 0;
+  if (slowFor < SLOW_SECONDS) return;
+  stepped = true; slowFor = 0; applyQuality(); notify(() => [tx.lowered, tx.loweredWhy]);
+}
 let vw = 0, vh = 0, vl = 0, vt = 0, dpr = 1, zoom = 1, spriteScale = 0, resizeDue = false, sprites = {};
 // shadowBlur is costly per frame, so each shape is blurred once here and then stamped.
 function glowSprite(r, blur, color, trace, fill, line = 2.5) {
+  if (low) blur *= .35;
   const scale = dpr * zoom, half = r + blur * 1.6 + 3;
   const el = document.createElement('canvas');
   el.width = el.height = Math.ceil(half * 2 * scale);
@@ -914,7 +1144,7 @@ function sprite(half, paint) {
   el.width = el.height = Math.ceil(half * 2 * scale);
   const c = el.getContext('2d');
   c.translate(el.width / 2, el.height / 2); c.scale(scale, scale); c.lineJoin = 'round';
-  paint(c, (color, blur) => { c.shadowColor = color || 'transparent'; c.shadowBlur = blur ? blur * scale : 0; });
+  paint(c, (color, blur) => { c.shadowColor = color || 'transparent'; c.shadowBlur = blur ? blur * scale * (low ? .35 : 1) : 0; });
   return { el, half:el.width / 2 / scale };
 }
 // Hit flash: the same machine nearly whited out, so its plating still shows through
@@ -1135,7 +1365,7 @@ function resize() {
   vl = v && !first ? Math.round(v.offsetLeft) : 0; vt = v && !first ? Math.round(v.offsetTop) : 0;
   const css = document.documentElement.style;
   css.setProperty('--vw', vw + 'px'); css.setProperty('--vh', vh + 'px'); css.setProperty('--vl', vl + 'px'); css.setProperty('--vt', vt + 'px');
-  dpr = clamp(devicePixelRatio || 1, 1, 2); // above 2x the extra pixels cost frames and are hard to see
+  dpr = clamp(devicePixelRatio || 1, 1, low ? 1.25 : 2); // above 2x the extra pixels cost frames and are hard to see
   zoom = clamp(Math.min(vw, vh) / 640, vw > vh ? .56 : .62, 1.3); // short landscape phones see a little more ground above and below
   const w = Math.round(vw * dpr), h = Math.round(vh * dpr);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -1223,6 +1453,9 @@ const sfx = (() => {
     dash:   [.1, () => hiss('bandpass', 500, 3000, .28, .42, 1, .03)],
     shield: [.2, () => { flat('triangle', 262, .5, .16, .04); hiss('highpass', 3000, 5000, .3, .1); }],
     unlock: [.2, () => { clank(520, .4, .12); hiss('bandpass', 1200, 3600, .4, .16, 1, .15); }],
+    intercept:[.05, () => { hiss('highpass', 7200, 3000, .11, .3); clank(rnd(2500, 2900), .13, .07); }], // a sharp crack, nothing like the low thump of a hit
+    mutate: [.5, () => { hiss('bandpass', 420, 1500, .7, .4, 1.6, .35); flat('square', 176, .55, .05, .08); }],
+    badge:  [.3, () => { clank(760, .5, .11); hiss('bandpass', 2400, 5600, .45, .16, 1.1, .12); }],
     wave:   [.3, () => flat('triangle', 330, .4, .1, .06)],
     death:  [.5, () => { hiss('lowpass', 2200, 45, 1.7, .9); clank(260, .5, .1); }]
   };
@@ -1245,6 +1478,9 @@ const sfx = (() => {
       if (!hum || Math.abs(level - humLevel) < .04 && (level || !humLevel)) return;
       humLevel = level; motor.frequency.value = skin.jet ? 124 : 72; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
     },
+    // Off while the page is hidden. Both are asked for even if the last change is still under way, so the later one wins.
+    sleep() { ac?.suspend().catch(() => {}); },
+    wake() { ac?.resume().catch(() => {}); },
     toggle() {
       muted = !muted; store.set('muted', muted ? '1' : '0'); unlock();
       if (out) out.gain.value = muted ? 0 : .5;
@@ -1258,6 +1494,8 @@ const sfx = (() => {
 let state = 'title', time = 0, kills = 0, wave = 1, waveT = 0, tier = 0, runScrap = 0, spawnCd = 0, enemyCap = MOST_ENEMIES, hangarFrom = 'title', dyingT = 0, clock = 0, trauma = 0;
 let player, enemies = [], bullets = [], gems = [], particles = [], texts = [], treads = [], choices = [];
 let chips = [], orbs = [], missiles = [], pulses = [], rings = [], boss = null;
+let mutator = null, coming = null, mutatorEnds = 0, extraCd = 0, bag = [], drawn = null; // coming: announced, not here yet
+const mod = key => mutator?.[key] ?? 1;
 let rockets = [], bombs = [], bolts = [], revivesLeft = 0, scrapPart = 0, hangarTab = 'parts';
 const cam = { x:0, y:0 };
 
@@ -1282,8 +1520,9 @@ function recalc() {
   overclocks = UPGRADES.reduce((sum, u) => sum + mkOf(n(u.id), u.max), 0);
 }
 function grant(id) {
-  const p = player, before = p.maxHp, reach = p.magnet;
+  const p = player, reach = p.magnet, had = overclocks;
   p.taken[id] = (p.taken[id] || 0) + 1; recalc();
+  if (overclocks > had) { stats.overclocks++; checkMilestones(); }
   if (id === 'health') p.hp = Math.min(p.maxHp, p.hp + 30);
   else if (id === 'magnet') p.pulse = { from:reach, t:0 };
   else if (p.taken[id] === 1 && p[id + 'Cd'] !== undefined) p[id + 'Cd'] = id === 'dash' || id === 'plating' ? 0 : .5;
@@ -1294,7 +1533,7 @@ function start() {
   newWorld();
   enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
   chips = []; orbs = []; missiles = []; pulses = []; rings = []; rockets = []; bombs = []; bolts = []; boss = null;
-  time = kills = trauma = runScrap = 0; spawnCd = .4; cam.x = 0; cam.y = -HUD.shift / zoom;
+  time = kills = trauma = runScrap = 0; spawnCd = .4; mutator = coming = null; bag = []; drawn = null; cam.x = 0; cam.y = -HUD.shift / zoom;
   startWave(1);
   setState('play');
   hintUntil = performance.now() + 6000; turnScreen();
@@ -1310,7 +1549,7 @@ function setState(next) {
   const btn = $('pauseBtn'), isPaused = next === 'paused';
   btn.hidden = idle;
   btn.disabled = $('gear').disabled = next === 'levelup'; btn.classList.toggle('resume', isPaused);
-  labelPause();
+  labelPause(); showMutator();
   $('pauseIcon').setAttribute('d', isPaused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
   if (next === 'play' && document.activeElement) document.activeElement.blur();
   else if (next !== 'play') $(next).focus({ preventScroll:true });
@@ -1326,11 +1565,16 @@ function openHangar(tab = hangarTab) {
   hangarTab = tab;
   $('bank').innerHTML = `${icon(SCRAP_ICON)}<span>${tx.bank(bank)}</span>`;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-  $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins';
+  $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins'; $('miles').hidden = tab !== 'miles';
   if (tab === 'parts') $('shop').innerHTML = PARTS.map(q => {
     const n = parts[q.id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => q.stat(m) < 20 ? n1(q.stat(m)) : Math.round(q.stat(m)), over = l === PART_MAX, [name, unit] = tx.parts[q.id];
     return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${name}${mkBadge(mk)}</strong><span class="now">${over ? tx.overclockTo(tx.mk(mk + 1)) + ' ' : ''}${tx.change(v(n), v(n + 1), unit)}</span>${pips(l, PART_MAX)}</div>
       <button type="button" data-part="${q.id}" aria-label="${over ? tx.overPart(name, cost) : tx.buyPart(name, cost)}"${bank < cost ? ' disabled' : ''}>${price(cost)}</button></div>`;
+  }).join('');
+  else if (tab === 'miles') $('miles').innerHTML = MILESTONES.map(m => {
+    const got = done.has(m.id), n = Math.min(m.goal, m.count()), [name, about] = tx.miles[m.id];
+    return `<div class="mile${got ? ' done' : ''}" style="--c:${m.color}"><span class="medal">${icon(m.icon)}</span><div><strong>${name}</strong><span class="now">${about}${got || m.goal === 1 ? '' : ` <span class="count">(${tx.mileCount(n, m.goal)})</span>`}</span>${got || m.goal === 1 ? '' : `<div class="track"><i style="width:${n / m.goal * 100}%"></i></div>`}</div>
+      <div class="pay">${price(m.pay)}${got ? `<span class="got">${tx.mileDone}</span>` : ''}</div></div>`;
   }).join('');
   else {
     $('skins').innerHTML = SKINS.map(k => {
@@ -1354,11 +1598,13 @@ function refocus(sel) { const b = document.querySelector(sel); (b && !b.disabled
 function buy(id) {
   const q = PARTS.find(x => x.id === id), cost = q && partCost(q, parts[id]);
   if (!q || state !== 'hangar' || bank < cost) return;
+  const mk = mkOf(parts[id], PART_MAX);
   bank -= cost; parts[id]++; saveProgress(); sfx.unlock(); sfx.play('buy');
+  if (mkOf(parts[id], PART_MAX) > mk) { stats.overclocks++; checkMilestones(); }
   openHangar('parts'); refocus(`#shop [data-part="${id}"]`); // keep keyboard focus on the same part
 }
 function equip(k) { skin = k; saveProgress(); buildSprites(); sfx.unlock(); sfx.play('buy'); if (state === 'hangar') { openHangar('skins'); refocus('#hangar'); } }
-function unlockSkin(k) { owned.add(k.id); equip(k); sfx.play('unlock'); }
+function unlockSkin(k) { owned.add(k.id); equip(k); sfx.play('unlock'); checkMilestones(); }
 function pickSkin(id) {
   const k = SKINS.find(x => x.id === id); if (!k || state !== 'hangar' || k === skin) return;
   if (owned.has(id)) equip(k);
@@ -1403,7 +1649,7 @@ function clearInput() { held.clear(); releaseStick(); }
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (AdManager.active) { if (e.code === 'Escape') AdManager.finish(false); return; }
-  if (panel) { if (e.code === 'Escape') openPanel(panel === 'customize' ? 'settings' : null); else if (e.code === 'KeyM' && !e.repeat) sfx.toggle(); return; }
+  if (panel) { if (e.code === 'Escape') openPanel(panel === 'settings' ? null : 'settings'); else if (e.code === 'KeyM' && !e.repeat && e.target.id !== 'saveText') sfx.toggle(); return; }
   if (MOVE[e.code]) { held.add(e.code); if (state !== 'title' && state !== 'over' && state !== 'hangar') e.preventDefault(); return; }
   if (e.repeat) return;
   if ((e.code === 'Enter' || e.code === 'Space') && state !== 'play' && document.activeElement?.tagName !== 'BUTTON') {
@@ -1463,12 +1709,14 @@ function onPress(box, act) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('blur', () => { clearInput(); pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); pause(); saveProgress(); } });
+function leavePage() { clearInput(); pause(); sfx.sleep(); flush(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) leavePage(); else sfx.wake(); });
+addEventListener('pageshow', e => { if (e.persisted) sfx.wake(); }); // brought back from the browser's page cache
 const resizeSoon = () => { resizeDue = true; }; // handled once at the start of the next frame, however many events arrive
 addEventListener('resize', resizeSoon);
 addEventListener('orientationchange', () => { resizeSoon(); setTimeout(resizeSoon, 350); }); // some phones report the new size late
 if (window.visualViewport) { visualViewport.addEventListener('resize', resizeSoon); visualViewport.addEventListener('scroll', resizeSoon); }
-addEventListener('pagehide', saveProgress);
+addEventListener('pagehide', leavePage);
 $('play').onclick = $('again').onclick = $('deploy').onclick = start;
 for (const b of document.querySelectorAll('.toHangar')) b.onclick = () => openHangar('parts');
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) openHangar(b.dataset.tab); };
@@ -1480,12 +1728,25 @@ for (const b of document.querySelectorAll('.toSettings')) b.onclick = () => open
 for (const b of document.querySelectorAll('.resetLayout')) b.onclick = () => { settings.layout = 'default'; settings.pos = { portrait:{}, landscape:{} }; saveSettings(); showSettings(); layout(); };
 $('setDone').onclick = () => openPanel(null);
 $('toCustomize').onclick = () => openPanel('customize');
-$('custDone').onclick = () => openPanel('settings');
+$('custDone').onclick = $('backupBack').onclick = () => openPanel('settings');
+$('toExport').onclick = () => openPanel('export');
+$('toImport').onclick = () => openPanel('import');
+$('saveAlt').onclick = () => { if (panel === 'export') copySave(); else $('saveFile').click(); };
+$('saveDo').onclick = () => { if (panel === 'export') downloadSave(); else if (found) applySave(found); else checkImport(); };
+$('saveText').addEventListener('input', () => { if (panel === 'import') { found = null; saveNote(''); } });
+$('saveFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  let text = null; try { if (f.size <= SAVE_LIMIT * 4) text = await f.text(); } catch { /* reported below */ }
+  e.target.value = ''; if (panel !== 'import') return; // so the same file can be chosen again
+  if (text === null) { found = null; saveNote(tx.importErr.file, 'bad'); return; }
+  $('saveText').value = text; checkImport();
+};
 $('opts').addEventListener('change', e => {
   const { name, value } = e.target;
   if (name === 'sound') { if ((value === 'off') !== sfx.muted) sfx.toggle(); return; }
   if (name === 'lang') { setLanguage(value); return; }
   settings[name] = value; releaseStick();
+  if (name === 'quality') { stepped = false; slowFor = 0; applyQuality(); } // choosing Auto again gives High another try
   if (name === 'layout') settings.pos = { portrait:{}, landscape:{} }; // a preset replaces dragged positions
   saveSettings(); showSettings(); layout();
   if (name === 'orient') { lockRefused = false; turnScreen(); }
@@ -1525,6 +1786,7 @@ function reserved() { // parts of the screen that buttons must not cover
     c = rectOf($('clock')), half = 84; // room for the longest wave label in either language
   const out = [{ x:left ? v.x : v.x + v.w - w, y:v.y, w, h:v.h }, { x:(vw + HUD.l - HUD.r) / 2 - half, y:c.y, w:half * 2, h:c.h },
     { x:(vw + HUD.l - HUD.r - wide) / 2, y:HUD.bar, w:wide, h:vh < 460 && vw > vh ? 18 : 38 }, // boss bar
+    { x:(vw + HUD.l - HUD.r) / 2 - 108, y:HUD.bar, w:216, h:vh < 460 && vw > vh ? 45 : 68 }, // mutator badge
     { x:vw / 2 - 64, y:vh / 2 + HUD.shift - 54, w:128, h:108 }]; // the tank
   if (settings.stick === 'fixed') out.push({ x:HUD.stick[0] - R, y:HUD.stick[1] - R, w:R * 2, h:R * 2 });
   return out;
@@ -1559,12 +1821,43 @@ function layout() {
 function openPanel(name) {
   panel = name; clearInput(); drag = null;
   if (name) document.body.dataset.panel = name; else delete document.body.dataset.panel;
-  $('settings').hidden = name !== 'settings'; $('customize').hidden = name !== 'customize';
+  const backup = name === 'export' || name === 'import';
+  $('settings').hidden = name !== 'settings'; $('customize').hidden = name !== 'customize'; $('backup').hidden = !backup;
   if (name) showSettings();
-  layout(); $(name || state)?.focus({ preventScroll:true });
+  if (backup) showBackup();
+  layout(); $(backup ? 'backup' : name || state)?.focus({ preventScroll:true });
+}
+let found = null; // an import that passed the check and waits for a second press
+function saveNote(text, kind = '') {
+  $('saveNote').textContent = text; $('saveNote').className = kind;
+  if (panel === 'import') { $('saveDo').textContent = found ? tx.importSure : tx.importDo; $('saveDo').classList.toggle('sure', !!found); }
+}
+function showBackup() {
+  const out = panel === 'export'; found = null;
+  $('backupTitle').textContent = out ? tx.exportSave : tx.importSave; $('backupHelp').textContent = out ? tx.exportHelp : tx.importHelp;
+  $('saveText').readOnly = out; $('saveText').value = out ? saveText() : '';
+  $('saveAlt').textContent = out ? tx.copy : tx.chooseFile; $('saveDo').textContent = tx.download; $('saveDo').classList.remove('sure');
+  saveNote('');
+}
+async function copySave() {
+  const box = $('saveText'); let ok = false;
+  try { await navigator.clipboard.writeText(box.value); ok = true; }
+  catch { box.focus({ preventScroll:true }); box.select(); try { ok = document.execCommand('copy'); } catch { /* left selected */ } }
+  if (panel === 'export') saveNote(ok ? tx.copied : tx.copyFail, ok ? 'good' : 'bad');
+}
+function downloadSave() {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([$('saveText').value], { type:'application/json' }));
+  a.href = url; a.download = `neon-holdout-save-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000); saveNote(tx.downloaded, 'good');
+}
+function checkImport() {
+  const { save, error } = parseSave($('saveText').value); found = save || null;
+  if (error) { saveNote(tx.importErr[error], 'bad'); return; }
+  saveNote([tx.importFound(whole(save.scrap, 1e12), whole(save.bestWave, 1e6), readDone(save.milestones).length), tx.importReplace(bank, topWave()), state === 'paused' ? tx.importRun : ''].join(' ').trim(), 'good');
 }
 function showSettings() {
   for (const k in OPTIONS) document.querySelector(`[name=${k}][value=${settings[k]}]`).checked = true;
+  $('qualityNote').textContent = tx.qualityNote(settings.quality, low);
   const left = onLeft(), fixed = settings.stick === 'fixed', here = tx[facing()], moved = Object.keys(settings.pos[facing()]).length, want = tx[settings.orient];
   $('stickNote').textContent = tx.stickNote(fixed, left);
   $('howMove').textContent = tx.howMove(fixed, left);
@@ -1621,6 +1914,7 @@ function dash() {
   let [x, y] = moveInput(); const d = Math.hypot(x, y);
   if (d < .1) { x = Math.cos(p.hull); y = Math.sin(p.hull); } else { x /= d; y /= d; }
   p.dashX = x; p.dashY = y; p.dashT = .19; p.dashCd = F.dash(n).every; p.dashId++; sfx.play('dash');
+  ring(p.x, p.y, DASH_WAVE, .3, '#5fe3ff', 5); // the shockwave: missiles inside it are knocked out all along the dash
 }
 function moveInput() {
   let x = stick.dx, y = stick.dy;
@@ -1631,8 +1925,9 @@ function moveInput() {
 }
 
 /* ---------- Effects ---------- */
+const particleCap = () => low ? 140 : MAX_PARTICLES, few = n => Math.min(low ? Math.ceil(n * .35) : n, particleCap() - particles.length);
 function explode(x, y, color, n, speed, size = 4) {
-  n = Math.min(n, MAX_PARTICLES - particles.length);
+  n = few(n);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * TAU, v = speed * rnd(.25, 1), life = rnd(.3, .75);
     particles.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life, max:life, size:size * rnd(.5, 1.2), color });
@@ -1640,7 +1935,7 @@ function explode(x, y, color, n, speed, size = 4) {
 }
 // Sparks fly back off the armor, toward where the shell came from
 function sparks(x, y, dx, dy, n, speed = 330) {
-  n = Math.min(n, MAX_PARTICLES - particles.length);
+  n = few(n);
   const back = Math.atan2(-dy, -dx);
   for (let i = 0; i < n; i++) {
     const a = back + rnd(-1, 1), v = speed * rnd(.3, 1), life = rnd(.14, .34);
@@ -1670,11 +1965,35 @@ function showDamage(e, dmg, color, size) {
 }
 const ring = (x, y, to, dur, color, width) => rings.push({ x, y, to, t:0, dur, color, width });
 const shake = v => { trauma = Math.min(1, trauma + v); };
-let toastTimer, toastText = () => ['', ''];
-function showToast() { const [msg, sub] = toastText(); $('toast').firstChild.textContent = msg; $('toast').lastChild.textContent = sub; }
-function toast(text) { // text() gives [message, small line], so a change of language can ask for it again
-  toastText = text; showToast(); $('toast').classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2000);
+// toast() speaks now, over the field. notify() waits its turn: in play it uses the same line, on menus a small card at the top.
+// Both take a function giving [message, small line, smaller line], so a change of language can ask for the words again.
+let toastText = () => [''], toastT = 0, noticeText = null, noticeT = 0;
+const notices = [];
+const fill = (el, text) => { const words = text(); [...el.children].forEach((q, i) => q.textContent = words[i] || ''); };
+function showToast() { fill($('toast'), toastText); if (noticeText) fill($('notice'), noticeText); }
+function toast(text, hold = 2) { toastText = text; toastT = hold; showToast(); $('toast').classList.add('on'); }
+function notify(text) { notices.push(text); }
+function stepNotices(dt) { // the clocks stop on the level-up and settings screens, so no message is missed behind them
+  if (state === 'play' || state === 'dying') {
+    if (noticeT > 1.4) notices.unshift(noticeText); // the run started before the card could be read
+    if (noticeT > 0) { noticeT = 0; $('notice').classList.remove('on'); }
+    if (toastT > 0 && (toastT -= dt) <= 0) $('toast').classList.remove('on');
+    else if (toastT <= 0) toastT = Math.max(-1, toastT - dt);
+    if (state === 'play' && toastT < -.4 && notices.length) toast(notices.shift(), 2.6);
+  } else if (state !== 'levelup' && !panel && !AdManager.active) {
+    if (noticeT > 0) { if ((noticeT -= dt) <= 0) $('notice').classList.remove('on'); }
+    else if ((noticeT -= dt) < -.3 && notices.length) { noticeText = notices.shift(); noticeT = 2.8; fill($('notice'), noticeText); $('notice').classList.add('on'); }
+  }
+}
+// The badge under the clock, and one line on the pause screen
+function showMutator() {
+  const m = coming || mutator, [name, effect] = m ? tx.muts[m.id] : [];
+  $('mut').hidden = !m;
+  $('pauseMut').textContent = mutator && state === 'paused' ? tx.mutUntil(...tx.muts[mutator.id], mutatorEnds - 1) : '';
+  $('pauseMut').hidden = !$('pauseMut').textContent;
+  if (!m) return;
+  $('mut').classList.toggle('next', m === coming); $('mut').style.setProperty('--c', m.color); $('mut').title = effect;
+  $('mut').querySelector('path').setAttribute('d', m.icon); $('mut').lastElementChild.textContent = m === coming ? tx.mutNext(name) : name;
 }
 
 /* ---------- Simulation ---------- */
@@ -1683,13 +2002,27 @@ function addScrap(n) { // Salvage Greed pays fractions, which are carried until 
 }
 function startWave(n) {
   const cleared = n > 1, below = () => cleared ? tx.cleared(n - 1, waveBonus(n - 1)) : '';
-  if (cleared) { addScrap(waveBonus(n - 1)); saveProgress(); }
+  if (cleared) addScrap(waveBonus(n - 1));
   wave = n; waveT = WAVE_SECONDS; tier = tierOf(n);
-  if (n % BOSS_EVERY === 0) { spawnBoss(); toast(() => [tx.bossWave(n), below()]); sfx.play('warn'); }
-  else { toast(() => [tx.wave(n), below()]); if (cleared) sfx.play('wave'); }
+  const fresh = n % MUTATOR_EVERY === 0;
+  if (mutator && (fresh || n >= mutatorEnds)) { mutator = null; stats.mutators++; }
+  if (fresh) { mutator = coming || drawMutator(); mutatorEnds = n + MUTATOR_WAVES; extraCd = 1; }
+  coming = null; showMutator();
+  if (cleared) { stats.cleared = Math.max(stats.cleared, n - 1); saveProgress(); checkMilestones(); }
+  if (n % BOSS_EVERY === 0) { spawnBoss(); sfx.play('warn'); } else if (cleared) sfx.play('wave');
+  const m = fresh && mutator, boss = n % BOSS_EVERY === 0;
+  toast(() => !m ? [tx.wave(n), below()] : boss ? [tx.bossWave(n), tx.muts[m.id][1], below()] : [tx.mutWave(n, tx.muts[m.id][0]), tx.muts[m.id][1], below()], m ? 3.4 : 2);
+}
+function drawMutator() { // every one comes up before any repeats, and never the same one twice in a row
+  if (!bag.length) { bag = [...MUTATORS].sort(() => Math.random() - .5); if (bag[0] === drawn) bag.push(bag.shift()); }
+  return drawn = bag.shift();
+}
+function announceMutator() {
+  coming = drawMutator(); const m = coming; showMutator(); sfx.play('mutate');
+  toast(() => [tx.mutNext(tx.muts[m.id][0]), tx.muts[m.id][1]], 3.4);
 }
 function dropScrap(x, y, value, spread = 60) {
-  value *= player.greed;
+  value *= player.greed * mod('scrap');
   // Scrap flies to the tank by itself, so every kill pays. Past the cap it is banked at once.
   if (chips.length >= MAX_CHIPS) { addScrap(value); return; }
   const a = Math.random() * TAU;
@@ -1729,7 +2062,7 @@ function stepBoss(dt) {
   if (b.mode === 'advance') {
     b.rot = turnTo(b.rot, to, 1 - Math.exp(-dt * 2.5));
     if (b.chill > 0) b.chill -= dt;
-    if (d > 60) { const v = (b.chill > 0 ? 1 - player.cryo.slow / 2 : 1) * b.speed * (angry ? 1.35 : 1) * (d > 520 ? 2.2 : 1) * dt; b.x += dx / d * v; b.y += dy / d * v; }
+    if (d > 60) { const v = (b.chill > 0 ? 1 - player.cryo.slow / 2 : 1) * b.speed * (angry ? 1.35 : 1) * (d > 520 ? 2.2 : 1) * mod('speed') * dt; b.x += dx / d * v; b.y += dy / d * v; }
     if (b.t <= 0 && d < 520) {
       if (b.turn++ % 2) { b.mode = 'vent'; b.t = VENT; b.volleys = angry ? 2 : 1; }
       else { b.mode = 'aim'; b.t = AIM; b.dir = to; sfx.play('charge'); }
@@ -1746,14 +2079,14 @@ function stepBoss(dt) {
   } else if (b.t <= 0) {
     const n = Math.min(18, 8 + 2 * (wave / BOSS_EVERY)), from = Math.random() * TAU;
     for (let i = 0; i < n && orbs.length < MAX_ORBS; i++) {
-      const a = from + i / n * TAU; orbs.push({ x:b.x + Math.cos(a) * 58, y:b.y + Math.sin(a) * 58, vx:Math.cos(a) * 125, vy:Math.sin(a) * 125, life:5.5 });
+      const a = from + i / n * TAU, v = 125 * mod('shot'); orbs.push({ x:b.x + Math.cos(a) * 58, y:b.y + Math.sin(a) * 58, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:5.5 });
     }
     sfx.play('plasma'); shake(.2);
     if (--b.volleys > 0) b.t = .6; else { b.mode = 'advance'; b.t = angry ? 1.3 : 2.2; }
   }
 }
 function bossDown(b) {
-  boss = null;
+  boss = null; stats.bosses++;
   for (let i = 0; i < 5; i++) explode(b.x + rnd(-45, 45), b.y + rnd(-45, 45), i % 2 ? '#ffb547' : b.k.color, 34, 420, 8);
   explode(b.x, b.y, '#ffffff', 30, 300, 6); ring(b.x, b.y, 260, .7, b.k.color, 10); ring(b.x, b.y, 170, .5, '#ffffff', 5);
   shake(1); sfx.play('bossDown');
@@ -1787,7 +2120,7 @@ function eachNear(x, y, fn) { // stops when fn returns true
 // how: shell | shock | blast | burn. Burn is constant, so it stays silent and adds up into a slower number.
 function hitEnemy(e, dmg, dx, dy, how = 'shell', crit = false) {
   if (e.dead) return;
-  if (e.chill > 0) dmg *= 1 + player.cryo.extra;
+  dmg *= mod('dmg'); if (e.chill > 0) dmg *= 1 + player.cryo.extra;
   e.hp -= dmg;
   if (how === 'burn') {
     e.burn += dmg;
@@ -1805,9 +2138,10 @@ function hitEnemy(e, dmg, dx, dy, how = 'shell', crit = false) {
     }
   }
   if (e.hp > 0) { if (how === 'shell') sfx.play('hit'); return; }
-  e.dead = true; kills++;
+  e.dead = true; kills++; stats.kills++; checkMilestones();
   if (e === boss) { bossDown(e); return; }
-  dropGem(e.x, e.y, e.k.xp * player.xpGain); dropScrap(e.x, e.y, e.k.scrap);
+  const worth = mutator?.extra?.kind === e.kind ? mutator.extra : null;
+  dropGem(e.x, e.y, e.k.xp * player.xpGain * (worth?.xp || 1)); dropScrap(e.x, e.y, e.k.scrap * (worth?.scrap || 1));
   if (e.kind === 'tank' || e.kind === 'jammer') { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); ring(e.x, e.y, 70, .35, e.k.color, 5); shake(.45); sfx.play('boom'); }
   else { explode(e.x, e.y, e.k.color, 13, 230, 4); sfx.play('kill'); }
 }
@@ -1818,7 +2152,7 @@ function dropGem(x, y, value) {
   gems.push({ x, y, value, pulled:false, v:0, seed:Math.random() * TAU });
 }
 function hurtPlayer(dmg, e) {
-  const p = player; dmg = Math.max(1, Math.round(dmg * damageScale(wave) * (1 - p.guard)));
+  const p = player; dmg = Math.max(1, Math.round(dmg * damageScale(wave) * mod('hurt') * (1 - p.guard)));
   p.hp = Math.max(0, p.hp - dmg); p.inv = IFRAMES;
   if (p.taken.plating && p.plateCd <= 0 && p.hp < p.maxHp * .3) { // Emergency Plating also catches the hit that would have ended the run
     const s = F.plating(p.taken.plating); p.hp = Math.max(1, p.hp); p.inv = s.shield; p.plateCd = s.every;
@@ -1872,14 +2206,25 @@ function fire() {
     if (e === boss) d = (Math.max(0, Math.sqrt(d) - e.r) * .5) ** 2; // counts as closer than it is, so escorts do not soak up every shell
     if (d < bestD) { bestD = d; target = e; }
   }
-  if (!target) { p.fireCd = Math.max(p.fireCd, 0); return; }
-  p.aim = Math.atan2(target.y - p.y, target.x - p.x);
+  // Point defense: a missile that would land on you is a target like any other, and the nearest target comes first
+  let missile = null;
+  for (const m of rockets) {
+    const d = (m.x - p.x) ** 2 + (m.y - p.y) ** 2;
+    if (!m.dead && d < bestD && Math.hypot(m.tx - p.x, m.ty - p.y) < ROCKET_BLAST + p.r + 16) { bestD = d; missile = m; }
+  }
+  if (!target && !missile) { p.fireCd = Math.max(p.fireCd, 0); return; }
+  p.aim = missile ? leadAngle(missile) : Math.atan2(target.y - p.y, target.x - p.x);
   if (p.fireCd > 0) return;
   p.fireCd = Math.max(p.fireCd, -.05) + 1 / p.rate; p.recoil = 1; p.turret = p.aim;
   const dmg = p.damage * p.shellDmg;
   for (let i = 0; i < p.shots; i++) shell(p.aim + (i - (p.shots - 1) / 2) * Math.min(.13, .7 / p.shots), dmg, true);
   for (let i = 0; i < p.side.guns; i++) shell(p.aim + [Math.PI / 2, -Math.PI / 2, 2.62, -2.62][i], dmg * p.side.dmg, false);
   sfx.play('shoot');
+}
+function leadAngle(m) { // where a shell fired now meets the missile
+  const x = m.x - player.x, y = m.y - player.y, vx = Math.cos(m.a) * m.v, vy = Math.sin(m.a) * m.v;
+  const a = m.v * m.v - player.shellSpeed ** 2, b = 2 * (x * vx + y * vy), t = (-b - Math.sqrt(b * b - 4 * a * (x * x + y * y))) / (2 * a); // shells are always the faster ones
+  return Math.atan2(y + vy * t, x + vx * t);
 }
 // A shell connecting: crit, chill, arcs and bomblets. Only shells can set these off, so they never chain into themselves.
 function shellHit(b, e) {
@@ -1914,9 +2259,21 @@ function hitArea(x, y, R, dmg, how) {
     const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
     if (d < R + e.r * .7) hitEnemy(e, dmg, dx / d, dy / d, how);
   }
-  if (how === 'blast') { const q = rockAt(x, y, R * .6); if (q) hitRock(q, 2); }
+  if (how === 'blast') { const q = rockAt(x, y, R * .6); if (q) hitRock(q, 2); interceptNear(x, y, R); }
 }
-function popRocket(m) { m.dead = true; explode(m.x, m.y, '#ff8a6b', 9, 180, 4); sfx.play('blast'); }
+function popRocket(m) { m.dead = true; explode(m.x, m.y, '#ff8a6b', 9, 180, 4); sfx.play('blast'); } // reached its mark, or a rock
+// Shot down on the way in: no blast and no damage. A jagged blue slash across its path and cold sparks, instead of the orange fireball.
+function intercept(m) {
+  m.dead = true; stats.intercepts++; sfx.play('intercept');
+  const cut = m.a + Math.PI / 2 + rnd(-.5, .5), x = Math.cos(cut) * 30, y = Math.sin(cut) * 30;
+  bolts.push({ pts:[[m.x - x, m.y - y], [m.x + x, m.y + y]], t:0, color:'#4fe9ff' });
+  for (let n = few(16); n > 0; n--) { // the pieces keep some of the missile's own speed
+    const a = Math.random() * TAU, v = rnd(80, 360), life = rnd(.16, .4), streak = n % 3 > 0;
+    particles.push({ x:m.x, y:m.y, vx:Math.cos(a) * v + Math.cos(m.a) * 90, vy:Math.sin(a) * v + Math.sin(m.a) * 90, life, max:life, size:streak ? rnd(1.4, 2.6) : rnd(3, 5), color:n % 2 ? '#8ff3ff' : '#ffffff', streak });
+  }
+  checkMilestones();
+}
+function interceptNear(x, y, R) { for (const m of rockets) if (!m.dead && Math.hypot(m.x - x, m.y - y) < R) intercept(m); }
 // Even missiles go for the toughest target in reach, odd ones for the nearest, and each takes a different one if it can
 function missileTarget(strong, used) {
   let pick = null, score = -Infinity;
@@ -1946,7 +2303,7 @@ function stepSkills(dt) {
       hitEnemy(e, q.dmg, dx / d, dy / d, 'shock');
     }
   }
-  for (const q of pulses) for (const m of rockets) if (!m.dead && Math.hypot(m.x - q.x, m.y - q.y) < q.r) popRocket(m);
+  for (const q of pulses) interceptNear(q.x, q.y, Math.min(q.r, q.to));
   pulses = pulses.filter(q => q.r < q.to);
 
   if (p.aura && (p.auraCd -= dt) <= 0) {
@@ -1968,7 +2325,7 @@ function stepSkills(dt) {
     if (m.target) { const want = Math.atan2(m.target.y - m.y, m.target.x - m.x), off = Math.atan2(Math.sin(want - m.a), Math.cos(want - m.a)); m.a += clamp(off, -7 * dt, 7 * dt); }
     m.v = Math.min(560, m.v + 620 * dt); m.life -= dt;
     m.x += Math.cos(m.a) * m.v * dt; m.y += Math.sin(m.a) * m.v * dt;
-    if (particles.length < MAX_PARTICLES * .7) particles.push({ x:m.x - Math.cos(m.a) * 12, y:m.y - Math.sin(m.a) * 12, vx:rnd(-14, 14), vy:rnd(-14, 14), life:.28, max:.28, size:4, color:'#ffb066' });
+    if (!low && particles.length < MAX_PARTICLES * .7) particles.push({ x:m.x - Math.cos(m.a) * 12, y:m.y - Math.sin(m.a) * 12, vx:rnd(-14, 14), vy:rnd(-14, 14), life:.28, max:.28, size:4, color:'#ffb066' });
     let hit = m.life <= 0;
     if (!hit) eachNear(m.x, m.y, e => hit = !e.dead && Math.hypot(e.x - m.x, e.y - m.y) < e.r + 7);
     if (!hit) { missiles[n++] = m; continue; }
@@ -1986,7 +2343,7 @@ function stepSkills(dt) {
         if (e.dead || time < e.sawAt || d > e.r + 12) return false;
         e.sawAt = time + .35; sfx.play('saw'); hitEnemy(e, p.damage * p.saw.dmg, dx / d, dy / d, 'blade'); return false;
       });
-      for (const m of rockets) if (!m.dead && Math.hypot(m.x - x, m.y - y) < 20) popRocket(m);
+      interceptNear(x, y, 22);
     }
   }
   n = 0;
@@ -2006,7 +2363,7 @@ function stepSkills(dt) {
 const sawAt = (p, i) => { const a = p.sawA + i / p.saw.count * TAU; return [p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 74]; };
 
 // Missile drone: hold range, mark a spot for 0.9 s, then fire at that spot. The mark stops following you halfway through.
-const LOCK = .9, ROCKET_SPEED = 350, ROCKET_BLAST = 46;
+const LOCK = .9, ROCKET_SPEED = 350, ROCKET_BLAST = 46, SHELL_REACH = 17, DASH_WAVE = 88;
 const standoff = () => clamp(Math.min(vw, vh) / zoom / 2 * .82, 210, 310);
 function stepStandoff(e, dt, dx, dy, d, v) {
   const want = standoff() * (e.kind === 'jammer' ? .8 : 1);
@@ -2015,7 +2372,7 @@ function stepStandoff(e, dt, dx, dy, d, v) {
     if (e.aimT > LOCK / 2) { e.tx = player.x + player.vx * .25; e.ty = player.y + player.vy * .25; }
     if (e.aimT <= 0) {
       const a = Math.atan2(e.ty - e.y, e.tx - e.x); e.cd = rnd(2.8, 4);
-      rockets.push({ x:e.x, y:e.y, a, tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false }); sfx.play('rocket');
+      rockets.push({ x:e.x, y:e.y, a, v:ROCKET_SPEED * mod('shot'), tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false }); sfx.play('rocket');
     }
     return;
   }
@@ -2039,9 +2396,12 @@ function step(dt) {
 
   // A boss wave lasts until the boss is down. Its escort starts thin and thickens, so stalling is not a plan.
   if (!boss && (waveT -= dt) <= 0) startWave(wave + 1);
+  if (!boss && !coming && waveT <= MUTATOR_NOTICE && (wave + 1) % MUTATOR_EVERY === 0) announceMutator();
   const thin = boss ? Math.max(.8, 3.4 - boss.age * .025) : 1;
   spawnCd -= dt;
   while (spawnCd <= 0) { spawnEnemy(); spawnCd += spawnGap(tier) * thin * rnd(.7, 1.3); }
+  const more = mutator?.extra;
+  if (more && (extraCd -= dt) <= 0) { extraCd = more.every; if (enemies.filter(e => e.kind === more.kind).length < more.cap(wave)) spawnEnemy(more.kind); }
 
   p.inv = Math.max(0, p.inv - dt); p.flash = Math.max(0, p.flash - dt); p.recoil = Math.max(0, p.recoil - dt * 9);
   p.dashCd = Math.max(0, p.dashCd - dt); p.plateCd = Math.max(0, p.plateCd - dt);
@@ -2049,7 +2409,8 @@ function step(dt) {
   if ((p.groundT -= dt) <= 0) { p.groundT = .12; p.ground = skin.jet ? 1 : groundSpeed(p.x, p.y); } // aircraft ignore the ground
   if (p.dashT > 0) {
     p.dashT -= dt; p.vx = p.dashX * 900; p.vy = p.dashY * 900; p.inv = Math.max(p.inv, .12);
-    explode(p.x, p.y, '#5fe3ff', 1, 60, 6);
+    explode(p.x, p.y, '#5fe3ff', 1, 60, 6); interceptNear(p.x, p.y, DASH_WAVE);
+    if (p.dashT <= 0) ring(p.x, p.y, DASH_WAVE, .3, '#5fe3ff', 5);
     eachNear(p.x, p.y, e => {
       const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
       if (!e.dead && e.ram !== p.dashId && d < e.r + p.r + 10) { e.ram = p.dashId; hitEnemy(e, p.damage * F.dash(p.taken.dash).dmg, dx / d, dy / d, 'blast'); }
@@ -2079,7 +2440,7 @@ function step(dt) {
       e.stun -= dt; e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= slow; e.ky *= slow; e.flash = Math.max(0, e.flash - dt); continue;
     }
     dx /= d; dy /= d;
-    let v = e.speed;
+    let v = e.speed * mod('speed');
     if (e.chill > 0) { e.chill -= dt; v *= 1 - p.cryo.slow; }
     if (e.kind === 'chaser') { e.boost = jammers.some(j => Math.hypot(j.x - e.x, j.y - e.y) < JAM_RADIUS); if (e.boost) v *= JAM_BOOST; }
     e.x += e.kx * dt; e.y += e.ky * dt;
@@ -2119,7 +2480,7 @@ function step(dt) {
   orbs.length = n;
   for (const m of rockets) {
     if (m.dead) continue;
-    m.x += Math.cos(m.a) * ROCKET_SPEED * dt; m.y += Math.sin(m.a) * ROCKET_SPEED * dt; m.left -= ROCKET_SPEED * dt;
+    m.x += Math.cos(m.a) * m.v * dt; m.y += Math.sin(m.a) * m.v * dt; m.left -= m.v * dt;
     const cover = rockAt(m.x, m.y, 5), d = Math.hypot(m.x - p.x, m.y - p.y);
     if (cover) { hitRock(cover, 2); popRocket(m); continue; }
     if (m.left > 0 && d > p.r + 8) continue;
@@ -2134,7 +2495,11 @@ function step(dt) {
     const go = p.shellSpeed * dt; b.x += b.dx * go; b.y += b.dy * go; b.gone += go;
     let gone = b.gone >= b.reach;
     if (!gone) { const q = rockAt(b.x, b.y, 3); if (q) { hitRock(q, 1); gone = true; } }
-    if (!gone) for (const m of rockets) if (!m.dead && Math.hypot(m.x - b.x, m.y - b.y) < 15) { popRocket(m); gone = true; break; }
+    if (!gone) for (const m of rockets) {
+      const back = clamp((b.x - m.x) * b.dx + (b.y - m.y) * b.dy, 0, go + m.v * dt); // checks the whole step, so two fast ones cannot pass through each other
+      if (m.dead || Math.hypot(b.x - b.dx * back - m.x, b.y - b.dy * back - m.y) > SHELL_REACH) continue;
+      intercept(m); if (b.pierce > 0) b.pierce--; else { gone = true; break; }
+    }
     if (!gone) eachNear(b.x, b.y, e => {
       if (e.dead || Math.hypot(e.x - b.x, e.y - b.y) > e.r + 6 || b.seen.includes(e)) return false;
       shellHit(b, e); b.seen.push(e);
@@ -2364,7 +2729,7 @@ function drawBolts() {
       if (!i) { ctx.moveTo(x, y); return; }
       const [a, b] = q.pts[i - 1]; for (let j = 1; j < 4; j++) { const w = Math.sin(j * 91.7 + seed * 47.3 + x) * 11; ctx.lineTo(a + (x - a) * j / 4 + w, b + (y - b) * j / 4 - w); } ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = '#7f9bff'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.strokeStyle = q.color || '#7f9bff'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
   }
   ctx.globalAlpha = 1;
 }
@@ -2417,7 +2782,7 @@ function draw() {
   const alive = state !== 'dying' && state !== 'over' && state !== 'hangar';
   if (alive && player.aura) drawAura(player);
   drawRocks(...box);
-  if (alive && skin.jet) drawJetShadow(player);
+  if (alive && skin.jet && !low) drawJetShadow(player);
   if (boss) drawBossWarning(boss);
   if (wave >= 5) drawLocks();
   if (wave >= 6) drawJamming();
@@ -2452,7 +2817,7 @@ function draw() {
   }
   ctx.globalAlpha = 1;
 
-  ctx.globalCompositeOperation = 'lighter';
+  if (!low) ctx.globalCompositeOperation = 'lighter';
   for (const q of particles) {
     const k = q.life / q.max, z = q.size * (.4 + k * .8);
     ctx.globalAlpha = k;
@@ -2547,7 +2912,7 @@ function frame(now) {
   if (resizeDue) { resizeDue = false; resize(); if (panel) showSettings(); }
   // If a phone cannot keep up, allow fewer drones at once until it can
   pace += (Math.min(100, now - last) - pace) * .02;
-  if (state === 'play' && now - lastCap > 1000) { lastCap = now; enemyCap = clamp(enemyCap + (pace > 26 ? -15 : pace < 19 ? 5 : 0), FEWEST_ENEMIES, MOST_ENEMIES); }
+  if (state === 'play' && now - lastCap > 1000) { lastCap = now; enemyCap = clamp(enemyCap + (pace > 26 ? -15 : pace < 19 ? 5 : 0), FEWEST_ENEMIES, MOST_ENEMIES); watchSpeed(); }
   const dt = clamp((now - last) / 1000, 0, .05); last = now; // a long gap can never become one huge step
   if (state === 'play') {
     const n = Math.max(1, Math.ceil(dt * 60 - .01)); // slow frames are split, so fast shots cannot skip past enemies
@@ -2560,7 +2925,7 @@ function frame(now) {
     if (state === 'dying' && (dyingT -= dt) <= 0) gameOver();
     if (state === 'play') sfx.engine(clamp(Math.hypot(player.vx, player.vy) / player.speed, 0, 1));
   } else if (state === 'title' || state === 'hangar') clock += dt;
-  draw(); drawHud();
+  stepNotices(dt); draw(); drawHud();
 }
 
 /* ---------- Switching language ---------- */
@@ -2576,14 +2941,14 @@ function showLanguage() {
   }
   for (const el of document.querySelectorAll('.lang')) { el.setAttribute('aria-label', tx.switchTo); el.title = tx.switchTo; }
   $('titleBest').textContent = best ? tx.titleBest(mmss(best), bestWave) : '';
-  delete shown.wave; sfx.show(); labelPause(); showToast(); showSettings();
+  delete shown.wave; sfx.show(); labelPause(); showToast(); showMutator(); showSettings();
   if (state === 'hangar') openHangar(); else if (state === 'over') showResult(); else if (state === 'levelup') showCards();
   drawHud(); layout();
 }
 function setLanguage(lang) { settings.lang = lang; saveSettings(); showLanguage(); }
 for (const b of document.querySelectorAll('.lang')) b.onclick = e => { setLanguage(settings.lang === 'ar' ? 'en' : 'ar'); if (e.detail) b.blur(); }; // so Enter still starts the game after a tap
 
-resize(); setState('title'); showLanguage();
+applyQuality(); setState('title'); showLanguage(); catchUp();
 requestAnimationFrame(frame);
 })();
 </script>
