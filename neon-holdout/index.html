@@ -629,7 +629,7 @@ const I18N = {
     exportHelp:'This is your whole save: scrap, upgrades, skins, milestones and settings. Copy it or download it as a file.', importHelp:'Paste a save here, or choose the file you downloaded.',
     copy:'Copy', copied:'Copied.', copyFail:'Copying was blocked. The text is selected, so you can copy it yourself.', download:'Download File', downloaded:'Download started. If no file appears, use Copy instead.',
     chooseFile:'Choose File', importDo:'Import', importSure:'Replace My Progress', imported:'Save imported', importedSub:n => `${n} scrap in the Hangar`,
-    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestones.`, importReplace:(scrap, w) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.`, importRun:'The paused run will end.',
+    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestone${miles === 1 ? '' : 's'}.`, importReplace:(scrap, w) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.`, importRun:'The paused run will end.',
     importErr:{ empty:'There is nothing to import yet.', broken:'This text is not complete. Copy the whole save and try again.', other:'This is not a Neon Holdout save.', newer:'This save comes from a newer version of the game.', damaged:'This save is damaged, so nothing was changed.', file:'That file could not be read.' },
     muts: {
       swift:['Fast Assault', 'Faster drones and missiles, +60% scrap'],
