@@ -1,7 +1,7 @@
 # Kalam — müziği kaldırır, konuşmayı korur
 
 YouTube videolarındaki ve telefondaki videolardaki müziği, **tamamen telefonun içinde** kaldıran Android uygulaması
-(test sürümü 0.6.0).
+(test sürümü 0.6.1).
 
 ## YouTube linkiyle (Colab, ekran kartında hızlı sunucu)
 
