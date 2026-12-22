@@ -37,7 +37,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #hpText{position:absolute;inset:0;text-align:center;line-height:20px;font-size:13px;color:#fff;text-shadow:0 1px 2px #000b}
 #counts{display:flex;gap:12px;white-space:nowrap;line-height:1.2;color:var(--dim)}
 #counts b{color:var(--ink)}
-#time{font-size:32px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #0d0f1a}
+.scrap{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-variant-numeric:tabular-nums}
+.scrap svg{width:15px;height:15px}
+#counts .scrap b{color:var(--gold)}
+#clock{text-align:center;line-height:1.15}
+#wave{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}
+#time{font-size:32px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #0d0f1a}
 #tools{display:flex;gap:8px;justify-content:flex-end}
 #tools button{pointer-events:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#151930cc;display:grid;place-items:center}
 #tools svg{width:22px;height:22px}
@@ -48,17 +53,25 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   #bar{gap:8px;padding:6px 8px}
   #vitals{gap:3px;font-size:13px}
   #hp{height:18px}#hpText{line-height:18px;font-size:12px}
-  #counts{gap:9px}
+  #counts{gap:0 9px;flex-wrap:wrap}
+  #counts .scrap{flex-basis:100%}
+  #wave{font-size:13px}
   #time{font-size:26px}
   #tools{gap:6px}
 }
 @media (max-width:400px){.wide{display:none}}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#toast{position:absolute;left:0;right:0;top:92px;text-align:center;font-weight:800;font-size:20px;color:var(--orange);opacity:0;transition:opacity .35s}
+#bossBar{width:min(560px,calc(100% - 24px));margin:2px auto 0;font-size:14px;font-weight:700;text-align:center;color:#ff9be8}
+#bossTrack{position:relative;height:14px;margin-top:3px;border-radius:4px;background:#2b1230;border:1px solid #7a3a74;overflow:hidden}
+#bossFill{position:absolute;inset:0;background:#e83fc0;transform-origin:0 50%;transition:transform .12s linear}
+/* Eight armor segments: one plate comes off the hull as each empties */
+#bossTrack::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#0d0f1a calc(12.5% - 2px) 12.5%)}
+#toast{margin-top:14px;text-align:center;font-weight:800;font-size:22px;line-height:1.3;color:var(--ink);text-shadow:0 0 12px #0d0f1a,0 0 4px #0d0f1a;opacity:0;transition:opacity .35s}
+#toast span{display:block;font-size:15px;font-weight:600;color:var(--gold)}
 #toast.on{opacity:1}
 
 /* The HUD stays above the screens so mute always works; the rest of it steps back */
-body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#time){opacity:.35}
+body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#clock,#bossBar){opacity:.35}
 body:not([data-state=play]):not([data-state=dying]) #toast{opacity:0}
 
 /* Screens */
@@ -76,6 +89,9 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 .go{min-height:56px;padding:0 40px;border:0;border-radius:12px;background:var(--mint);color:#06210f;font-size:20px;font-weight:800;box-shadow:0 0 28px #5dffa866}
 .go:hover{background:#8effc4}
 .go:active{transform:translateY(2px)}
+.go.alt{background:var(--panel);color:var(--gold);border:2px solid #8a7a35;box-shadow:none;padding:0 26px}
+.go.alt:hover{background:#20264a}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #foes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;font-size:15px;font-weight:600}
 #foes span{display:flex;align-items:center;gap:8px}
 #foes svg{width:22px;height:22px}
@@ -109,13 +125,34 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
   #levelup{padding-top:62px}
 }
 
+/* Hangar */
+#hangar{background:rgba(7,9,18,.9)}
+#hangar h2{color:var(--gold)}
+#bank{font-size:22px;font-weight:800}
+#bank svg{width:22px;height:22px}
+#shop{display:grid;gap:8px;width:min(100%,620px)}
+.part{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 10px 10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:left}
+.part>svg{width:34px;height:34px;color:var(--c)}
+.part strong{display:block;font-size:17px;line-height:1.25}
+.part .now{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.pips{display:flex;gap:3px;margin-top:6px}
+.pips i{flex:1;max-width:20px;height:5px;border-radius:2px;background:#2c3357}
+.pips i.on{background:var(--c)}
+.part button{min-width:92px;min-height:52px;padding:0 12px;border-radius:10px;border:0;background:var(--gold);color:#231c00;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.part button .scrap{color:inherit}
+.part button:active{transform:scale(.96)}
+.part button:disabled{background:#242a48;color:var(--dim);cursor:default;transform:none}
+
 /* Game over */
 #over h2{color:var(--red);text-shadow:0 0 26px #ff3f5e80}
 #final{font-size:clamp(68px,17vw,132px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 #record{font-weight:700;font-size:18px;color:var(--dim)}
 #record.new{color:var(--gold)}
-#tally{color:var(--dim);font-size:17px}
-#tally b{color:var(--ink)}
+#tally{display:flex;justify-content:center;gap:10px clamp(22px,7vw,52px);flex-wrap:wrap;margin:0}
+#tally div{display:grid}
+#tally dt{color:var(--dim);font-size:15px;order:2}
+#tally dd{margin:0;font-size:30px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+#tally .got{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}#xp.flash #xpFlash{animation:none}body[data-state=levelup] #xpFill{background:#fff}}
 </style>
 </head>
@@ -128,9 +165,9 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
   <div id="bar">
     <div id="vitals">
       <div id="hp"><div id="hpFill"></div><div id="hpText">100 / 100</div></div>
-      <div id="counts"><span>L<span class="wide">e</span>v<span class="wide">el</span> <b id="lvl">1</b></span><span>Kills <b id="kills">0</b></span></div>
+      <div id="counts"><span>L<span class="wide">e</span>v<span class="wide">el</span> <b id="lvl">1</b></span><span>Kills <b id="kills">0</b></span><span class="scrap" title="Scrap this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6"/></svg><b id="scrap">0</b></span></div>
     </div>
-    <div id="time">00:00</div>
+    <div id="clock"><div id="time">00:00</div><div id="wave">Wave 1</div></div>
     <div id="tools">
       <button id="mute" type="button" aria-label="Mute sound" title="Mute (M)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5" hidden/></svg></button>
@@ -138,19 +175,20 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="pauseIcon" d="M8 5v14M16 5v14"/></svg></button>
     </div>
   </div>
-  <div id="toast" role="status"></div>
+  <div id="bossBar" role="progressbar" aria-label="Boss armor" aria-valuemin="0" aria-valuemax="100" hidden>Dreadnought<div id="bossTrack"><div id="bossFill"></div></div></div>
+  <div id="toast" role="status"><b></b><span></span></div>
 </div>
 
 <section id="title" class="screen" tabindex="-1" aria-label="Title">
   <div class="inner">
     <h1>Neon Holdout</h1>
-    <p class="lead">Your turret aims and fires by itself. Keep moving, collect the cyan gems, and build something strong enough to last.</p>
+    <p class="lead">Your turret aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade your tank for good.</p>
     <div id="foes">
       <span><svg viewBox="0 0 24 24" style="color:var(--red)" aria-hidden="true"><path d="M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6"/></svg>Scout</span>
       <span><svg viewBox="0 0 24 24" style="color:var(--orange)" aria-hidden="true"><path d="M12 2l9 18-6-2.500-3 3.500-3-3.500L3 20z"/></svg>Interceptor, fast</span>
       <span><svg viewBox="0 0 24 24" style="color:var(--purple)" aria-hidden="true"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5"/></svg>Heavy pod, hits hard</span>
     </div>
-    <button id="play" class="go" type="button">Play</button>
+    <div class="row"><button id="play" class="go" type="button">Play</button><button class="go alt toHangar" type="button">Hangar</button></div>
     <p class="hint"><span class="keys">Move with WASD or the arrow keys. P pauses, M mutes.</span><span class="touch">Touch anywhere and drag to move.</span> <span id="titleBest"></span></p>
   </div>
 </section>
@@ -167,13 +205,22 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
   <div class="inner"><h2>Paused</h2><button id="resume" class="go" type="button">Resume</button></div>
 </section>
 
+<section id="hangar" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hangarTitle" hidden>
+  <div class="inner">
+    <h2 id="hangarTitle">Hangar</h2>
+    <div id="bank" class="scrap"></div>
+    <div id="shop"></div>
+    <div class="row"><button id="deploy" class="go" type="button">Play</button><button id="back" class="go alt" type="button">Back</button></div>
+  </div>
+</section>
+
 <section id="over" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
   <div class="inner">
     <h2 id="overTitle">You were overrun</h2>
     <div id="final">00:00</div>
     <p id="record"></p>
-    <p id="tally"></p>
-    <button id="again" class="go" type="button">Play again</button>
+    <dl id="tally"></dl>
+    <div class="row"><button id="again" class="go" type="button">Play again</button><button class="go alt toHangar" type="button">Hangar</button></div>
   </div>
 </section>
 
@@ -186,7 +233,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d', { alpha: false });
 const TAU = Math.PI * 2;
 const FONT = '"Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif';
-const C = { bg:'#0d0f1a', grid:'#1a1f38', gridBold:'#232a4c', player:'#5dffa8', gem:'#22e6ff', bullet:'#ffe36b' };
+const C = { bg:'#0d0f1a', grid:'#1a1f38', gridBold:'#232a4c', player:'#5dffa8', gem:'#22e6ff', bullet:'#ffe36b', scrap:'#ffd447', aura:'#c6ff3d', emp:'#8fd0ff' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -196,23 +243,36 @@ const store = {
   get(k) { try { return localStorage.getItem('neonHoldout.' + k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem('neonHoldout.' + k, v); } catch { /* private mode: play on without saving */ } }
 };
-let best = Number(store.get('best')) || 0;
+let best = Number(store.get('best')) || 0, bestWave = Number(store.get('bestWave')) || 0;
 
 /* ---------- Tuning ---------- */
-const TIER_SECONDS = 30, MAX_ENEMIES = 320, MAX_GEMS = 280, MAX_PARTICLES = 420, MAX_TEXTS = 70;
+const WAVE_SECONDS = 20, BOSS_EVERY = 10, MAX_GEMS = 280, MAX_CHIPS = 80, MAX_ORBS = 90, MAX_PARTICLES = 420, MAX_TEXTS = 48;
+const MOST_ENEMIES = matchMedia('(pointer: coarse)').matches ? 200 : 300, FEWEST_ENEMIES = 120;
 const IFRAMES = 0.5, BULLET_SPEED = 640, RANGE = 400;
 // chaser = scout quad-rotor, runner = interceptor, tank = heavy armored pod
 const KINDS = {
-  chaser: { color:'#ff3f5e', r:14, hp:20,  speed:104, dmg:10, xp:1, mass:1 },
-  runner: { color:'#ff9a2e', r:12, hp:9,   speed:184, dmg:7,  xp:1, mass:.7 },
-  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, mass:5 }
+  chaser: { color:'#ff3f5e', r:14, hp:20,  speed:104, dmg:10, xp:1, scrap:1, mass:1 },
+  runner: { color:'#ff9a2e', r:12, hp:9,   speed:184, dmg:7,  xp:1, scrap:1, mass:.7 },
+  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, scrap:5, mass:5 },
+  boss:   { color:'#ff4fd8', r:62, hp:430, speed:56,  dmg:30, xp:0, scrap:0, mass:80 }
 };
-const tierOf = t => Math.floor(t / TIER_SECONDS);
-const hpScale = tier => 1 + .2 * tier + .025 * tier * tier;
+// Difficulty follows the wave number. Three waves make two tiers, so it climbs at the pace the game was balanced for.
+const tierOf = wave => (wave - 1) * 2 / 3;
+const speedScale = wave => Math.min(1.35, 1 + .012 * (wave - 1));
+const waveBonus = wave => 4 + 2 * wave;
+const bossBonus = wave => 80 + 12 * wave;
+// Upgrades multiply each other, so past wave 16 enemy HP has to compound as well
+const hpScale = tier => (1 + .2 * tier + .025 * tier * tier) * 1.06 ** Math.max(0, tier - 10);
 const spawnGap = tier => Math.max(.1, .68 * Math.pow(.9, tier));
 const xpNeeded = lvl => Math.floor(5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2);
 
+// Skills found while leveling, by skill level. Damage is a multiple of cannon damage, so they keep up with the rest of the build.
+const EMP = l => ({ every:5.4 - .4 * l, radius:125 + 17 * l, dmg:1 + .45 * l, stun:.7 + .12 * l });
+const MISSILES = l => ({ every:3.7 - .2 * l, count:1 + l, dmg:1.5 + .25 * l, blast:52 + 5 * l });
+const AURA = l => ({ radius:74 + 9 * l, dps:.55 + .35 * l });
+
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
 const n1 = v => String(Math.round(v * 10) / 10);
 // Upgrades with a max drop out of the pool. Three have none, so there are always three to offer.
 const UPGRADES = [
@@ -227,8 +287,34 @@ const UPGRADES = [
   { id:'magnet', name:'Magnet +35%', color:'#22e6ff', icon:'M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4',
     now:p => `${Math.round(p.magnet)} → ${Math.round(p.magnet * 1.35)} pickup radius`, apply:p => { p.pulse = { from:p.magnet, t:0 }; p.magnet *= 1.35; } },
   { id:'health', name:'Max HP +25', color:'#b06bff', icon:'M12 2.500l9.500 9.500-9.500 9.500L2.500 12zM12 8v8M8 12h8',
-    now:p => `${p.maxHp} → ${p.maxHp + 25}, and heal 30`, apply:p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 30); } }
+    now:p => `${p.maxHp} → ${p.maxHp + 25}, and heal 30`, apply:p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 30); } },
+  { id:'emp', name:'EMP Shock Ring', skill:true, color:'#8fd0ff', icon:'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19M13.500 6.500L9 12.500h6l-4.500 5', max:6,
+    now:p => { const a = EMP(p.emp), b = EMP(p.emp + 1); return p.emp ? `Damage ${Math.round(p.damage * a.dmg)} → ${Math.round(p.damage * b.dmg)}, every ${n1(b.every)} s` : 'New: stuns nearby drones every 5 s'; },
+    apply:p => { if (!p.emp++) p.empCd = .5; } },
+  { id:'missile', name:'Homing Missiles', skill:true, color:'#ffb066', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', max:6,
+    now:p => { const a = MISSILES(p.missile), b = MISSILES(p.missile + 1); return p.missile ? `${a.count} → ${b.count} missiles every ${n1(b.every)} s` : `New: ${b.count} guided missiles every ${n1(b.every)} s`; },
+    apply:p => { if (!p.missile++) p.missileCd = .5; } },
+  { id:'aura', name:'Reactor Aura', skill:true, color:'#c6ff3d', icon:'M12 8.500l3 1.750v3.500l-3 1.750-3-1.750v-3.500zM12 2v3.500M12 18.500V22M3.300 7l3 1.750M17.700 15.250l3 1.750M3.300 17l3-1.750M17.700 8.750l3-1.750', max:6,
+    now:p => { const a = AURA(p.aura), b = AURA(p.aura + 1); return p.aura ? `${n1(p.damage * a.dps)} → ${n1(p.damage * b.dps)} damage a second` : `New: ${n1(p.damage * b.dps)} damage a second to anything close`; },
+    apply:p => p.aura++ }
 ];
+
+/* ---------- Hangar: permanent upgrades ---------- */
+const PARTS = [
+  { id:'armor',  name:'Hull Armor',     color:'#b06bff', cost:30, stat:l => 100 + 15 * l, unit:'max HP',        icon:UPGRADES[5].icon },
+  { id:'cannon', name:'Main Cannon',    color:'#ff3f5e', cost:40, stat:l => 10 + l,       unit:'damage',        icon:UPGRADES[0].icon },
+  { id:'engine', name:'Drive Engine',   color:'#5dffa8', cost:30, stat:l => 205 * (1 + .03 * l), unit:'speed',  icon:UPGRADES[3].icon },
+  { id:'loader', name:'Auto-Loader',    color:'#ffe36b', cost:40, stat:l => 2.6 * (1 + .04 * l), unit:'shots a second', icon:UPGRADES[1].icon },
+  { id:'magnet', name:'Salvage Magnet', color:'#22e6ff', cost:20, stat:l => 95 * (1 + .1 * l),   unit:'pickup radius',  icon:UPGRADES[4].icon }
+];
+const PART_MAX = 10;
+const partCost = (part, level) => Math.round(part.cost * 1.6 ** level / 5) * 5;
+const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
+let bank = whole(store.get('scrap'), 1e9), savedParts = {};
+try { savedParts = JSON.parse(store.get('hangar')) || {}; } catch { /* unreadable save: start from level 0 */ }
+const parts = Object.fromEntries(PARTS.map(q => [q.id, whole(savedParts[q.id], PART_MAX)]));
+const stat = id => PARTS.find(q => q.id === id).stat(parts[id]);
+function saveProgress() { store.set('scrap', bank); store.set('hangar', JSON.stringify(parts)); }
 
 /* ---------- Viewport and glow sprites ---------- */
 let vw = 0, vh = 0, dpr = 1, zoom = 1, sprites = {};
@@ -334,6 +420,34 @@ function paintHeavy(c, glow) {
   glow(col, 7); shape(c, octagon(14), '#2b2446', col, 2);
   c.fillStyle = '#cfa6ff'; for (const x of [-7, -1.4, 4.2]) c.fillRect(x, -7, 2.6, 14); // reactor vents
 }
+function paintDreadnought(c, glow) {
+  const col = KINDS.boss.color;
+  for (const x of [-34, 34]) for (const y of [-50, 50]) { // four track pods
+    glow(col, 10); c.fillStyle = '#1a1220'; c.strokeStyle = '#a03d8c'; c.lineWidth = 2.5;
+    c.beginPath(); c.rect(x - 24, y - 11, 48, 22); c.fill(); c.stroke(); glow();
+    c.fillStyle = '#5c3a5c'; for (let i = -20; i < 20; i += 8) c.fillRect(x + i, y - 8, 4, 16);
+  }
+  glow(col, 18); shape(c, mirror([[70, -14], [46, -42], [-46, -42], [-62, -22]]), '#1b1326', col, 3.5); c.stroke(); glow();
+  shape(c, mirror([[64, -11], [48, -29], [38, -29], [38, -11]]), '#54305c'); // ram prow
+  c.fillStyle = '#0f0a16'; for (let y = -16; y <= 12; y += 7) c.fillRect(-57, y, 11, 4); // exhaust grille
+  glow(col, 10); shape(c, octagon(27), '#2d1c38', col, 2.5);
+  c.fillStyle = '#ffb3ee'; for (const x of [-14, -6, 2, 10]) c.fillRect(x, -13, 4, 26); // reactor vents
+}
+function paintPlate(c, glow) { // one armor segment, drawn around its own middle
+  glow('#ff4fd8', 5); shape(c, [[8, -19], [8, 19], [-8, 13], [-8, -13]], '#6d5a80', '#d7b4e6', 1.8); glow();
+  c.fillStyle = '#3f3350'; c.fillRect(-3, -9, 5, 18);
+}
+function paintOrb(c, glow) { // plasma: a spiky star, clearly not one of yours
+  glow('#ff4fd8', 13); shape(c, Array.from({ length:12 }, (_, i) => { const a = i / 12 * TAU, d = i % 2 ? 7 : 11; return [Math.cos(a) * d, Math.sin(a) * d]; }), '#ff4fd8');
+  glow(); shape(c, octagon(5), '#ffe3f8');
+}
+function paintMissile(c, glow) {
+  glow('#ff9a2e', 9); shape(c, [[-8, -2.2], [-17, 0], [-8, 2.2]], '#ffcf70');
+  glow('#ffb066', 6); shape(c, mirror([[10, 0], [5, -2.8], [-5, -2.8], [-9, -6.5], [-8, -2.5]]), '#f3f6ff', '#ffb066', 1.2);
+}
+function paintChip(c, glow) {
+  glow(C.scrap, 8); shape(c, [[-4, -6], [4, -6], [7, 0], [4, 6], [-4, 6], [-7, 0]], '#6b5a1c', C.scrap, 1.8);
+}
 function paintTracer(c, glow) {
   const g = c.createLinearGradient(-24, 0, 2, 0); g.addColorStop(0, '#ffb54700'); g.addColorStop(1, '#ffd05c');
   shape(c, [[-24, 0], [0, -2.4], [0, 2.4]], g);
@@ -349,9 +463,10 @@ function buildSprites() {
     hull: set(4, 40, paintHull), barrel: set(1, 50, paintBarrel), turret: set(1, 30, paintTurret),
     chaser: set(6, 36, (c, glow, i) => paintScout(c, glow, i % 3, i > 2)), // 3 rotor angles x 2 LED states
     runner: set(2, 38, paintInterceptor), tank: set(1, 56, paintHeavy),
+    boss: set(1, 100, paintDreadnought), plate: sprite(30, paintPlate), orb: sprite(28, paintOrb), missile: sprite(30, paintMissile), chip: sprite(20, paintChip),
     tracer: sprite(34, paintTracer), flash: sprite(40, paintFlash)
   };
-  for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank']) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
+  for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank', 'boss']) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
   const diamond = r => c => { c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .72, 0); c.lineTo(0, r); c.lineTo(-r * .72, 0); c.closePath(); };
   sprites.gem = glowSprite(6, 9, C.gem, diamond(6), C.gem, 1);
   sprites.gemBig = glowSprite(10, 13, C.gem, diamond(10), '#a9f6ff', 2);
@@ -379,8 +494,9 @@ function resize() {
 const spawnRadius = () => Math.hypot(vw, vh) / 2 / zoom + 45;
 
 /* ---------- Sound ---------- */
+// Effects only. Every tone holds one flat pitch and every impact is filtered noise, so nothing forms a tune or a drum.
 const sfx = (() => {
-  let ac, out, noise, muted = store.get('muted') === '1', chain = 0, lastGem = 0;
+  let ac, out, noise, hum, humLevel = 0, muted = store.get('muted') === '1';
   const last = {};
   function unlock() {
     if (!ac) {
@@ -390,41 +506,64 @@ const sfx = (() => {
       const comp = ac.createDynamicsCompressor();
       out = ac.createGain(); out.gain.value = muted ? 0 : .5;
       out.connect(comp); comp.connect(ac.destination);
-      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // Engine: one steady oscillator. A second, detuned one would pulse against it.
+      const o = ac.createOscillator(), f = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 72; f.type = 'lowpass'; f.frequency.value = 230;
+      hum = ac.createGain(); hum.gain.value = 0;
+      o.connect(f); f.connect(hum); hum.connect(out); o.start();
     }
     if (ac.state !== 'running') ac.resume().catch(() => {});
   }
-  function envelope(vol, t, len) {
+  function envelope(vol, t, len, attack = .002) {
     const g = ac.createGain();
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(.0001, t + len);
     g.connect(out); return g;
   }
-  function tone(type, from, to, len, vol, delay = 0) {
-    const t = ac.currentTime + delay, o = ac.createOscillator();
-    o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  function flat(type, freq, len, vol, attack) {
+    const t = ac.currentTime, o = ac.createOscillator();
+    o.type = type; o.frequency.value = freq;
+    o.connect(envelope(vol, t, len, attack)); o.start(t); o.stop(t + len);
+  }
+  function hiss(type, from, to, len, vol, q = .7, attack) {
+    const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter();
+    n.buffer = noise; n.loop = true; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+    n.connect(f); f.connect(envelope(vol, t, len, attack)); n.start(t, Math.random() * 1.8); n.stop(t + len);
+  }
+  // Metal rings at unrelated frequencies, which is what keeps it a clank and not a note
+  const clank = (base, len, vol) => { for (const k of [1, 1.47, 2.09, 2.83]) flat('triangle', base * k, len / k ** .5, vol / k); };
+  function zap(len, vol) {
+    const t = ac.currentTime, o = ac.createOscillator();
+    o.type = 'sawtooth';
+    for (let i = 0; i < len; i += .012) o.frequency.setValueAtTime(rnd(180, 2600), t + i);
     o.connect(envelope(vol, t, len)); o.start(t); o.stop(t + len);
   }
-  function burst(freq, len, vol) {
-    const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter();
-    s.buffer = noise; f.type = 'lowpass';
-    f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + len);
-    s.connect(f); f.connect(envelope(vol, t, len)); s.start(t, Math.random() * .4, len);
-  }
+  // name: [shortest gap between plays, sound]
   const bank = {
-    shoot: [.06, () => tone('square', rnd(820, 900), 240, .08, .07)],
-    hit:   [.04, () => tone('triangle', 420, 160, .06, .16)],
-    kill:  [.05, () => { burst(1800, .16, .22); tone('sawtooth', 240, 60, .13, .08); }],
-    boom:  [.08, () => { burst(900, .5, .6); tone('sine', 130, 32, .5, .5); }],
-    gem:   [.03, () => {
-      chain = ac.currentTime - lastGem < .5 ? Math.min(chain + 1, 14) : 0; lastGem = ac.currentTime;
-      const f = 620 * Math.pow(2, [0, 2, 4, 7, 9][chain % 5] / 12 + Math.floor(chain / 5)); tone('sine', f, f * 1.5, .1, .14);
-    }],
-    hurt:  [.1, () => { tone('sawtooth', 210, 50, .26, .3); burst(700, .2, .35); }],
-    level: [.2, () => [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .28, .24, i * .075))],
-    pick:  [.05, () => { tone('triangle', 660, 660, .09, .2); tone('triangle', 990, 990, .16, .2, .07); }],
-    death: [.5, () => { burst(1400, 1.1, .7); [330, 262, 196, 110].forEach((f, i) => tone('sawtooth', f, f * .7, .34, .2, i * .15)); }]
+    shoot:  [.06, () => { hiss('bandpass', rnd(2300, 2900), 900, .06, .34, 1.1); hiss('highpass', 5200, 4200, .022, .16); }],
+    hit:    [.055, () => clank(rnd(1150, 1500), .075, .05)],
+    kill:   [.06, () => hiss('lowpass', rnd(2600, 3400), 160, .24, .3)],
+    boom:   [.09, () => { hiss('lowpass', 1500, 90, .6, .62); hiss('highpass', 2600, 1600, .14, .12); }],
+    blast:  [.07, () => hiss('lowpass', 2100, 140, .32, .36)],
+    bossDown:[.5, () => { hiss('lowpass', 2400, 50, 2.1, .95); hiss('bandpass', 900, 200, 1.3, .4); clank(310, .9, .1); }],
+    armor:  [.1, () => { clank(rnd(420, 520), .3, .12); hiss('lowpass', 1800, 200, .25, .3); }],
+    emp:    [.2, () => { zap(.26, .11); hiss('highpass', 2200, 6500, .34, .16); }],
+    missile:[.1, () => hiss('bandpass', 420, 2100, .5, .3, 1.6, .12)],
+    charge: [.3, () => hiss('bandpass', 180, 900, .8, .45, 1.2, .5)],
+    plasma: [.1, () => { flat('sawtooth', 118, .3, .1, .03); hiss('bandpass', 700, 260, .35, .3, 2); }],
+    warn:   [.5, () => { flat('square', 132, .9, .07, .1); hiss('lowpass', 240, 200, .9, .4, .7, .3); }],
+    gem:    [.05, () => { flat('sine', 1568, .1, .07); flat('sine', 4327, .05, .02); }],
+    scrap:  [.06, () => clank(2050, .09, .035)],
+    hurt:   [.1, () => { hiss('lowpass', 520, 130, .24, .95); clank(240, .16, .08); }],
+    level:  [.2, () => { flat('triangle', 440, .5, .2, .05); hiss('bandpass', 1800, 5200, .45, .1, 1, .2); }],
+    pick:   [.05, () => { hiss('bandpass', 3200, 2400, .05, .25, 2); flat('triangle', 440, .12, .12); }],
+    buy:    [.05, () => { clank(620, .16, .1); hiss('bandpass', 2600, 1200, .09, .3, 1.4); }],
+    wave:   [.3, () => flat('triangle', 330, .4, .1, .06)],
+    death:  [.5, () => { hiss('lowpass', 2200, 45, 1.7, .9); clank(260, .5, .1); }]
   };
   function show() {
     $('waves').toggleAttribute('hidden', muted); $('cross').toggleAttribute('hidden', !muted);
@@ -439,6 +578,10 @@ const sfx = (() => {
       if (t - (last[name] ?? -1) < gap) return; // stops large waves from stacking into noise
       last[name] = t; fn();
     },
+    engine(level) { // 0 to 1, how hard the tank is driving
+      if (!hum || Math.abs(level - humLevel) < .04 && (level || !humLevel)) return;
+      humLevel = level; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
+    },
     toggle() {
       muted = !muted; store.set('muted', muted ? '1' : '0'); unlock();
       if (out) out.gain.value = muted ? 0 : .5;
@@ -448,32 +591,38 @@ const sfx = (() => {
 })();
 
 /* ---------- Game state ---------- */
-// title | play | levelup | paused | dying | over. Only play advances the simulation.
-let state = 'title', time = 0, kills = 0, tier = 0, spawnCd = 0, dyingT = 0, clock = 0, trauma = 0;
+// title | hangar | play | levelup | paused | dying | over. Only play advances the simulation.
+let state = 'title', time = 0, kills = 0, wave = 1, waveT = 0, tier = 0, runScrap = 0, spawnCd = 0, enemyCap = MOST_ENEMIES, hangarFrom = 'title', dyingT = 0, clock = 0, trauma = 0;
 let player, enemies = [], bullets = [], gems = [], particles = [], texts = [], treads = [], choices = [];
+let chips = [], orbs = [], missiles = [], pulses = [], rings = [], boss = null;
 const cam = { x:0, y:0 };
 
 function newPlayer() {
-  return { x:0, y:0, r:14, hp:100, maxHp:100, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0,
-    damage:10, rate:2.6, shots:1, speed:205, magnet:95, level:1, xp:0, taken:{},
+  const hp = stat('armor');
+  return { x:0, y:0, r:14, hp, maxHp:hp, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0,
+    damage:stat('cannon'), rate:stat('loader'), shots:1, speed:stat('engine'), magnet:stat('magnet'), level:1, xp:0, taken:{},
+    emp:0, empCd:0, missile:0, missileCd:0, aura:0, auraCd:0, auraTick:0,
     hull:-Math.PI / 2, turret:-Math.PI / 2, driven:0, lastTread:0 }; // drawing only
 }
 function start() {
   sfx.unlock();
   player = newPlayer();
   enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
-  time = kills = tier = trauma = 0; spawnCd = .4; cam.x = cam.y = 0;
-  $('toast').classList.remove('on');
+  chips = []; orbs = []; missiles = []; pulses = []; rings = []; boss = null;
+  time = kills = trauma = runScrap = 0; spawnCd = .4; cam.x = cam.y = 0;
+  startWave(1);
   setState('play');
 }
 function setState(next) {
   state = document.body.dataset.state = next;
   $('title').hidden = next !== 'title'; $('levelup').hidden = next !== 'levelup';
-  $('paused').hidden = next !== 'paused'; $('over').hidden = next !== 'over';
-  $('bar').style.visibility = $('xp').style.visibility = next === 'title' || next === 'over' ? 'hidden' : 'visible';
+  $('paused').hidden = next !== 'paused'; $('over').hidden = next !== 'over'; $('hangar').hidden = next !== 'hangar';
+  const idle = next === 'title' || next === 'over' || next === 'hangar';
+  $('bar').style.visibility = $('xp').style.visibility = $('bossBar').style.visibility = idle ? 'hidden' : 'visible';
+  if (next !== 'play') sfx.engine(0);
   // Same spot all run long: Pause in play, Resume when paused, dimmed while a card is being chosen
   const btn = $('pauseBtn'), isPaused = next === 'paused';
-  btn.style.visibility = next === 'title' || next === 'over' ? 'hidden' : 'visible';
+  btn.hidden = idle;
   btn.disabled = next === 'levelup'; btn.classList.toggle('resume', isPaused);
   btn.title = isPaused ? 'Resume (P)' : 'Pause (P)';
   btn.setAttribute('aria-label', isPaused ? 'Resume' : next === 'levelup' ? 'Paused while you choose an upgrade' : 'Pause');
@@ -483,6 +632,25 @@ function setState(next) {
   else if (next !== 'play') $(next).focus({ preventScroll:true });
 }
 function pause() { if (state === 'play') setState('paused'); }
+function openHangar() {
+  if (state !== 'hangar') hangarFrom = state;
+  $('bank').innerHTML = `${icon(SCRAP_ICON)}<span>${bank} scrap</span>`;
+  $('shop').innerHTML = PARTS.map(q => {
+    const l = parts[q.id], full = l >= PART_MAX, cost = partCost(q, l), v = n => q.stat(n) < 20 ? n1(q.stat(n)) : Math.round(q.stat(n));
+    return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${q.name}</strong><span class="now">${v(l)}${full ? '' : ' → ' + v(l + 1)} ${q.unit}</span>
+      <div class="pips" aria-label="Level ${l} of ${PART_MAX}" role="img">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(PART_MAX - l)}</div></div>
+      <button type="button" data-part="${q.id}" aria-label="${full ? q.name + ' is fully upgraded' : `Upgrade ${q.name} for ${cost} scrap`}"${full || bank < cost ? ' disabled' : ''}>${full ? 'Max' : `<span class="scrap">${icon(SCRAP_ICON)}${cost}</span>`}</button></div>`;
+  }).join('');
+  if (state !== 'hangar') setState('hangar');
+}
+function buy(id) {
+  const q = PARTS.find(x => x.id === id), cost = q && partCost(q, parts[id]);
+  if (!q || state !== 'hangar' || parts[id] >= PART_MAX || bank < cost) return;
+  bank -= cost; parts[id]++; saveProgress(); sfx.unlock(); sfx.play('buy');
+  openHangar();
+  const again = $('shop').querySelector(`[data-part="${id}"]`); // keep keyboard focus on the same part
+  (again.disabled ? $('hangar') : again).focus({ preventScroll:true });
+}
 function resume() { if (state === 'paused') { sfx.unlock(); setState('play'); } }
 
 /* ---------- Input ---------- */
@@ -501,12 +669,13 @@ function clearInput() { held.clear(); stick.id = null; stick.dx = stick.dy = 0; 
 
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (MOVE[e.code]) { held.add(e.code); if (state !== 'title' && state !== 'over') e.preventDefault(); return; }
+  if (MOVE[e.code]) { held.add(e.code); if (state !== 'title' && state !== 'over' && state !== 'hangar') e.preventDefault(); return; }
   if (e.repeat) return;
   if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement?.tagName !== 'BUTTON') {
-    if (state === 'title' || state === 'over') start(); else if (state === 'paused') resume();
+    if (state === 'title' || state === 'over' || state === 'hangar') start(); else if (state === 'paused') resume();
   }
   else if (e.code === 'KeyM') sfx.toggle();
+  else if (e.code === 'Escape' && state === 'hangar') setState(hangarFrom);
   else if (e.code === 'KeyP' || e.code === 'Escape') state === 'paused' ? resume() : pause();
   else if (state === 'levelup') {
     const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);
@@ -540,9 +709,13 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('blur', () => { clearInput(); pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); pause(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); pause(); saveProgress(); } });
 addEventListener('resize', resize);
-$('play').onclick = $('again').onclick = start;
+addEventListener('pagehide', saveProgress);
+$('play').onclick = $('again').onclick = $('deploy').onclick = start;
+for (const b of document.querySelectorAll('.toHangar')) b.onclick = openHangar;
+$('back').onclick = () => setState(hangarFrom);
+$('shop').onclick = e => { const b = e.target.closest('button'); if (b) buy(b.dataset.part); };
 $('resume').onclick = resume;
 $('pauseBtn').onclick = () => state === 'paused' ? resume() : pause();
 $('mute').onclick = () => { sfx.toggle(); $('mute').blur(); };
@@ -580,20 +753,42 @@ function floatText(x, y, amount, color, size, sign = '') {
   let top = null;
   for (let row = 0; row <= STACK; row++) {
     const under = texts.find(t => t.life > .25 && Math.abs(t.x - fresh.x) < wide(t) + wide(fresh) && Math.abs(t.y - fresh.y) < (t.size + size) * .5);
-    if (!under) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return; }
+    if (!under) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return fresh; }
     top = under; fresh.y = under.y - (under.size + size) * .5 - .5;
   }
-  if (top.color !== color) { texts.push(fresh); return; }
+  if (top.color !== color) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return fresh; }
   top.amount += amount; top.str = top.sign + Math.round(top.amount); top.life = Math.max(top.life, .6);
+  return top;
 }
+// Hits landing on one enemy at nearly the same moment share a number
+function showDamage(e, dmg, color, size) {
+  const t = e.text;
+  if (t && t.life > .6 && t.color === color) { t.amount += dmg; t.str = String(Math.round(t.amount)); return; }
+  e.text = floatText(e.x, e.y - e.r, dmg, color, size);
+}
+const ring = (x, y, to, dur, color, width) => rings.push({ x, y, to, t:0, dur, color, width });
 const shake = v => { trauma = Math.min(1, trauma + v); };
 let toastTimer;
-function toast(msg) {
-  $('toast').textContent = msg; $('toast').classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 1700);
+function toast(msg, sub = '') {
+  $('toast').firstChild.textContent = msg; $('toast').lastChild.textContent = sub; $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2000);
 }
 
 /* ---------- Simulation ---------- */
+function addScrap(n) { runScrap += n; bank += n; }
+function startWave(n) {
+  const cleared = n > 1 ? `Wave ${n - 1} cleared, +${waveBonus(n - 1)} scrap` : '';
+  if (cleared) { addScrap(waveBonus(n - 1)); saveProgress(); }
+  wave = n; waveT = WAVE_SECONDS; tier = tierOf(n);
+  if (n % BOSS_EVERY === 0) { spawnBoss(); toast(`Wave ${n}: Dreadnought inbound`, cleared); sfx.play('warn'); }
+  else { toast('Wave ' + n, cleared); if (cleared) sfx.play('wave'); }
+}
+function dropScrap(x, y, value, spread = 60) {
+  // Scrap flies to the tank by itself, so every kill pays. Past the cap it is banked at once.
+  if (chips.length >= MAX_CHIPS) { addScrap(value); return; }
+  const a = Math.random() * TAU;
+  chips.push({ x, y, vx:Math.cos(a) * spread, vy:Math.sin(a) * spread, value, wait:.35, v:0, rot:a });
+}
 function pickKind() {
   const tank = time < 45 ? 0 : Math.min(.05 + tier * .012, .17);
   const runner = time < 15 ? 0 : Math.min(.18 + tier * .02, .38);
@@ -601,10 +796,59 @@ function pickKind() {
   return r < tank ? 'tank' : r < tank + runner ? 'runner' : 'chaser';
 }
 function spawnEnemy(kind = pickKind()) {
-  if (enemies.length >= MAX_ENEMIES) return;
+  if (enemies.length >= enemyCap) return;
   const a = Math.random() * TAU, R = spawnRadius(), k = KINDS[kind], hp = k.hp * hpScale(tier);
   enemies.push({ kind, k, x:player.x + Math.cos(a) * R, y:player.y + Math.sin(a) * R, r:k.r, hp, maxHp:hp,
-    speed:k.speed * rnd(.92, 1.08), rot:Math.random() * TAU, seed:Math.random() * TAU, flash:0, kx:0, ky:0, dead:false });
+    speed:k.speed * speedScale(wave) * rnd(.92, 1.08), stun:0, burn:0, pulse:null, text:null, rot:Math.random() * TAU, seed:Math.random() * TAU, flash:0, kx:0, ky:0, dead:false });
+}
+
+function spawnBoss() {
+  const a = Math.random() * TAU, R = spawnRadius() + 40, k = KINDS.boss, hp = Math.round(k.hp * hpScale(tier));
+  boss = { kind:'boss', k, x:player.x + Math.cos(a) * R, y:player.y + Math.sin(a) * R, r:k.r, hp, maxHp:hp, speed:k.speed,
+    rot:a + Math.PI, seed:0, flash:0, kx:0, ky:0, dead:false, stun:0, burn:0, pulse:null, text:null,
+    mode:'advance', t:3, turn:0, dir:0, age:0, volleys:0, plates:8 };
+  enemies.push(boss);
+}
+// The boss walks in, then alternates two attacks. Both are announced: a marked lane for the charge, glowing vents for the plasma.
+const AIM = 1.05, VENT = .85, CHARGE = .7, CHARGE_SPEED = 640;
+function stepBoss(dt) {
+  const b = boss, dx = player.x - b.x, dy = player.y - b.y, d = Math.hypot(dx, dy) || 1, to = Math.atan2(dy, dx), angry = b.hp < b.maxHp * .4;
+  b.t -= dt; b.age += dt; b.flash = Math.max(0, b.flash - dt);
+  if (b.mode === 'advance') {
+    b.rot = turnTo(b.rot, to, 1 - Math.exp(-dt * 2.5));
+    if (d > 60) { const v = b.speed * (angry ? 1.35 : 1) * (d > 520 ? 2.2 : 1) * dt; b.x += dx / d * v; b.y += dy / d * v; }
+    if (b.t <= 0 && d < 520) {
+      if (b.turn++ % 2) { b.mode = 'vent'; b.t = VENT; b.volleys = angry ? 2 : 1; }
+      else { b.mode = 'aim'; b.t = AIM; b.dir = to; sfx.play('charge'); }
+    }
+  } else if (b.mode === 'aim') {
+    if (b.t > .55) b.dir = turnTo(b.dir, to, 1 - Math.exp(-dt * 8)); // then the lane locks, which is the moment to step out
+    b.rot = turnTo(b.rot, b.dir, 1 - Math.exp(-dt * 10));
+    if (b.t <= 0) { b.mode = 'charge'; b.t = CHARGE; b.rot = b.dir; sfx.play('blast'); }
+  } else if (b.mode === 'charge') {
+    b.x += Math.cos(b.dir) * CHARGE_SPEED * dt; b.y += Math.sin(b.dir) * CHARGE_SPEED * dt;
+    explode(b.x - Math.cos(b.dir) * 55, b.y - Math.sin(b.dir) * 55, '#ff9be8', 1, 90, 6);
+    if (b.t <= 0) { b.mode = 'advance'; b.t = angry ? 1.3 : 2.2; }
+  } else if (b.t <= 0) {
+    const n = Math.min(18, 8 + 2 * (wave / BOSS_EVERY)), from = Math.random() * TAU;
+    for (let i = 0; i < n && orbs.length < MAX_ORBS; i++) {
+      const a = from + i / n * TAU; orbs.push({ x:b.x + Math.cos(a) * 58, y:b.y + Math.sin(a) * 58, vx:Math.cos(a) * 125, vy:Math.sin(a) * 125, life:5.5 });
+    }
+    sfx.play('plasma'); shake(.2);
+    if (--b.volleys > 0) b.t = .6; else { b.mode = 'advance'; b.t = angry ? 1.3 : 2.2; }
+  }
+}
+function bossDown(b) {
+  boss = null;
+  for (let i = 0; i < 5; i++) explode(b.x + rnd(-45, 45), b.y + rnd(-45, 45), i % 2 ? '#ffb547' : b.k.color, 34, 420, 8);
+  explode(b.x, b.y, '#ffffff', 30, 300, 6); ring(b.x, b.y, 260, .7, b.k.color, 10); ring(b.x, b.y, 170, .5, '#ffffff', 5);
+  shake(1); sfx.play('bossDown');
+  for (const o of orbs) explode(o.x, o.y, b.k.color, 4, 90, 4);
+  orbs = [];
+  const xp = Math.ceil(xpNeeded(player.level) * 1.5 / 12), bonus = bossBonus(wave);
+  for (let i = 0; i < 12; i++) { dropGem(b.x + rnd(-60, 60), b.y + rnd(-60, 60), xp); dropScrap(b.x, b.y, Math.floor(bonus / 12) + (i < bonus % 12 ? 1 : 0), 220); }
+  for (const g of gems) g.pulled = true; // the field is swept clean as a reward
+  startWave(wave + 1);
 }
 
 const CELL = 64, cells = new Map();
@@ -612,11 +856,13 @@ const cellKey = (cx, cy) => cx * 200003 + cy;
 function buildCells() {
   cells.clear();
   for (const e of enemies) {
+    if (e === boss) continue; // far bigger than a cell, so eachNear always offers it
     const key = cellKey(Math.floor(e.x / CELL), Math.floor(e.y / CELL)), list = cells.get(key);
     if (list) list.push(e); else cells.set(key, [e]);
   }
 }
 function eachNear(x, y, fn) { // stops when fn returns true
+  if (boss && !boss.dead && fn(boss)) return;
   const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
     const list = cells.get(cellKey(cx + i, cy + j));
@@ -624,23 +870,39 @@ function eachNear(x, y, fn) { // stops when fn returns true
   }
 }
 
-function hitEnemy(e, dmg, dx, dy) {
-  e.hp -= dmg; e.flash = .08; sparks(e.x - dx * e.r, e.y - dy * e.r, dx, dy, 6);
-  e.kx += dx * 90 / e.k.mass; e.ky += dy * 90 / e.k.mass;
-  floatText(e.x, e.y - e.r, dmg, '#ffffff', 15 + Math.min(9, dmg / 12));
-  if (e.hp > 0) { sfx.play('hit'); return; }
+// how: shell | shock | blast | burn. Burn is constant, so it stays silent and adds up into a slower number.
+function hitEnemy(e, dmg, dx, dy, how = 'shell') {
+  if (e.dead) return;
+  e.hp -= dmg;
+  if (how === 'burn') {
+    e.burn += dmg;
+    if (e.burn && (e.hp <= 0 || player.auraTick % 2 === 0)) { showDamage(e, e.burn, C.aura, 13); e.burn = 0; }
+  } else {
+    e.flash = .08; showDamage(e, dmg, how === 'shock' ? C.emp : '#ffffff', 15 + Math.min(9, dmg / 12));
+    const push = (how === 'blast' ? 150 : 90) / e.k.mass; e.kx += dx * push; e.ky += dy * push;
+    if (how === 'shell') sparks(e.x - dx * e.r, e.y - dy * e.r, dx, dy, 6);
+  }
+  if (e === boss) {
+    const left = Math.ceil(Math.max(0, e.hp) / e.maxHp * 8);
+    while (e.plates > left) { // an armor segment breaks away
+      const a = e.rot + PLATE_ORDER[--e.plates] * TAU / 8;
+      explode(e.x + Math.cos(a) * 52, e.y + Math.sin(a) * 52, '#d7b4e6', 16, 260, 7); sfx.play('armor'); shake(.25);
+    }
+  }
+  if (e.hp > 0) { if (how === 'shell') sfx.play('hit'); return; }
   e.dead = true; kills++;
-  dropGem(e.x, e.y, e.k.xp);
-  if (e.kind === 'tank') { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); shake(.45); sfx.play('boom'); }
+  if (e === boss) { bossDown(e); return; }
+  dropGem(e.x, e.y, e.k.xp); dropScrap(e.x, e.y, e.k.scrap);
+  if (e.kind === 'tank') { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); ring(e.x, e.y, 70, .35, e.k.color, 5); shake(.45); sfx.play('boom'); }
   else { explode(e.x, e.y, e.k.color, 13, 230, 4); sfx.play('kill'); }
 }
+const PLATE_ORDER = [4, 0, 6, 2, 5, 1, 7, 3];
 function dropGem(x, y, value) {
   // At the cap, value folds into an existing gem so no XP is ever lost.
   if (gems.length >= MAX_GEMS) { gems[Math.floor(Math.random() * gems.length)].value += value; return; }
   gems.push({ x, y, value, pulled:false, v:0, seed:Math.random() * TAU });
 }
-function hurtPlayer(e) {
-  const dmg = e.k.dmg;
+function hurtPlayer(dmg, e) {
   player.hp = Math.max(0, player.hp - dmg); player.inv = IFRAMES; player.flash = .16;
   shake(dmg >= 20 ? .7 : .5); sfx.play('hurt');
   floatText(player.x, player.y - 26, dmg, '#ff6b83', 22, '-');
@@ -655,24 +917,29 @@ function hurtPlayer(e) {
 }
 function die() {
   state = document.body.dataset.state = 'dying'; dyingT = 1; clearInput();
-  $('pauseBtn').disabled = true;
+  $('pauseBtn').disabled = true; sfx.engine(0);
   explode(player.x, player.y, C.player, 80, 420, 6); explode(player.x, player.y, '#ffffff', 26, 260, 5);
   shake(1); sfx.play('death');
 }
 function gameOver() {
   const isBest = Math.floor(time) > Math.floor(best);
   if (time > best) { best = time; store.set('best', time.toFixed(2)); }
+  if (wave > bestWave) { bestWave = wave; store.set('bestWave', wave); }
+  for (const c of chips) addScrap(c.value); // scrap still in the air counts
+  chips = []; saveProgress();
   $('final').textContent = mmss(time);
   $('record').textContent = isBest ? 'New best time' : 'Best time ' + mmss(best);
   $('record').classList.toggle('new', isBest);
-  $('tally').innerHTML = `Reached level <b>${player.level}</b> with <b>${kills}</b> ${kills === 1 ? 'kill' : 'kills'}`;
+  $('tally').innerHTML = [[wave, 'Wave'], [kills, kills === 1 ? 'Kill' : 'Kills'], ['+' + runScrap, 'Scrap earned', 'got']]
+    .map(([v, name, cls = '']) => `<div><dt>${name}</dt><dd class="${cls}">${v}</dd></div>`).join('');
   setState('over');
 }
 
 function fire() {
   let target = null, bestD = RANGE * RANGE;
   for (const e of enemies) {
-    const d = (e.x - player.x) ** 2 + (e.y - player.y) ** 2;
+    let d = (e.x - player.x) ** 2 + (e.y - player.y) ** 2;
+    if (e === boss) d = (Math.max(0, Math.sqrt(d) - e.r) * .5) ** 2; // counts as closer than it is, so escorts do not soak up every shell
     if (d < bestD) { bestD = d; target = e; }
   }
   if (!target) { player.fireCd = Math.max(player.fireCd, 0); return; }
@@ -688,13 +955,82 @@ function fire() {
   sfx.play('shoot');
 }
 
+function hitArea(x, y, R, dmg, how) {
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
+    if (d < R + e.r * .7) hitEnemy(e, dmg, dx / d, dy / d, how);
+  }
+}
+// Even missiles go for the toughest target in reach, odd ones for the nearest, and each takes a different one if it can
+function missileTarget(strong, used) {
+  let pick = null, score = -Infinity;
+  for (const e of enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.x - player.x, e.y - player.y) - (e === boss ? e.r : 0);
+    if (d > 520) continue;
+    const v = (strong ? e.hp : -d) - (used?.has(e) ? 1e6 : 0);
+    if (v > score) { score = v; pick = e; }
+  }
+  used?.add(pick);
+  return pick;
+}
+function stepSkills(dt) {
+  const p = player;
+  if (p.emp && (p.empCd -= dt) <= 0) {
+    const s = EMP(p.emp); p.empCd += s.every;
+    pulses.push({ x:p.x, y:p.y, r:0, to:s.radius, dmg:p.damage * s.dmg, stun:s.stun }); sfx.play('emp');
+  }
+  for (const q of pulses) {
+    q.r += q.to / .32 * dt;
+    for (const e of enemies) {
+      if (e.dead || e.pulse === q) continue;
+      const dx = e.x - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1;
+      if (d - e.r * .7 > Math.min(q.r, q.to)) continue;
+      e.pulse = q; if (e !== boss) e.stun = q.stun; // too heavy to stun
+      hitEnemy(e, q.dmg, dx / d, dy / d, 'shock');
+    }
+  }
+  pulses = pulses.filter(q => q.r < q.to);
+
+  if (p.aura && (p.auraCd -= dt) <= 0) {
+    const s = AURA(p.aura); p.auraCd += .25; p.auraTick++;
+    hitArea(p.x, p.y, s.radius, p.damage * s.dps * .25, 'burn');
+  }
+
+  if (p.missile && (p.missileCd = Math.max(0, p.missileCd - dt)) <= 0 && missileTarget(false)) {
+    const s = MISSILES(p.missile), used = new Set(); p.missileCd = s.every;
+    for (let i = 0; i < s.count; i++) {
+      const side = i % 2 ? 1 : -1, a = p.hull + side * (Math.PI / 2 + rnd(-.45, .45));
+      missiles.push({ x:p.x + Math.cos(a) * 14, y:p.y + Math.sin(a) * 14, a, v:170, life:3, strong:i % 2 === 0, target:missileTarget(i % 2 === 0, used), dmg:p.damage * s.dmg, blast:s.blast });
+    }
+    sfx.play('missile');
+  }
+  let n = 0;
+  for (const m of missiles) {
+    if (!m.target || m.target.dead) m.target = missileTarget(m.strong);
+    if (m.target) { const want = Math.atan2(m.target.y - m.y, m.target.x - m.x), off = Math.atan2(Math.sin(want - m.a), Math.cos(want - m.a)); m.a += clamp(off, -7 * dt, 7 * dt); }
+    m.v = Math.min(560, m.v + 620 * dt); m.life -= dt;
+    m.x += Math.cos(m.a) * m.v * dt; m.y += Math.sin(m.a) * m.v * dt;
+    if (particles.length < MAX_PARTICLES * .7) particles.push({ x:m.x - Math.cos(m.a) * 12, y:m.y - Math.sin(m.a) * 12, vx:rnd(-14, 14), vy:rnd(-14, 14), life:.28, max:.28, size:4, color:'#ffb066' });
+    let hit = m.life <= 0;
+    if (!hit) eachNear(m.x, m.y, e => hit = !e.dead && Math.hypot(e.x - m.x, e.y - m.y) < e.r + 7);
+    if (!hit) { missiles[n++] = m; continue; }
+    explode(m.x, m.y, '#ffb547', 10, 220, 5); ring(m.x, m.y, m.blast, .25, '#ffcf70', 4); sfx.play('blast');
+    hitArea(m.x, m.y, m.blast, m.dmg, 'blast');
+  }
+  missiles.length = n;
+}
+
 function step(dt) {
   time += dt;
   const p = player;
 
-  if (tierOf(time) > tier) { tier = tierOf(time); toast('Threat level ' + (tier + 1)); }
+  // A boss wave lasts until the boss is down. Its escort starts thin and thickens, so stalling is not a plan.
+  if (!boss && (waveT -= dt) <= 0) startWave(wave + 1);
+  const thin = boss ? Math.max(.8, 3.4 - boss.age * .025) : 1;
   spawnCd -= dt;
-  while (spawnCd <= 0) { spawnEnemy(); spawnCd += spawnGap(tier) * rnd(.7, 1.3); }
+  while (spawnCd <= 0) { spawnEnemy(); spawnCd += spawnGap(tier) * thin * rnd(.7, 1.3); }
 
   const [mx, my] = moveInput();
   const ease = 1 - Math.exp(-dt * 18);
@@ -710,6 +1046,10 @@ function step(dt) {
       const a = (Math.hypot(p.vx, p.vy) > 20 ? Math.atan2(p.vy, p.vx) : Math.random() * TAU) + rnd(-.9, .9), R = spawnRadius();
       e.x = p.x + Math.cos(a) * R; e.y = p.y + Math.sin(a) * R; e.kx = e.ky = 0; continue;
     }
+    if (e === boss) { stepBoss(dt); continue; }
+    if (e.stun > 0) {
+      e.stun -= dt; e.x += e.kx * dt; e.y += e.ky * dt; e.kx *= slow; e.ky *= slow; e.flash = Math.max(0, e.flash - dt); continue;
+    }
     dx /= d; dy /= d;
     const weave = e.kind === 'runner' && d > 90 ? Math.sin(time * 5 + e.seed) * .55 : 0;
     e.x += ((dx - dy * weave) * e.speed + e.kx) * dt; e.y += ((dy + dx * weave) * e.speed + e.ky) * dt;
@@ -717,7 +1057,7 @@ function step(dt) {
     e.rot = e.kind === 'runner' ? Math.atan2(dy + dx * weave, dx - dy * weave) : turnTo(e.rot, Math.atan2(dy, dx), 1 - Math.exp(-dt * (e.kind === 'tank' ? 2.5 : 7)));
   }
   buildCells();
-  for (const e of enemies) eachNear(e.x, e.y, q => {
+  for (const e of enemies) if (e !== boss) eachNear(e.x, e.y, q => { // soft separation: overlaps ease apart, heavier machines give less
     if (q === e) return false;
     const dx = e.x - q.x, dy = e.y - q.y, min = (e.r + q.r) * .95, dd = dx * dx + dy * dy;
     if (dd >= min * min || dd === 0) return false;
@@ -728,15 +1068,23 @@ function step(dt) {
   if (p.inv <= 0) {
     let worst = null;
     eachNear(p.x, p.y, e => {
-      if (Math.hypot(e.x - p.x, e.y - p.y) < e.r * .9 + p.r * .85 && (!worst || e.k.dmg > worst.k.dmg)) worst = e;
+      if (!(e.stun > 0) && Math.hypot(e.x - p.x, e.y - p.y) < e.r * .9 + p.r * .85 && (!worst || e.k.dmg > worst.k.dmg)) worst = e;
       return false;
     });
-    if (worst) { hurtPlayer(worst); if (state !== 'play') return; }
+    if (worst) { hurtPlayer(worst.k.dmg, worst); if (state !== 'play') return; }
   }
+  let n = 0;
+  for (const o of orbs) {
+    o.x += o.vx * dt; o.y += o.vy * dt;
+    if ((o.life -= dt) <= 0) continue;
+    if (p.inv <= 0 && Math.hypot(o.x - p.x, o.y - p.y) < p.r + 8) { hurtPlayer(16, o); if (state !== 'play') return; continue; }
+    orbs[n++] = o;
+  }
+  orbs.length = n;
 
   // Weapon
   p.fireCd -= dt; fire();
-  let n = 0;
+  n = 0;
   for (const b of bullets) {
     b.x += b.dx * BULLET_SPEED * dt; b.y += b.dy * BULLET_SPEED * dt; b.life -= dt;
     let gone = b.life <= 0;
@@ -747,6 +1095,7 @@ function step(dt) {
     if (!gone) bullets[n++] = b;
   }
   bullets.length = n;
+  stepSkills(dt);
   enemies = enemies.filter(e => !e.dead);
 
   // Gems
@@ -761,7 +1110,15 @@ function step(dt) {
     }
     gems[n++] = g;
   }
-  gems.length = n;
+  gems.length = n; n = 0;
+  for (const c of chips) {
+    if (c.wait > 0) { c.wait -= dt; c.x += c.vx * dt; c.y += c.vy * dt; chips[n++] = c; continue; }
+    const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 1;
+    c.v += 1300 * dt; const move = Math.min(d, c.v * dt); c.x += dx / d * move; c.y += dy / d * move;
+    if (d - move < p.r + 6) { addScrap(c.value); sfx.play('scrap'); continue; }
+    chips[n++] = c;
+  }
+  chips.length = n;
   if (p.xp >= xpNeeded(p.level)) levelUp();
 }
 
@@ -773,6 +1130,8 @@ function stepEffects(dt) {
     if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
   }
   for (const t of treads) t.life -= dt;
+  for (const q of rings) q.t += dt;
+  rings = rings.filter(q => q.t < q.dur);
   while (treads.length && treads[0].life <= 0) treads.shift();
   let n = 0; const drag = Math.exp(-dt * 3.2);
   for (const q of particles) if ((q.life -= dt) > 0) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= drag; q.vy *= drag; particles[n++] = q; }
@@ -793,7 +1152,7 @@ function levelUp() {
   while (choices.length < 3) choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   $('luTitle').textContent = 'Level ' + p.level;
   $('cards').innerHTML = choices.map((u, i) =>
-    `<button type="button" style="--c:${u.color}">${icon(u.icon)}<span class="txt"><strong>${u.name}</strong><span class="now">${u.now(p)}</span></span><kbd>${i + 1}</kbd></button>`).join('');
+    `<button type="button" style="--c:${u.color}">${icon(u.icon)}<span class="txt"><strong>${u.name}${u.skill && p[u.id] ? ' ' + (p[u.id] + 1) : ''}</strong><span class="now">${u.now(p)}</span></span><kbd>${i + 1}</kbd></button>`).join('');
   [...$('cards').children].forEach((b, i) => b.onclick = () => choose(i));
   // A short lock, so a tap already on its way does not pick a card by accident
   cardsAt = performance.now() + 220; $('cards').classList.add('locked');
@@ -831,6 +1190,71 @@ function drawTreads() { // oldest first, so equal fades are drawn together in on
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+}
+function drawAura(p) {
+  const R = AURA(p.aura).radius, spin = calm.matches ? 0 : clock * .35;
+  const g = ctx.createRadialGradient(p.x, p.y, R * .15, p.x, p.y, R);
+  g.addColorStop(0, '#c6ff3d30'); g.addColorStop(.75, '#a8e83a1c'); g.addColorStop(1, '#c6ff3d3a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#c6ff3da0'; ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(p.x, p.y, R, spin + i * TAU / 6, spin + i * TAU / 6 + .62); ctx.stroke(); }
+}
+// A lightning ring: a circle whose points are knocked in and out
+function boltRing(x, y, R, rough) {
+  const n = 56, tick = calm.matches ? 0 : Math.floor(clock * 30);
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const h = Math.sin(i * 127.1 + tick * 311.7 + rough) * 43758.5, a = i / n * TAU, d = R + (h - Math.floor(h) - .5) * 2 * rough;
+    ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+  }
+  ctx.closePath(); ctx.stroke();
+}
+function drawPulses() {
+  for (const q of pulses) {
+    const R = Math.min(q.r, q.to), k = 1 - R / q.to;
+    ctx.globalAlpha = .1 + k * .12; ctx.fillStyle = C.emp; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.fill();
+    ctx.globalAlpha = .45 + k * .4; ctx.strokeStyle = C.emp; ctx.lineWidth = 5; boltRing(q.x, q.y, R, 9);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; boltRing(q.x, q.y, R, 13);
+  }
+  ctx.globalAlpha = 1; ctx.strokeStyle = '#d6efff'; ctx.lineWidth = 1.6; ctx.beginPath(); // arcs crawling over stunned machines
+  const tick = calm.matches ? 0 : Math.floor(clock * 14);
+  for (const e of enemies) if (e.stun > 0) for (let j = 0; j < 2; j++) {
+    const a = (e.seed + tick * 2.4 + j * 3) % TAU, b = a + 2.2, r = e.r * 1.1;
+    ctx.moveTo(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r); ctx.lineTo(e.x + Math.cos(a + .9) * r * .3, e.y + Math.sin(a + .9) * r * .3);
+    ctx.lineTo(e.x + Math.cos(a + 1.3) * r * .7, e.y + Math.sin(a + 1.3) * r * .7); ctx.lineTo(e.x + Math.cos(b) * r, e.y + Math.sin(b) * r);
+  }
+  ctx.stroke();
+}
+function drawBossWarning(b) {
+  if (b.mode === 'aim' || b.mode === 'charge') {
+    const len = CHARGE * CHARGE_SPEED + b.r, ready = b.mode === 'aim' ? 1 - b.t / AIM : 1;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.dir);
+    if (b.mode === 'aim') {
+      ctx.fillStyle = '#ff3f5e1f'; ctx.fillRect(0, -b.r, len, b.r * 2);
+      ctx.fillStyle = '#ff3f5e40'; ctx.fillRect(0, -b.r, len * ready, b.r * 2);
+      ctx.strokeStyle = b.t < .55 ? '#ffffff' : '#ff6b83'; ctx.lineWidth = 3; ctx.strokeRect(0, -b.r, len, b.r * 2);
+      ctx.beginPath(); for (let x = 90; x < len - 20; x += 70) { ctx.moveTo(x, -26); ctx.lineTo(x + 26, 0); ctx.lineTo(x, 26); } ctx.stroke();
+    }
+    ctx.restore();
+  } else if (b.mode === 'vent') {
+    const k = 1 - clamp(b.t / VENT, 0, 1);
+    ctx.strokeStyle = '#ff9be8'; ctx.lineWidth = 4; ctx.globalAlpha = .3 + k * .6;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 130 - k * 62, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+function drawBoss(b) {
+  stamp(b.flash > 0 ? sprites.bossHit : sprites.boss[0], b.x, b.y, b.rot);
+  for (let i = 0; i < b.plates; i++) {
+    const a = b.rot + PLATE_ORDER[i] * TAU / 8;
+    stamp(sprites.plate, b.x + Math.cos(a) * 46, b.y + Math.sin(a) * 46, a);
+  }
+}
+function drawBossPointer(b, hw, hh) { // where the boss is while it is off screen
+  const dx = b.x - cam.x, dy = b.y - cam.y, top = hh - 110 / zoom, side = hw - 26;
+  if (Math.abs(dx) < hw && Math.abs(dy) < hh) return;
+  const k = Math.min(side / Math.abs(dx || 1), (dy < 0 ? top : hh - 30) / Math.abs(dy || 1));
+  ctx.save(); ctx.translate(cam.x + dx * k, cam.y + dy * k); ctx.rotate(Math.atan2(dy, dx));
+  shape(ctx, [[16, 0], [-10, -13], [-4, 0], [-10, 13]], '#ff4fd8', '#ffffff', 2); ctx.restore();
 }
 function drawPlayer() {
   const p = player, hit = p.flash > 0, ghost = p.inv > 0 && Math.floor(p.inv * 20) % 2;
@@ -870,11 +1294,15 @@ function draw() {
   const hw = vw / zoom / 2, hh = vh / zoom / 2, m = 50;
   const seen = o => Math.abs(o.x - cam.x) < hw + m && Math.abs(o.y - cam.y) < hh + m;
   drawGrid(cam.x - hw - m, cam.y - hh - m, cam.x + hw + m, cam.y + hh + m);
-  if (state === 'title') { drawTitleField(hw, hh); return; }
+  if (state === 'title' || state === 'hangar' && hangarFrom === 'title') { drawTitleField(hw, hh); return; }
 
   drawTreads();
+  const alive = state !== 'dying' && state !== 'over' && state !== 'hangar';
+  if (alive && player.aura) drawAura(player);
+  if (boss) drawBossWarning(boss);
   for (const g of gems) if (seen(g)) stamp(g.value > 1 ? sprites.gemBig : sprites.gem, g.x, g.y + Math.sin(clock * 4 + g.seed) * 2);
-  for (const e of enemies) if (seen(e)) {
+  for (const c of chips) if (seen(c)) stamp(sprites.chip, c.x, c.y, c.rot);
+  for (const e of enemies) if (e !== boss && seen(e)) {
     stamp(e.flash > 0 ? sprites[e.kind + 'Hit'] : machine(e.kind, e.seed), e.x, e.y, e.rot);
     if (e.kind === 'tank' && e.hp < e.maxHp) {
       ctx.fillStyle = '#000a'; ctx.fillRect(e.x - 22, e.y - 42, 44, 5);
@@ -887,7 +1315,16 @@ function draw() {
     const k = clamp(1 - (gone - MUZZLE) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
     stamp(sprites.tracer, b.x + b.mx * k, b.y + b.my * k, Math.atan2(b.dy, b.dx));
   }
-  if (state !== 'dying' && state !== 'over') drawPlayer();
+  for (const m of missiles) stamp(sprites.missile, m.x, m.y, m.a);
+  if (boss) drawBoss(boss);
+  if (alive) drawPlayer();
+  for (const o of orbs) if (seen(o)) stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3);
+  if (pulses.length || player.emp) drawPulses();
+  for (const q of rings) {
+    const k = q.t / q.dur; ctx.globalAlpha = 1 - k; ctx.strokeStyle = q.color; ctx.lineWidth = q.width * (1 - k * .7);
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.to * (1 - (1 - k) ** 2), 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 
   ctx.globalCompositeOperation = 'lighter';
   for (const q of particles) {
@@ -906,6 +1343,7 @@ function draw() {
     ctx.strokeText(t.str, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.str, t.x, t.y);
   }
   ctx.globalAlpha = 1;
+  if (boss) drawBossPointer(boss, hw, hh);
 
   if (stick.id !== null && state === 'play') {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -933,6 +1371,10 @@ function drawHud() {
   const p = player; if (!p) return;
   put('time', mmss(time), v => $('time').textContent = v);
   put('kills', kills, v => $('kills').textContent = v);
+  put('wave', wave, v => $('wave').textContent = 'Wave ' + v);
+  put('scrap', runScrap, v => $('scrap').textContent = v);
+  put('bossOn', !!boss, v => $('bossBar').hidden = !v);
+  if (boss) put('boss', Math.round(Math.max(0, boss.hp) / boss.maxHp * 1000) / 10, v => { $('bossFill').style.transform = `scaleX(${v / 100})`; $('bossBar').setAttribute('aria-valuenow', Math.round(v)); });
   put('lvl', p.level, v => $('lvl').textContent = v);
   put('hp', p.hp + ' / ' + p.maxHp, v => {
     $('hpText').textContent = v; $('hpFill').style.transform = `scaleX(${p.hp / p.maxHp})`;
@@ -949,9 +1391,12 @@ function drawHud() {
 }
 
 /* ---------- Main loop ---------- */
-let last = performance.now();
+let last = performance.now(), lastCap = 0, pace = 16;
 function frame(now) {
   requestAnimationFrame(frame);
+  // If a phone cannot keep up, allow fewer drones at once until it can
+  pace += (Math.min(100, now - last) - pace) * .02;
+  if (state === 'play' && now - lastCap > 1000) { lastCap = now; enemyCap = clamp(enemyCap + (pace > 26 ? -15 : pace < 19 ? 5 : 0), FEWEST_ENEMIES, MOST_ENEMIES); }
   const dt = clamp((now - last) / 1000, 0, .05); last = now; // a long gap can never become one huge step
   if (state === 'play') {
     const n = Math.max(1, Math.ceil(dt * 60 - .01)); // slow frames are split, so fast shots cannot skip past enemies
@@ -962,11 +1407,12 @@ function frame(now) {
     const k = 1 - Math.exp(-dt * 10);
     cam.x += (player.x - cam.x) * k; cam.y += (player.y - cam.y) * k;
     if (state === 'dying' && (dyingT -= dt) <= 0) gameOver();
-  } else if (state === 'title') clock += dt;
+    if (state === 'play') sfx.engine(clamp(Math.hypot(player.vx, player.vy) / player.speed, 0, 1));
+  } else if (state === 'title' || state === 'hangar') clock += dt;
   draw(); drawHud();
 }
 
-if (best) $('titleBest').textContent = 'Best time ' + mmss(best) + '.';
+if (best) $('titleBest').textContent = 'Best time ' + mmss(best) + (bestWave ? ', wave ' + bestWave : '') + '.';
 resize(); setState('title');
 requestAnimationFrame(frame);
 })();
