@@ -8,6 +8,7 @@
 :root{
   --bg:#0d0f1a;--panel:#151930;--line:#2c3357;--ink:#eef1ff;--dim:#a3abd0;
   --mint:#5dffa8;--cyan:#22e6ff;--red:#ff3f5e;--orange:#ff9a2e;--purple:#b06bff;--gold:#ffe36b;
+  --xpH:calc(env(safe-area-inset-top) + 10px);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
@@ -15,38 +16,54 @@
 html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
 body{color:var(--ink);font:500 16px/1.45 "Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif;
   user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#probe{position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)}
 canvas{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* HUD */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:2;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-#xp{height:12px;background:#1a2040;overflow:hidden}
-#xpFill{height:100%;width:100%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);transform-origin:0 50%;transform:scaleX(0);transition:transform .12s linear}
-#bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px;padding:10px 12px}
-#vitals{display:grid;gap:5px;justify-items:start;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;padding:var(--xpH) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* Pinned to the very top edge. On notched phones it sits right under the cutout, so it is never hidden. */
+#xp{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:10px;background:#1b2347;border-bottom:1px solid #3d4a80}
+#xpFill{height:100%;background:linear-gradient(#7df2ff,var(--cyan) 55%);transform-origin:0 50%;transform:scaleX(0);transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+#xpFlash{position:absolute;inset:0;background:#fff;box-shadow:0 0 26px 7px var(--cyan);opacity:0}
+#xp.flash #xpFlash{animation:xpflash .9s ease-out}
+@keyframes xpflash{0%{opacity:0}10%{opacity:1}35%{opacity:.35}50%{opacity:.9}100%{opacity:0}}
+#bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px}
+#vitals{display:grid;gap:4px;justify-items:start;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #hp{position:relative;width:min(170px,100%);height:20px;border-radius:5px;background:#2a1626;overflow:hidden}
 #hpFill{position:absolute;inset:0;background:#1fae69;transform-origin:0 50%;transition:transform .12s linear}
 #hp.low #hpFill{background:#d32747}
 #hpText{position:absolute;inset:0;text-align:center;line-height:20px;font-size:13px;color:#fff;text-shadow:0 1px 2px #000b}
-#counts{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--dim)}
+#counts{display:flex;gap:12px;white-space:nowrap;line-height:1.2;color:var(--dim)}
 #counts b{color:var(--ink)}
 #time{font-size:32px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #0d0f1a}
 #tools{display:flex;gap:8px;justify-content:flex-end}
 #tools button{pointer-events:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#151930cc;display:grid;place-items:center}
 #tools svg{width:22px;height:22px}
+#tools button:active{background:#2c3357}
+#pauseBtn:disabled{opacity:.35;cursor:default}
+#pauseBtn.resume{background:var(--mint);border-color:var(--mint);color:#06210f}
+@media (max-width:480px){
+  #bar{gap:8px;padding:6px 8px}
+  #vitals{gap:3px;font-size:13px}
+  #hp{height:18px}#hpText{line-height:18px;font-size:12px}
+  #counts{gap:9px}
+  #time{font-size:26px}
+  #tools{gap:6px}
+}
+@media (max-width:400px){.wide{display:none}}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #toast{position:absolute;left:0;right:0;top:92px;text-align:center;font-weight:800;font-size:20px;color:var(--orange);opacity:0;transition:opacity .35s}
 #toast.on{opacity:1}
 
 /* The HUD stays above the screens so mute always works; the rest of it steps back */
-body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#time,#xp,#toast){opacity:.3}
+body:not([data-state=play]):not([data-state=dying]) :is(#vitals,#time){opacity:.35}
 body:not([data-state=play]):not([data-state=dying]) #toast{opacity:0}
 
 /* Screens */
 .screen:focus{outline:none}
-.screen{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:#0d0f1ab8;
+.screen{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:rgba(7,9,18,.78);
   padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #title{background:#0d0f1a66}
 .inner{width:min(100%,820px);text-align:center;display:grid;gap:18px;justify-items:center}
@@ -69,18 +86,21 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #cards button{position:relative;min-height:228px;padding:22px 14px 18px;border-radius:14px;border:2px solid var(--c);background:var(--panel);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;text-align:center}
 #cards button:hover,#cards button:focus-visible{background:#20264a;box-shadow:0 0 26px -4px var(--c)}
-#cards button:active{transform:translateY(2px)}
+#cards button:active{transform:scale(.975);background:#2a3263}
 #cards.locked{pointer-events:none}
 #cards svg{width:52px;height:52px;color:var(--c);flex:none}
 #cards strong{display:block;font-size:20px;line-height:1.2}
 #cards .now{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
-#cards kbd{font:inherit;font-weight:800;font-size:15px;min-width:30px;padding:2px 8px;border-radius:6px;background:#2c3357}
-@media (pointer:coarse){#cards kbd{display:none}}
+#cards kbd{position:absolute;top:10px;left:10px;font:inherit;font-weight:800;font-size:14px;line-height:24px;width:26px;height:26px;border-radius:7px;border:1px solid #4a5488;color:#c9d0f2;background:#0d0f1a;text-align:center}
+#cards button{transition:transform .08s,background .08s;animation:cardin .2s ease-out backwards}
+#cards button:nth-child(2){animation-delay:.03s}#cards button:nth-child(3){animation-delay:.06s}
+@keyframes cardin{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:620px){
   #cards{grid-template-columns:minmax(0,1fr);gap:10px}
-  #cards button{min-height:88px;padding:12px 16px;flex-direction:row;justify-content:flex-start;text-align:left}
+  #cards button{min-height:98px;padding:14px 48px 14px 18px;gap:16px;flex-direction:row;justify-content:flex-start;text-align:left}
   #cards .txt{flex:1}
-  #cards svg{width:40px;height:40px}
+  #cards svg{width:42px;height:42px}
+  #cards kbd{left:auto;right:12px;top:50%;margin-top:-13px}
 }
 @media (max-height:460px) and (min-width:621px){
   #cards button{min-height:150px;padding:12px}
@@ -96,25 +116,26 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #record.new{color:var(--gold)}
 #tally{color:var(--dim);font-size:17px}
 #tally b{color:var(--ink)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}#xp.flash #xpFlash{animation:none}body[data-state=levelup] #xpFill{background:#fff}}
 </style>
 </head>
 <body>
 <canvas id="game" aria-label="Game field"></canvas>
 
+<div id="probe" aria-hidden="true"></div>
 <div id="hud">
-  <div id="xp" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100"><div id="xpFill"></div></div>
+  <div id="xp" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100"><div id="xpFill"></div><div id="xpFlash"></div></div>
   <div id="bar">
     <div id="vitals">
       <div id="hp"><div id="hpFill"></div><div id="hpText">100 / 100</div></div>
-      <div id="counts"><span>Level <b id="lvl">1</b></span><span>Kills <b id="kills">0</b></span></div>
+      <div id="counts"><span>L<span class="wide">e</span>v<span class="wide">el</span> <b id="lvl">1</b></span><span>Kills <b id="kills">0</b></span></div>
     </div>
     <div id="time">00:00</div>
     <div id="tools">
       <button id="mute" type="button" aria-label="Mute sound" title="Mute (M)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5" hidden/></svg></button>
       <button id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="pauseIcon" d="M8 5v14M16 5v14"/></svg></button>
     </div>
   </div>
   <div id="toast" role="status"></div>
@@ -203,8 +224,8 @@ const UPGRADES = [
   { id:'speed', name:'Move Speed +15%', color:'#5dffa8', icon:'M4 5l7 7-7 7M12 5l7 7-7 7', max:6,
     now:p => `${Math.round(p.speed)} → ${Math.round(p.speed * 1.15)}`, apply:p => p.speed *= 1.15 },
   { id:'magnet', name:'Magnet +35%', color:'#22e6ff', icon:'M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4',
-    now:p => `${Math.round(p.magnet)} → ${Math.round(p.magnet * 1.35)} pickup radius`, apply:p => p.magnet *= 1.35 },
-  { id:'health', name:'Max HP +25', color:'#b06bff', icon:'M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11zM12 10v5M9.500 12.500h5',
+    now:p => `${Math.round(p.magnet)} → ${Math.round(p.magnet * 1.35)} pickup radius`, apply:p => { p.pulse = { from:p.magnet, t:0 }; p.magnet *= 1.35; } },
+  { id:'health', name:'Max HP +25', color:'#b06bff', icon:'M12 2.500l9.500 9.500-9.500 9.500L2.500 12zM12 8v8M8 12h8',
     now:p => `${p.maxHp} → ${p.maxHp + 25}, and heal 30`, apply:p => { p.maxHp += 25; p.hp = Math.min(p.maxHp, p.hp + 30); } }
 ];
 
@@ -250,6 +271,7 @@ function resize() {
   dpr = clamp(devicePixelRatio || 1, 1, 2); // above 2x the extra pixels cost frames and are hard to see
   zoom = clamp(Math.min(vw, vh) / 640, .62, 1.3);
   canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+  bottomInset = safeBottom();
   buildSprites();
 }
 const spawnRadius = () => Math.hypot(vw, vh) / 2 / zoom + 45;
@@ -346,7 +368,13 @@ function setState(next) {
   $('title').hidden = next !== 'title'; $('levelup').hidden = next !== 'levelup';
   $('paused').hidden = next !== 'paused'; $('over').hidden = next !== 'over';
   $('bar').style.visibility = $('xp').style.visibility = next === 'title' || next === 'over' ? 'hidden' : 'visible';
-  $('pauseBtn').style.visibility = next === 'play' ? 'visible' : 'hidden';
+  // Same spot all run long: Pause in play, Resume when paused, dimmed while a card is being chosen
+  const btn = $('pauseBtn'), isPaused = next === 'paused';
+  btn.style.visibility = next === 'title' || next === 'over' ? 'hidden' : 'visible';
+  btn.disabled = next === 'levelup'; btn.classList.toggle('resume', isPaused);
+  btn.title = isPaused ? 'Resume (P)' : 'Pause (P)';
+  btn.setAttribute('aria-label', isPaused ? 'Resume' : next === 'levelup' ? 'Paused while you choose an upgrade' : 'Pause');
+  $('pauseIcon').setAttribute('d', isPaused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
   $('mute').style.visibility = 'visible';
   if (next === 'play' && document.activeElement) document.activeElement.blur();
   else if (next !== 'play') $(next).focus({ preventScroll:true });
@@ -358,7 +386,14 @@ function resume() { if (state === 'paused') { sfx.unlock(); setState('play'); } 
 // Physical key codes, so movement works on any keyboard layout.
 const MOVE = { KeyW:[0,-1], ArrowUp:[0,-1], KeyS:[0,1], ArrowDown:[0,1], KeyA:[-1,0], ArrowLeft:[-1,0], KeyD:[1,0], ArrowRight:[1,0] };
 const held = new Set();
-const stick = { id:null, x:0, y:0, dx:0, dy:0, R:58 };
+// x,y is where the thumb is anchored. The stick is drawn at a clamped spot, so it never leaves the screen.
+const stick = { id:null, x:0, y:0, dx:0, dy:0, R:56, knob:24 };
+const safeBottom = () => parseFloat(getComputedStyle($('probe')).paddingBottom) || 0;
+let bottomInset = 0;
+function stickSpot() {
+  const pad = stick.R + stick.knob + 8, top = $('bar').getBoundingClientRect().bottom + pad, low = vh - bottomInset - pad;
+  return [clamp(stick.x, pad, Math.max(pad, vw - pad)), clamp(stick.y, Math.min(top, low), low)];
+}
 function clearInput() { held.clear(); stick.id = null; stick.dx = stick.dy = 0; }
 
 addEventListener('keydown', e => {
@@ -386,12 +421,16 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (e.pointerId !== stick.id) return;
-  let dx = e.clientX - stick.x, dy = e.clientY - stick.y;
+  // Near an edge the thumb has less room to travel, so full speed needs a shorter drag that way
+  const reach = room => clamp(room - 6, 12, stick.R);
+  const ax = e.clientX - stick.x, ay = e.clientY - stick.y;
+  const rx = reach(ax > 0 ? vw - stick.x : stick.x), ry = reach(ay > 0 ? vh - bottomInset - stick.y : stick.y);
+  let dx = ax / rx, dy = ay / ry;
   const d = Math.hypot(dx, dy);
-  if (d > stick.R) { // the base trails a long drag, so reversing direction is always quick
-    const k = (d - stick.R) / d; stick.x += dx * k; stick.y += dy * k; dx -= dx * k; dy -= dy * k;
+  if (d > 1) { // the anchor trails a long drag, so reversing direction is always quick
+    dx /= d; dy /= d; stick.x = e.clientX - dx * rx; stick.y = e.clientY - dy * ry;
   }
-  stick.dx = dx / stick.R; stick.dy = dy / stick.R;
+  stick.dx = dx; stick.dy = dy;
 });
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
   canvas.addEventListener(type, e => { if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } });
@@ -402,7 +441,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { cle
 addEventListener('resize', resize);
 $('play').onclick = $('again').onclick = start;
 $('resume').onclick = resume;
-$('pauseBtn').onclick = pause;
+$('pauseBtn').onclick = () => state === 'paused' ? resume() : pause();
 $('mute').onclick = () => { sfx.toggle(); $('mute').blur(); };
 
 function moveInput() {
@@ -421,9 +460,19 @@ function explode(x, y, color, n, speed, size = 4) {
     particles.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life, max:life, size:size * rnd(.5, 1.2), color });
   }
 }
-function floatText(x, y, str, color, size) {
-  if (texts.length >= MAX_TEXTS) texts.shift();
-  texts.push({ x:x + rnd(-7, 7), y, str, color, size, life:.7 });
+// Numbers that would land on each other stack upward. A full stack adds into its top number instead.
+const STACK = 4;
+function floatText(x, y, amount, color, size, sign = '') {
+  const wide = t => t.str.length * t.size * .32;
+  const fresh = { x:x + rnd(-3, 3), y, amount, sign, str:sign + Math.round(amount), color, size, life:.75 };
+  let top = null;
+  for (let row = 0; row <= STACK; row++) {
+    const under = texts.find(t => t.life > .25 && Math.abs(t.x - fresh.x) < wide(t) + wide(fresh) && Math.abs(t.y - fresh.y) < (t.size + size) * .5);
+    if (!under) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return; }
+    top = under; fresh.y = under.y - (under.size + size) * .5 - .5;
+  }
+  if (top.color !== color) { texts.push(fresh); return; }
+  top.amount += amount; top.str = top.sign + Math.round(top.amount); top.life = Math.max(top.life, .6);
 }
 const shake = v => { trauma = Math.min(1, trauma + v); };
 let toastTimer;
@@ -466,7 +515,7 @@ function eachNear(x, y, fn) { // stops when fn returns true
 function hitEnemy(e, dmg, dx, dy) {
   e.hp -= dmg; e.flash = .08;
   e.kx += dx * 90 / e.k.mass; e.ky += dy * 90 / e.k.mass;
-  floatText(e.x, e.y - e.r, String(Math.round(dmg)), '#ffffff', 15 + Math.min(9, dmg / 12));
+  floatText(e.x, e.y - e.r, dmg, '#ffffff', 15 + Math.min(9, dmg / 12));
   if (e.hp > 0) { sfx.play('hit'); explode(e.x - dx * e.r, e.y - dy * e.r, e.k.color, 3, 130, 3); return; }
   e.dead = true; kills++;
   dropGem(e.x, e.y, e.k.xp);
@@ -482,7 +531,7 @@ function hurtPlayer(e) {
   const dmg = e.k.dmg;
   player.hp = Math.max(0, player.hp - dmg); player.inv = IFRAMES; player.flash = .16;
   shake(dmg >= 20 ? .7 : .5); sfx.play('hurt');
-  floatText(player.x, player.y - 26, '-' + dmg, '#ff6b83', 22);
+  floatText(player.x, player.y - 26, dmg, '#ff6b83', 22, '-');
   explode(player.x, player.y, C.player, 12, 220, 4);
   eachNear(player.x, player.y, q => { // shove the crowd back so one hit is not a trap
     const dx = q.x - player.x, dy = q.y - player.y, d = Math.hypot(dx, dy) || 1;
@@ -492,7 +541,7 @@ function hurtPlayer(e) {
 }
 function die() {
   state = document.body.dataset.state = 'dying'; dyingT = 1; clearInput();
-  $('pauseBtn').style.visibility = 'hidden';
+  $('pauseBtn').disabled = true;
   explode(player.x, player.y, C.player, 80, 420, 6); explode(player.x, player.y, '#ffffff', 26, 260, 5);
   shake(1); sfx.play('death');
 }
@@ -608,6 +657,7 @@ function stepEffects(dt) {
   for (const t of texts) if ((t.life -= dt) > 0) { t.y -= 52 * dt; texts[n++] = t; }
   texts.length = n;
   trauma = Math.max(0, trauma - dt * 1.9);
+  if (player.pulse && (player.pulse.t += dt) > 1.1) player.pulse = null;
 }
 
 /* ---------- Level up ---------- */
@@ -625,6 +675,7 @@ function levelUp() {
   // A short lock, so a tap already on its way does not pick a card by accident
   cardsAt = performance.now() + 220; $('cards').classList.add('locked');
   setTimeout(() => $('cards').classList.remove('locked'), 220);
+  $('xp').classList.remove('flash'); $('xp').offsetWidth; $('xp').classList.add('flash');
   sfx.play('level'); setState('levelup');
 }
 function choose(i) {
@@ -649,6 +700,16 @@ function drawPlayer() {
   const p = player, hit = p.flash > 0, ghost = p.inv > 0 && Math.floor(p.inv * 20) % 2;
   ctx.strokeStyle = '#22e6ff26'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(p.x, p.y, p.magnet, 0, TAU); ctx.stroke();
+  if (p.pulse) { // Magnet picked: the ring grows from its old reach to the new one, with a fainter echo
+    for (const delay of [0, .22]) {
+      const t = clamp((p.pulse.t - delay) / .85, 0, 1); if (t <= 0 || t >= 1) continue;
+      const out = calm.matches ? 1 : 1 - (1 - t) ** 3;
+      ctx.globalAlpha = (1 - t) * (delay ? .35 : .75); ctx.strokeStyle = C.gem; ctx.lineWidth = 1 + 3 * (1 - t);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.pulse.from + (p.magnet - p.pulse.from) * out, 0, TAU); ctx.stroke();
+      if (!delay) { ctx.globalAlpha *= .12; ctx.fillStyle = C.gem; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = ghost ? .4 : 1;
   const col = hit ? '#ffffff' : C.player;
   ctx.shadowColor = col; ctx.shadowBlur = 20 * dpr * zoom;
@@ -699,9 +760,10 @@ function draw() {
   if (stick.id !== null && state === 'play') {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 2; ctx.strokeStyle = '#5dffa880'; ctx.fillStyle = '#5dffa814';
-    ctx.beginPath(); ctx.arc(stick.x, stick.y, stick.R, 0, TAU); ctx.fill(); ctx.stroke();
+    const [jx, jy] = stickSpot();
+    ctx.beginPath(); ctx.arc(jx, jy, stick.R, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#5dffa8b3';
-    ctx.beginPath(); ctx.arc(stick.x + stick.dx * stick.R, stick.y + stick.dy * stick.R, 24, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(jx + stick.dx * stick.R, jy + stick.dy * stick.R, stick.knob, 0, TAU); ctx.fill();
   }
 }
 const drifters = Array.from({ length:26 }, (_, i) => ({ kind:['chaser', 'runner', 'chaser', 'tank'][i % 4], u:Math.random(), v:(i + Math.random()) / 26, s:rnd(.5, 1.2), a:Math.random() * TAU }));
@@ -715,7 +777,7 @@ function drawTitleField(hw, hh) {
 }
 
 // The DOM is only touched when a shown value changes
-const shown = {};
+const shown = {}; let shownXp = 0;
 function put(key, value, fn) { if (shown[key] !== value) { shown[key] = value; fn(value); } }
 function drawHud() {
   const p = player; if (!p) return;
@@ -726,8 +788,13 @@ function drawHud() {
     $('hpText').textContent = v; $('hpFill').style.transform = `scaleX(${p.hp / p.maxHp})`;
     $('hp').classList.toggle('low', p.hp / p.maxHp <= .35);
   });
-  put('xp', Math.round(clamp(p.xp / xpNeeded(p.level), 0, 1) * 1000) / 10, v => {
-    $('xpFill').style.transform = `scaleX(${v / 100})`; $('xp').setAttribute('aria-valuenow', Math.round(v));
+  // The bar holds at full while cards are open, then empties and refills with the leftover XP
+  const full = state === 'levelup' ? 1 : clamp(p.xp / xpNeeded(p.level), 0, 1);
+  put('xp', Math.round(full * 1000) / 10, v => {
+    const fill = $('xpFill');
+    if (v < shownXp) { fill.style.transition = 'none'; fill.style.transform = 'scaleX(0)'; fill.offsetWidth; fill.style.transition = ''; }
+    shownXp = v;
+    fill.style.transform = `scaleX(${v / 100})`; $('xp').setAttribute('aria-valuenow', Math.round(v));
   });
 }
 
