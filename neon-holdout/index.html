@@ -144,11 +144,11 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 <section id="title" class="screen" tabindex="-1" aria-label="Title">
   <div class="inner">
     <h1>Neon Holdout</h1>
-    <p class="lead">Your weapon aims and fires by itself. Keep moving, collect the cyan gems, and build something strong enough to last.</p>
+    <p class="lead">Your turret aims and fires by itself. Keep moving, collect the cyan gems, and build something strong enough to last.</p>
     <div id="foes">
-      <span><svg viewBox="0 0 24 24" style="color:var(--red)" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg>Chaser</span>
-      <span><svg viewBox="0 0 24 24" style="color:var(--orange)" aria-hidden="true"><path d="M12 3l9 17H3z"/></svg>Runner, fast</span>
-      <span><svg viewBox="0 0 24 24" style="color:var(--purple)" aria-hidden="true"><path d="M7 3h10l5 9-5 9H7l-5-9z"/></svg>Tank, hits hard</span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--red)" aria-hidden="true"><path d="M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6"/></svg>Scout</span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--orange)" aria-hidden="true"><path d="M12 2l9 18-6-2.500-3 3.500-3-3.500L3 20z"/></svg>Interceptor, fast</span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--purple)" aria-hidden="true"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5"/></svg>Heavy pod, hits hard</span>
     </div>
     <button id="play" class="go" type="button">Play</button>
     <p class="hint"><span class="keys">Move with WASD or the arrow keys. P pauses, M mutes.</span><span class="touch">Touch anywhere and drag to move.</span> <span id="titleBest"></span></p>
@@ -201,10 +201,11 @@ let best = Number(store.get('best')) || 0;
 /* ---------- Tuning ---------- */
 const TIER_SECONDS = 30, MAX_ENEMIES = 320, MAX_GEMS = 280, MAX_PARTICLES = 420, MAX_TEXTS = 70;
 const IFRAMES = 0.5, BULLET_SPEED = 640, RANGE = 400;
+// chaser = scout quad-rotor, runner = interceptor, tank = heavy armored pod
 const KINDS = {
-  chaser: { color:'#ff3f5e', r:14, hp:20,  speed:104, dmg:10, xp:1, sides:4, mass:1 },
-  runner: { color:'#ff9a2e', r:12, hp:9,   speed:184, dmg:7,  xp:1, sides:3, mass:.7 },
-  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, sides:6, mass:5 }
+  chaser: { color:'#ff3f5e', r:14, hp:20,  speed:104, dmg:10, xp:1, mass:1 },
+  runner: { color:'#ff9a2e', r:12, hp:9,   speed:184, dmg:7,  xp:1, mass:.7 },
+  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, mass:5 }
 };
 const tierOf = t => Math.floor(t / TIER_SECONDS);
 const hpScale = tier => 1 + .2 * tier + .025 * tier * tier;
@@ -231,13 +232,7 @@ const UPGRADES = [
 
 /* ---------- Viewport and glow sprites ---------- */
 let vw = 0, vh = 0, dpr = 1, zoom = 1, sprites = {};
-function tracePoly(c, sides, r) {
-  c.beginPath();
-  if (sides === 4) { const s = r * .9; c.rect(-s, -s, s * 2, s * 2); return; }
-  for (let i = 0; i < sides; i++) { const a = i / sides * TAU; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-  c.closePath();
-}
-// shadowBlur is costly per frame, so each neon shape is blurred once here and then stamped.
+// shadowBlur is costly per frame, so each shape is blurred once here and then stamped.
 function glowSprite(r, blur, color, trace, fill, line = 2.5) {
   const scale = dpr * zoom, half = r + blur * 1.6 + 3;
   const el = document.createElement('canvas');
@@ -249,23 +244,130 @@ function glowSprite(r, blur, color, trace, fill, line = 2.5) {
   trace(c); c.fill(); c.stroke(); c.stroke();
   return { el, half };
 }
-function buildSprites() {
-  sprites = {};
-  for (const k in KINDS) {
-    const { r, sides, color } = KINDS[k], trace = c => tracePoly(c, sides, r);
-    sprites[k] = glowSprite(r, 14, color, trace, color + '40', k === 'tank' ? 4 : 3);
-    sprites[k + 'Hit'] = glowSprite(r, 14, '#ffffff', trace, '#ffffff', 3);
+function sprite(half, paint) {
+  const scale = dpr * zoom, el = document.createElement('canvas');
+  el.width = el.height = Math.ceil(half * 2 * scale);
+  const c = el.getContext('2d');
+  c.translate(el.width / 2, el.height / 2); c.scale(scale, scale); c.lineJoin = 'round';
+  paint(c, (color, blur) => { c.shadowColor = color || 'transparent'; c.shadowBlur = blur ? blur * scale : 0; });
+  return { el, half:el.width / 2 / scale };
+}
+// Hit flash: the same machine nearly whited out, so its plating still shows through
+function whiteout(s) {
+  const el = document.createElement('canvas'); el.width = s.el.width; el.height = s.el.height;
+  const c = el.getContext('2d'); c.drawImage(s.el, 0, 0);
+  c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .82; c.fillStyle = '#fff'; c.fillRect(0, 0, el.width, el.height);
+  return { el, half:s.half };
+}
+function shape(c, pts, fill, stroke, line) {
+  c.beginPath(); for (const [x, y] of pts) c.lineTo(x, y); c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  if (stroke) { c.strokeStyle = stroke; c.lineWidth = line; c.stroke(); }
+}
+const mirror = pts => [...pts, ...pts.map(([x, y]) => [x, -y]).reverse()]; // top half in, whole hull out
+const octagon = r => Array.from({ length:8 }, (_, i) => { const a = (i + .5) / 8 * TAU; return [Math.cos(a) * r, Math.sin(a) * r]; });
+
+/* Every machine is drawn top-down with its nose along +x. */
+const LINK = 6, MUZZLE = 40, TREAD_LIFE = 2.4;
+function paintHull(c, glow, phase) {
+  for (const side of [-1, 1]) {
+    const y = side < 0 ? -18 : 10.5;
+    glow(C.player, 12); c.fillStyle = '#0f1a1c'; c.strokeStyle = '#3fbf83'; c.lineWidth = 1.6;
+    c.beginPath(); c.rect(-22, y, 44, 7.5); c.fill(); c.stroke(); glow();
+    c.fillStyle = '#4d7a6b'; // links slide back as the tank drives
+    for (let x = -21 + phase * LINK / 4; x < 20; x += LINK) c.fillRect(x, y + 1.2, 2.4, 5.1);
   }
+  glow(C.player, 12); shape(c, mirror([[23, -5], [18, -10.5], [-20, -10.5]]), '#1b4638', C.player, 2); glow();
+  shape(c, mirror([[20.5, -4.5], [16.5, -8.5], [12, -8.5], [12, -4.5]]), '#2d6b54'); // sloped front plate
+  c.fillStyle = '#0c2019'; for (let x = -18; x < -10; x += 3) c.fillRect(x, -7.5, 1.6, 15); // engine grille
+}
+function paintBarrel(c, glow) {
+  glow(C.player, 9); c.fillStyle = '#2f7d5f'; c.strokeStyle = C.player; c.lineWidth = 1.5;
+  c.beginPath(); c.rect(6, -2.6, 28, 5.2); c.fill(); c.stroke();
+  c.fillStyle = '#143a2d'; c.beginPath(); c.rect(33, -4.2, 6.5, 8.4); c.fill(); c.stroke(); // muzzle brake
+}
+function paintTurret(c, glow) {
+  glow(C.player, 10); shape(c, mirror([[12, -4], [7, -8.5], [-8, -8.5], [-13, -4.5]]), '#26614a', C.player, 2); glow();
+  shape(c, mirror([[9.5, -3], [5.5, -6.5], [1, -6.5], [1, -3]]), '#3c8f6e');
+  c.fillStyle = '#123527'; c.fillRect(-8, -6, 6.5, 5.5); c.fillRect(-10, 2.5, 9, 2.4); // hatch and stowage rail
+}
+function paintScout(c, glow, spin, lit) {
+  const col = KINDS.chaser.color;
+  glow(col, 11); c.strokeStyle = col; c.lineWidth = 3.4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-10, -10); c.lineTo(10, 10); c.moveTo(10, -10); c.lineTo(-10, 10); c.stroke();
+  glow(col, 6);
+  for (const x of [-10.5, 10.5]) for (const y of [-10.5, 10.5]) {
+    // Ring guards keep it reading as a machine: bare blades look like legs at this size
+    c.fillStyle = '#2a1522'; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 7, 0, TAU); c.fill(); c.stroke();
+    const a = spin * TAU / 6 + (x * y > 0 ? 0 : .8), bx = Math.cos(a) * 5.6, by = Math.sin(a) * 5.6;
+    c.strokeStyle = '#ff8c9f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - bx, y - by); c.lineTo(x + bx, y + by); c.stroke();
+  }
+  glow(col, 8); shape(c, mirror([[10, -2.5], [5, -5.5], [-7, -5.5], [-10, -3]]), '#3a2233', col, 2); glow();
+  c.fillStyle = '#7c4257'; for (const x of [-6, -2.5, 1]) c.fillRect(x, -3.4, 2, 6.8); // battery cells
+  // Status LEDs on the arms: the two diagonals take turns
+  for (const [x, y] of [[5.8, 5.8], [-5.8, -5.8], [5.8, -5.8], [-5.8, 5.8]]) {
+    const on = (x * y > 0) === lit;
+    glow(on ? '#fff' : null, 5); c.fillStyle = on ? '#fff' : '#5a2436'; c.fillRect(x - 1.3, y - 1.3, 2.6, 2.6);
+  }
+}
+function paintInterceptor(c, glow, burn) {
+  const col = KINDS.runner.color;
+  glow('#ffcf70', 9); shape(c, [[-6, -3], [-15 - burn * 6, 0], [-6, 3]], '#ffe2a0');
+  glow(col, 12); shape(c, mirror([[19, 0], [3, -4.5], [-11, -13], [-7.5, -3.5]]), '#40281c', col, 2.2); glow();
+  shape(c, [[16, -.6], [2.5, -3], [-8.5, -10], [-5.5, -.6]], '#7a4a28'); // lit upper wing
+  shape(c, [[1, 3.8], [-3, 5.8], [-7, 5.8], [-3.5, 3.2]], col); // wing stripe
+  c.fillStyle = '#1c1210'; c.fillRect(-8, -3, 2.6, 6); // exhaust
+}
+function paintHeavy(c, glow) {
+  const col = KINDS.tank.color, at = (a, d) => [Math.cos(a) * d, Math.sin(a) * d];
+  glow(col, 8);
+  for (let i = 0; i < 4; i++) { // struts and footpads
+    const a = (i + .5) / 4 * TAU;
+    shape(c, [at(a - .2, 24), at(a - .17, 33), at(a + .17, 33), at(a + .2, 24)], '#2a2442', '#7d56b0', 1.8);
+  }
+  glow(col, 15); shape(c, octagon(27.5), '#14101f', col, 3); c.stroke(); glow();
+  for (let i = 0; i < 8; i++) { // eight separate armor segments
+    const a = i / 8 * TAU;
+    shape(c, [at(a - .33, 24.5), at(a + .33, 24.5), at(a + .3, 16.5), at(a - .3, 16.5)], i % 2 ? '#3f3760' : '#55497f');
+    c.strokeStyle = '#a58ad6'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(...at(a - .33, 24.5)); c.lineTo(...at(a + .33, 24.5)); c.stroke();
+  }
+  glow(col, 7); shape(c, octagon(14), '#2b2446', col, 2);
+  c.fillStyle = '#cfa6ff'; for (const x of [-7, -1.4, 4.2]) c.fillRect(x, -7, 2.6, 14); // reactor vents
+}
+function paintTracer(c, glow) {
+  const g = c.createLinearGradient(-24, 0, 2, 0); g.addColorStop(0, '#ffb54700'); g.addColorStop(1, '#ffd05c');
+  shape(c, [[-24, 0], [0, -2.4], [0, 2.4]], g);
+  glow('#ffc23d', 9); shape(c, mirror([[7.5, 0], [4, -2.6], [-3, -2.6]]), '#fff6cf', C.bullet, 1);
+}
+function paintFlash(c, glow) {
+  glow('#ffb52e', 12); shape(c, mirror([[24, 0], [9, -3.2], [13, -11], [3, -4.5], [-2, -5]]), '#ffc94d');
+  glow(); shape(c, mirror([[15, 0], [6, -2.4], [-1, -3]]), '#fffbe6');
+}
+function buildSprites() {
+  const set = (n, half, paint) => Array.from({ length:n }, (_, i) => sprite(half, (c, glow) => paint(c, glow, i)));
+  sprites = {
+    hull: set(4, 40, paintHull), barrel: set(1, 50, paintBarrel), turret: set(1, 30, paintTurret),
+    chaser: set(6, 36, (c, glow, i) => paintScout(c, glow, i % 3, i > 2)), // 3 rotor angles x 2 LED states
+    runner: set(2, 38, paintInterceptor), tank: set(1, 56, paintHeavy),
+    tracer: sprite(34, paintTracer), flash: sprite(40, paintFlash)
+  };
+  for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank']) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
   const diamond = r => c => { c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .72, 0); c.lineTo(0, r); c.lineTo(-r * .72, 0); c.closePath(); };
   sprites.gem = glowSprite(6, 9, C.gem, diamond(6), C.gem, 1);
   sprites.gemBig = glowSprite(10, 13, C.gem, diamond(10), '#a9f6ff', 2);
-  sprites.bullet = glowSprite(4, 10, C.bullet, c => { c.beginPath(); c.arc(0, 0, 4, 0, TAU); }, '#fffbe0', 1.5);
 }
 function stamp(s, x, y, rot = 0, k = 1) {
   ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
   ctx.drawImage(s.el, -s.half * k, -s.half * k, s.half * 2 * k, s.half * 2 * k);
   ctx.restore();
 }
+// Picks the animation frame: rotor spin and LED blink, or engine flicker
+function machine(kind, seed) {
+  const f = sprites[kind], t = clock + seed;
+  if (kind === 'chaser') return f[Math.floor(t * 26) % 3 + (t % 1.1 < .55 ? 3 : 0)];
+  return f[f.length > 1 && !calm.matches ? Math.floor(t * 18) % 2 : 0];
+}
+const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 function resize() {
   vw = canvas.clientWidth || innerWidth; vh = canvas.clientHeight || innerHeight;
   dpr = clamp(devicePixelRatio || 1, 1, 2); // above 2x the extra pixels cost frames and are hard to see
@@ -348,17 +450,18 @@ const sfx = (() => {
 /* ---------- Game state ---------- */
 // title | play | levelup | paused | dying | over. Only play advances the simulation.
 let state = 'title', time = 0, kills = 0, tier = 0, spawnCd = 0, dyingT = 0, clock = 0, trauma = 0;
-let player, enemies = [], bullets = [], gems = [], particles = [], texts = [], choices = [];
+let player, enemies = [], bullets = [], gems = [], particles = [], texts = [], treads = [], choices = [];
 const cam = { x:0, y:0 };
 
 function newPlayer() {
   return { x:0, y:0, r:14, hp:100, maxHp:100, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0,
-    damage:10, rate:2.6, shots:1, speed:205, magnet:95, level:1, xp:0, taken:{} };
+    damage:10, rate:2.6, shots:1, speed:205, magnet:95, level:1, xp:0, taken:{},
+    hull:-Math.PI / 2, turret:-Math.PI / 2, driven:0, lastTread:0 }; // drawing only
 }
 function start() {
   sfx.unlock();
   player = newPlayer();
-  enemies = []; bullets = []; gems = []; particles = []; texts = [];
+  enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
   time = kills = tier = trauma = 0; spawnCd = .4; cam.x = cam.y = 0;
   $('toast').classList.remove('on');
   setState('play');
@@ -460,6 +563,15 @@ function explode(x, y, color, n, speed, size = 4) {
     particles.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life, max:life, size:size * rnd(.5, 1.2), color });
   }
 }
+// Sparks fly back off the armor, toward where the shell came from
+function sparks(x, y, dx, dy, n, speed = 330) {
+  n = Math.min(n, MAX_PARTICLES - particles.length);
+  const back = Math.atan2(-dy, -dx);
+  for (let i = 0; i < n; i++) {
+    const a = back + rnd(-1, 1), v = speed * rnd(.3, 1), life = rnd(.14, .34);
+    particles.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life, max:life, size:rnd(1.2, 2.4), color:i % 3 ? '#ffb547' : '#fff3c9', streak:true });
+  }
+}
 // Numbers that would land on each other stack upward. A full stack adds into its top number instead.
 const STACK = 4;
 function floatText(x, y, amount, color, size, sign = '') {
@@ -513,10 +625,10 @@ function eachNear(x, y, fn) { // stops when fn returns true
 }
 
 function hitEnemy(e, dmg, dx, dy) {
-  e.hp -= dmg; e.flash = .08;
+  e.hp -= dmg; e.flash = .08; sparks(e.x - dx * e.r, e.y - dy * e.r, dx, dy, 6);
   e.kx += dx * 90 / e.k.mass; e.ky += dy * 90 / e.k.mass;
   floatText(e.x, e.y - e.r, dmg, '#ffffff', 15 + Math.min(9, dmg / 12));
-  if (e.hp > 0) { sfx.play('hit'); explode(e.x - dx * e.r, e.y - dy * e.r, e.k.color, 3, 130, 3); return; }
+  if (e.hp > 0) { sfx.play('hit'); return; }
   e.dead = true; kills++;
   dropGem(e.x, e.y, e.k.xp);
   if (e.kind === 'tank') { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); shake(.45); sfx.play('boom'); }
@@ -533,6 +645,8 @@ function hurtPlayer(e) {
   shake(dmg >= 20 ? .7 : .5); sfx.play('hurt');
   floatText(player.x, player.y - 26, dmg, '#ff6b83', 22, '-');
   explode(player.x, player.y, C.player, 12, 220, 4);
+  const hx = player.x - e.x, hy = player.y - e.y, hd = Math.hypot(hx, hy) || 1;
+  sparks(player.x - hx / hd * player.r, player.y - hy / hd * player.r, hx / hd, hy / hd, 10);
   eachNear(player.x, player.y, q => { // shove the crowd back so one hit is not a trap
     const dx = q.x - player.x, dy = q.y - player.y, d = Math.hypot(dx, dy) || 1;
     q.kx += dx / d * 300 / q.k.mass; q.ky += dy / d * 300 / q.k.mass;
@@ -564,11 +678,12 @@ function fire() {
   if (!target) { player.fireCd = Math.max(player.fireCd, 0); return; }
   player.aim = Math.atan2(target.y - player.y, target.x - player.x);
   if (player.fireCd > 0) return;
-  player.fireCd = Math.max(player.fireCd, -.05) + 1 / player.rate; player.recoil = 1;
+  player.fireCd = Math.max(player.fireCd, -.05) + 1 / player.rate; player.recoil = 1; player.turret = player.aim;
   for (let i = 0; i < player.shots; i++) {
     const a = player.aim + (i - (player.shots - 1) / 2) * .13;
     const dx = Math.cos(a), dy = Math.sin(a);
-    bullets.push({ x:player.x + dx * 20, y:player.y + dy * 20, dx, dy, life:RANGE * 1.2 / BULLET_SPEED });
+    bullets.push({ x:player.x + dx * 20, y:player.y + dy * 20, dx, dy, life:RANGE * 1.2 / BULLET_SPEED,
+      mx:(Math.cos(player.aim) - dx) * MUZZLE, my:(Math.sin(player.aim) - dy) * MUZZLE }); // drawn from the barrel tip
   }
   sfx.play('shoot');
 }
@@ -599,7 +714,7 @@ function step(dt) {
     const weave = e.kind === 'runner' && d > 90 ? Math.sin(time * 5 + e.seed) * .55 : 0;
     e.x += ((dx - dy * weave) * e.speed + e.kx) * dt; e.y += ((dy + dx * weave) * e.speed + e.ky) * dt;
     e.kx *= slow; e.ky *= slow; e.flash = Math.max(0, e.flash - dt);
-    e.rot = e.kind === 'runner' ? Math.atan2(dy + dx * weave, dx - dy * weave) : e.rot + dt * (e.kind === 'tank' ? .5 : 1.6);
+    e.rot = e.kind === 'runner' ? Math.atan2(dy + dx * weave, dx - dy * weave) : turnTo(e.rot, Math.atan2(dy, dx), 1 - Math.exp(-dt * (e.kind === 'tank' ? 2.5 : 7)));
   }
   buildCells();
   for (const e of enemies) eachNear(e.x, e.y, q => {
@@ -651,6 +766,14 @@ function step(dt) {
 }
 
 function stepEffects(dt) {
+  const p = player, speed = Math.hypot(p.vx, p.vy);
+  p.turret = turnTo(p.turret, p.aim, 1 - Math.exp(-dt * 24));
+  if (state === 'play' && speed > 12) {
+    p.hull = turnTo(p.hull, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * 11)); p.driven += speed * dt;
+    if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
+  }
+  for (const t of treads) t.life -= dt;
+  while (treads.length && treads[0].life <= 0) treads.shift();
   let n = 0; const drag = Math.exp(-dt * 3.2);
   for (const q of particles) if ((q.life -= dt) > 0) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= drag; q.vy *= drag; particles[n++] = q; }
   particles.length = n; n = 0;
@@ -696,6 +819,19 @@ function drawGrid(l, t, r, b) {
     ctx.stroke();
   }
 }
+function drawTreads() { // oldest first, so equal fades are drawn together in one stroke
+  ctx.strokeStyle = '#7f93c4'; ctx.lineWidth = 2.6;
+  for (let i = 0; i < treads.length;) {
+    const band = Math.ceil(treads[i].life / TREAD_LIFE * 8);
+    ctx.globalAlpha = band / 8 * .3; ctx.beginPath();
+    for (; i < treads.length && Math.ceil(treads[i].life / TREAD_LIFE * 8) === band; i++) {
+      const t = treads[i], nx = -Math.sin(t.a), ny = Math.cos(t.a);
+      for (const side of [-1, 1]) { ctx.moveTo(t.x + nx * side * 11, t.y + ny * side * 11); ctx.lineTo(t.x + nx * side * 17.5, t.y + ny * side * 17.5); }
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
 function drawPlayer() {
   const p = player, hit = p.flash > 0, ghost = p.inv > 0 && Math.floor(p.inv * 20) % 2;
   ctx.strokeStyle = '#22e6ff26'; ctx.lineWidth = 1.5;
@@ -710,17 +846,20 @@ function drawPlayer() {
     }
     ctx.globalAlpha = 1;
   }
-  ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = ghost ? .4 : 1;
-  const col = hit ? '#ffffff' : C.player;
-  ctx.shadowColor = col; ctx.shadowBlur = 20 * dpr * zoom;
-  ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.fillStyle = hit ? '#ffffff' : '#154230';
-  ctx.save(); ctx.rotate(p.aim);
-  ctx.beginPath(); ctx.moveTo(8 - p.recoil * 5, 0); ctx.lineTo(23 - p.recoil * 5, 0); ctx.lineWidth = 7; ctx.stroke(); ctx.restore();
-  ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.restore();
   const w = 46, f = p.hp / p.maxHp;
-  ctx.fillStyle = '#000a'; ctx.fillRect(p.x - w / 2 - 1, p.y + 25, w + 2, 7);
-  ctx.fillStyle = f > .35 ? C.player : '#ff3f5e'; ctx.fillRect(p.x - w / 2, p.y + 26, w * f, 5);
+  ctx.fillStyle = '#000a'; ctx.fillRect(p.x - w / 2 - 1, p.y + 31, w + 2, 7);
+  ctx.fillStyle = f > .35 ? C.player : '#ff3f5e'; ctx.fillRect(p.x - w / 2, p.y + 32, w * f, 5);
+  const cos = Math.cos(p.turret), sin = Math.sin(p.turret), kick = p.recoil * p.recoil;
+  const part = (name, x, y, rot, frame = 0) => stamp(hit ? sprites[name + 'Hit'] : sprites[name][frame], x, y, rot);
+  ctx.globalAlpha = ghost ? .4 : 1;
+  part('hull', p.x - cos * kick * 1.2, p.y - sin * kick * 1.2, p.hull, 3 - Math.floor(p.driven / LINK * 4) % 4);
+  part('barrel', p.x - cos * kick * 7, p.y - sin * kick * 7, p.turret);
+  part('turret', p.x - cos * kick * 2, p.y - sin * kick * 2, p.turret);
+  if (p.recoil > .35) {
+    ctx.globalAlpha = calm.matches ? .45 : Math.min(1, p.recoil * 1.2);
+    stamp(sprites.flash, p.x + cos * MUZZLE, p.y + sin * MUZZLE, p.turret, .55 + p.recoil * .5);
+  }
+  ctx.globalAlpha = 1;
 }
 function draw() {
   const s = dpr * zoom, amp = calm.matches ? 0 : trauma * trauma * 11;
@@ -733,21 +872,32 @@ function draw() {
   drawGrid(cam.x - hw - m, cam.y - hh - m, cam.x + hw + m, cam.y + hh + m);
   if (state === 'title') { drawTitleField(hw, hh); return; }
 
+  drawTreads();
   for (const g of gems) if (seen(g)) stamp(g.value > 1 ? sprites.gemBig : sprites.gem, g.x, g.y + Math.sin(clock * 4 + g.seed) * 2);
   for (const e of enemies) if (seen(e)) {
-    stamp(sprites[e.flash > 0 ? e.kind + 'Hit' : e.kind], e.x, e.y, e.rot);
+    stamp(e.flash > 0 ? sprites[e.kind + 'Hit'] : machine(e.kind, e.seed), e.x, e.y, e.rot);
     if (e.kind === 'tank' && e.hp < e.maxHp) {
       ctx.fillStyle = '#000a'; ctx.fillRect(e.x - 22, e.y - 42, 44, 5);
       ctx.fillStyle = e.k.color; ctx.fillRect(e.x - 22, e.y - 42, 44 * Math.max(0, e.hp / e.maxHp), 5);
     }
   }
-  for (const b of bullets) stamp(sprites.bullet, b.x, b.y);
+  for (const b of bullets) {
+    const gone = 20 + RANGE * 1.2 - b.life * BULLET_SPEED; // distance from the turret
+    if (gone < MUZZLE - 5) continue; // still inside the barrel
+    const k = clamp(1 - (gone - MUZZLE) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
+    stamp(sprites.tracer, b.x + b.mx * k, b.y + b.my * k, Math.atan2(b.dy, b.dx));
+  }
   if (state !== 'dying' && state !== 'over') drawPlayer();
 
   ctx.globalCompositeOperation = 'lighter';
   for (const q of particles) {
     const k = q.life / q.max, z = q.size * (.4 + k * .8);
-    ctx.globalAlpha = k; ctx.fillStyle = q.color; ctx.fillRect(q.x - z / 2, q.y - z / 2, z, z);
+    ctx.globalAlpha = k;
+    if (q.streak) {
+      ctx.strokeStyle = q.color; ctx.lineWidth = q.size; ctx.beginPath();
+      ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * .045, q.y - q.vy * .045); ctx.stroke(); continue;
+    }
+    ctx.fillStyle = q.color; ctx.fillRect(q.x - z / 2, q.y - z / 2, z, z);
   }
   ctx.globalCompositeOperation = 'source-over';
   ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f1acc';
@@ -766,12 +916,12 @@ function draw() {
     ctx.beginPath(); ctx.arc(jx + stick.dx * stick.R, jy + stick.dy * stick.R, stick.knob, 0, TAU); ctx.fill();
   }
 }
-const drifters = Array.from({ length:26 }, (_, i) => ({ kind:['chaser', 'runner', 'chaser', 'tank'][i % 4], u:Math.random(), v:(i + Math.random()) / 26, s:rnd(.5, 1.2), a:Math.random() * TAU }));
+const drifters = Array.from({ length:26 }, (_, i) => ({ kind:['chaser', 'runner', 'chaser', 'tank'][i % 4], u:Math.random(), v:(i + Math.random()) / 26, s:rnd(.5, 1.2), a:rnd(.3, .62), seed:Math.random() * 9 }));
 function drawTitleField(hw, hh) {
   for (const o of drifters) { // slow drift behind the title, wrapping at the edges
     const W = hw * 2 + 120, H = hh * 2 + 120, k = calm.matches ? 0 : clock;
     const x = ((o.u * W + k * 18 * o.s) % W) - W / 2, y = ((o.v * H + k * 9 * o.s) % H) - H / 2;
-    ctx.globalAlpha = .55; stamp(sprites[o.kind], cam.x + x, cam.y + y, o.a + k * .4 * o.s, o.s);
+    ctx.globalAlpha = .55; stamp(machine(o.kind, o.seed), cam.x + x, cam.y + y, o.a, o.s);
   }
   ctx.globalAlpha = 1;
 }
