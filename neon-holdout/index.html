@@ -14,7 +14,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
-body{color:var(--ink);font:500 16px/1.45 "Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif;
+body{color:var(--ink);font:500 16px/1.45 "Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,"Noto Sans Arabic",sans-serif;font-variant-numeric:tabular-nums;
   user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body[data-state=play]{touch-action:none}
 #probe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -23,6 +23,14 @@ canvas,#hud,.screen{position:fixed;left:var(--vl,0);top:var(--vt,0);width:var(--
 canvas{display:block;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* The canvas and HUD keep screen directions in every language. Only the words inside them read right to left. */
+canvas,#hud{direction:ltr}
+[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#rotate,#dash span){direction:rtl}
+:is(#time,#hpText,#final,#adCount,#tally dd){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.25} /* spacing would break joined letters */
+[dir=rtl] #adFill{transform-origin:100% 50%}
+.narrow{display:none}
 
 /* HUD */
 #hud{pointer-events:none;z-index:2;padding:var(--xpH) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -33,7 +41,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 #xp.flash #xpFlash{animation:xpflash .9s ease-out}
 @keyframes xpflash{0%{opacity:0}10%{opacity:1}35%{opacity:.35}50%{opacity:.9}100%{opacity:0}}
 #bar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:8px 12px}
-#vitals{grid-area:1/1;display:grid;gap:4px;justify-items:start;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#vitals{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;justify-items:start;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 #hp{position:relative;width:min(170px,100%);height:20px;border-radius:5px;background:#2a1626;overflow:hidden}
 #hpFill{position:absolute;inset:0;background:#1fae69;transform-origin:0 50%;transition:transform .12s linear}
 #hp.low #hpFill{background:#d32747}
@@ -89,7 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 [data-layout=compact] #tools{gap:0;width:132px}
 [data-layout=compact] #tools button:not(.resume){background:none;border-color:transparent}
 [data-layout=compact] #dash{width:62px;height:62px;font-size:14px}
-@media (max-width:400px){.wide{display:none}}
+@media (max-width:400px),(max-width:620px) and (orientation:landscape){.wide{display:none}.narrow{display:inline}}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bossBar{width:min(560px,calc(100% - 24px));margin:2px auto 0;font-size:14px;font-weight:700;text-align:center;color:#ff9be8}
 #bossTrack{position:relative;height:14px;margin-top:3px;border-radius:4px;background:#2b1230;border:1px solid #7a3a74;overflow:hidden}
@@ -124,6 +132,7 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 .go.alt:hover{background:#20264a}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 #foes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;font-size:15px;font-weight:600}
+#foes b{font-weight:inherit}
 #foes span{display:flex;align-items:center;gap:8px}
 #foes svg{width:22px;height:22px}
 
@@ -138,16 +147,16 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #cards svg{width:52px;height:52px;color:var(--c);flex:none}
 #cards strong{display:block;font-size:20px;line-height:1.2}
 #cards .now{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
-#cards kbd{position:absolute;top:10px;left:10px;font:inherit;font-weight:800;font-size:14px;line-height:24px;width:26px;height:26px;border-radius:7px;border:1px solid #4a5488;color:#c9d0f2;background:#0d0f1a;text-align:center}
+#cards kbd{position:absolute;top:10px;inset-inline-start:10px;font:inherit;font-weight:800;font-size:14px;line-height:24px;width:26px;height:26px;border-radius:7px;border:1px solid #4a5488;color:#c9d0f2;background:#0d0f1a;text-align:center}
 #cards button{transition:transform .08s,background .08s;animation:cardin .2s ease-out backwards}
 #cards button:nth-child(2){animation-delay:.03s}#cards button:nth-child(3){animation-delay:.06s}
 @keyframes cardin{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:620px) and (orientation:portrait){
   #cards{grid-template-columns:minmax(0,1fr);gap:10px}
-  #cards button{min-height:98px;padding:14px 48px 14px 18px;gap:16px;flex-direction:row;justify-content:flex-start;text-align:left}
+  #cards button{min-height:98px;padding:14px 18px;padding-inline-end:48px;gap:16px;flex-direction:row;justify-content:flex-start;text-align:start}
   #cards .txt{flex:1}
   #cards svg{width:42px;height:42px}
-  #cards kbd{left:auto;right:12px;top:50%;margin-top:-13px}
+  #cards kbd{inset-inline:auto 12px;top:50%;margin-top:-13px}
 }
 @media (max-height:460px) and (orientation:landscape){
   .screen{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
@@ -183,7 +192,7 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #bank{font-size:22px;font-weight:800}
 #bank svg{width:22px;height:22px}
 #shop{display:grid;gap:8px;width:min(100%,620px)}
-.part{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 10px 10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:left}
+.part{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px;padding-inline-start:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:start}
 .part>svg{width:34px;height:34px;color:var(--c)}
 .part strong{display:block;font-size:17px;line-height:1.25}
 .part .now{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
@@ -198,12 +207,13 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #tabs{display:flex;gap:6px;padding:5px;border-radius:12px;background:#10142a;border:1px solid var(--line)}
 #tabs button{min-height:46px;padding:0 20px;border:0;border-radius:8px;background:none;color:var(--dim);font-weight:700}
 #tabs button[aria-selected=true]{background:#2c3357;color:var(--ink)}
-.mk{display:inline-block;margin-left:7px;padding:0 7px;border-radius:5px;background:var(--c);color:#0d0f1a;font-size:13px;line-height:20px;font-weight:800;vertical-align:2px;white-space:nowrap}
+.mk{display:inline-block;margin-inline-start:7px;padding:0 7px;border-radius:5px;background:var(--c);color:#0d0f1a;font-size:13px;line-height:20px;font-weight:800;vertical-align:2px;white-space:nowrap}
 #skins:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,820px)}
 .skin{display:grid;gap:4px;justify-items:center;padding:8px 10px 10px;border-radius:12px;background:var(--panel);border:2px solid var(--line)}
 .skin.on{border-color:var(--c)}
 .skin canvas{position:static;width:100%;max-width:130px;height:auto;aspect-ratio:130/96}
 .skin strong{font-size:15px;line-height:1.2;min-height:2.4em;display:grid;place-items:center;text-align:center}
+.skin .now{color:var(--dim);font-size:13px;line-height:1.3;min-height:2.6em;text-align:center}
 .skin button{width:100%;min-height:52px;line-height:1.2;border:0;border-radius:9px;background:var(--gold);color:#231c00;font-weight:800}
 .skin button.own{background:#2c3357;color:var(--ink)}
 .skin button.ad{background:#39406b;color:#fff;border:1px solid #6a75b5}
@@ -219,9 +229,17 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #dash span{position:relative}
 body:not([data-state=play]) #dash{display:none}
 
+/* AR / EN quick switch. It sits in the title's free top corner, away from the buttons. */
+.lang{direction:ltr;display:flex;align-items:center;min-height:44px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#151930e6;font-size:14px;font-weight:800}
+.lang span{min-width:38px;line-height:34px;border-radius:7px;color:var(--dim);text-align:center}
+[lang=ar] .lang .ar,[lang=en] .lang .en{background:#39406b;color:#fff;box-shadow:inset 0 0 0 2px var(--mint)}
+#title .lang{position:absolute;top:calc(var(--xpH) + 6px);left:calc(8px + env(safe-area-inset-left))}
+[data-layout=left] #title .lang{left:auto;right:calc(8px + env(safe-area-inset-right))}
+#paused .inner{gap:16px}
+
 /* Settings */
 #settings{background:rgba(7,9,18,.93)}
-#opts{display:grid;gap:16px;width:min(100%,460px);text-align:left}
+#opts{display:grid;gap:16px;width:min(100%,460px);text-align:start}
 #opts fieldset{min-width:0;border:0;padding:0;display:grid;gap:8px;align-content:start}
 #opts legend{padding:0 0 8px;font-weight:800;font-size:17px}
 #opts .hint{font-size:14px;line-height:1.35}
@@ -234,7 +252,7 @@ body:not([data-state=play]) #dash{display:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pair button{min-height:48px;padding:4px 8px;border-radius:10px;border:1px solid #6a75b5;background:#262c50;font-weight:700;font-size:15px;line-height:1.2}
 .pair button:active{background:#39406b}
-@media (max-height:800px) and (orientation:landscape){#opts{grid-template-columns:1fr 1fr;gap:12px 24px;width:min(100%,820px)}#opts legend{padding-bottom:5px;font-size:15px}#opts .hint{font-size:13px}.seg span{min-height:44px}}
+@media (max-height:800px) and (orientation:landscape){#opts{grid-template-columns:1fr 1fr;gap:12px 24px;width:min(100%,820px)}#opts legend{padding-bottom:5px;font-size:15px}#opts .hint{font-size:13px}.seg span{min-height:44px}.full{grid-column:1/-1}}
 body[data-panel] .screen:not(#settings,#customize){visibility:hidden}
 body[data-panel=settings] #hud *{visibility:hidden!important}
 
@@ -286,107 +304,109 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Game field"></canvas>
+<canvas id="game" data-label="field"></canvas>
 
 <div id="probe" aria-hidden="true"></div>
 <div id="hud">
-  <div id="xp" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="100"><div id="xpFill"></div><div id="xpFlash"></div></div>
+  <div id="xp" role="progressbar" data-label="xp" aria-valuemin="0" aria-valuemax="100"><div id="xpFill"></div><div id="xpFlash"></div></div>
   <div id="bar">
     <div id="vitals">
       <div id="hp"><div id="hpFill"></div><div id="hpText">100 / 100</div></div>
-      <div id="counts"><span>L<span class="wide">e</span>v<span class="wide">el</span> <b id="lvl">1</b></span><span>Kills <b id="kills">0</b></span><span class="scrap" title="Scrap this run"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6"/></svg><b id="scrap">0</b></span></div>
+      <div id="counts"><span><span class="wide" data-t="level"></span><span class="narrow" data-t="levelShort"></span> <b id="lvl">1</b></span><span><span data-t="kills"></span> <b id="kills">0</b></span><span class="scrap" data-label="scrapRun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6"/></svg><b id="scrap">0</b></span></div>
     </div>
-    <div id="clock"><div id="time">00:00</div><div id="wave">Wave 1</div></div>
+    <div id="clock"><div id="time">00:00</div><div id="wave"></div></div>
   </div>
-  <div id="bossBar" role="progressbar" aria-label="Boss armor" aria-valuemin="0" aria-valuemax="100" hidden>Dreadnought<div id="bossTrack"><div id="bossFill"></div></div></div>
-  <button id="dash" type="button" aria-label="Dash" hidden><i></i><span>Dash</span></button>
+  <div id="bossBar" role="progressbar" data-label="bossArmor" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossName" data-t="boss"></span><div id="bossTrack"><div id="bossFill"></div></div></div>
+  <button id="dash" type="button" hidden><i></i><span data-t="dash"></span></button>
   <div id="toast" role="status"><b></b><span></span></div>
   <div id="rotate" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11v11H3zM8 5h9a3 3 0 0 1 3 3v5M17 10l3 3 3-3"/></svg><span></span></div>
   <div id="tools">
-    <button id="gear" type="button" aria-label="Settings" title="Settings">
+    <button id="gear" type="button" data-label="settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M18 6h3M15 3.500v5M3 12h3M12 12h9M9 9.500v5M3 18h9M18 18h3M15 15.500v5"/></svg></button>
-      <button id="mute" type="button" aria-label="Mute sound" title="Mute (M)">
+      <button id="mute" type="button" >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5" hidden/></svg></button>
-      <button id="pauseBtn" type="button" aria-label="Pause" title="Pause (P)">
+      <button id="pauseBtn" type="button" >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path id="pauseIcon" d="M8 5v14M16 5v14"/></svg></button>
   </div>
 </div>
 
-<section id="title" class="screen" tabindex="-1" aria-label="Title">
+<section id="title" class="screen" tabindex="-1" data-label="title">
+  <button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button>
   <div class="inner">
-    <h1>Neon Holdout</h1>
-    <p class="lead">Your turret aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade your tank for good.</p>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
     <div id="foes">
-      <span><svg viewBox="0 0 24 24" style="color:var(--red)" aria-hidden="true"><path d="M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6"/></svg>Scout</span>
-      <span><svg viewBox="0 0 24 24" style="color:var(--orange)" aria-hidden="true"><path d="M12 2l9 18-6-2.500-3 3.500-3-3.500L3 20z"/></svg>Interceptor, fast</span>
-      <span><svg viewBox="0 0 24 24" style="color:var(--purple)" aria-hidden="true"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5"/></svg>Heavy pod, hits hard</span>
-      <span><svg viewBox="0 0 24 24" style="color:#7f9bff" aria-hidden="true"><path d="M8 7h8v10H8zM2 9l6 1M2 15l6-1M22 9l-6 1M22 15l-6-1M12 7V2"/></svg>Missile drone</span>
-      <span><svg viewBox="0 0 24 24" style="color:#ff8a6b" aria-hidden="true"><path d="M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z"/></svg>Sweeper jet</span>
-      <span><svg viewBox="0 0 24 24" style="color:#eef1ff" aria-hidden="true"><path d="M12 6l6 6-6 6-6-6zM12 2v3M3 19l4-3M21 19l-4-3"/></svg>Jammer</span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--red)" aria-hidden="true"><path d="M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6"/></svg><b data-t="chaser"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--orange)" aria-hidden="true"><path d="M12 2l9 18-6-2.500-3 3.500-3-3.500L3 20z"/></svg><b data-t="runner"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:var(--purple)" aria-hidden="true"><path d="M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5"/></svg><b data-t="tank"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#7f9bff" aria-hidden="true"><path d="M8 7h8v10H8zM2 9l6 1M2 15l6-1M22 9l-6 1M22 15l-6-1M12 7V2"/></svg><b data-t="gunship"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#ff8a6b" aria-hidden="true"><path d="M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z"/></svg><b data-t="sweeper"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#eef1ff" aria-hidden="true"><path d="M12 6l6 6-6 6-6-6zM12 2v3M3 19l4-3M21 19l-4-3"/></svg><b data-t="jammer"></b></span>
     </div>
-    <div class="row"><button id="play" class="go" type="button">Play</button><button class="go alt toHangar" type="button">Hangar</button><button class="go alt toSettings" type="button">Settings</button></div>
-    <p class="hint"><span class="keys">Move with WASD or the arrow keys. P pauses, M mutes.</span><span class="touch" id="howMove"></span> Paths are faster, and rocks stop missiles. <span id="titleBest"></span></p>
+    <div class="row"><button id="play" class="go" type="button" data-t="play"></button><button class="go alt toHangar" type="button" data-t="hangar"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div>
+    <p class="hint"><span class="keys" data-t="keysHelp"></span><span class="touch" id="howMove"></span> <span data-t="terrain"></span> <span id="titleBest"></span></p>
   </div>
 </section>
 
 <section id="levelup" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="luTitle" hidden>
   <div class="inner">
-    <h2 id="luTitle">Level 2</h2>
-    <p class="hint">Choose an upgrade<span class="keys"> with 1, 2 or 3</span></p>
+    <h2 id="luTitle"></h2>
+    <p class="hint"><span data-t="choose"></span> <span class="keys" data-t="chooseKeys"></span></p>
     <div id="cards"></div>
   </div>
 </section>
 
-<section id="paused" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-label="Paused" hidden>
-  <div class="inner"><h2>Paused</h2><div class="row"><button id="resume" class="go" type="button">Resume</button><button class="go alt toSettings" type="button">Settings</button></div></div>
+<section id="paused" class="screen" tabindex="-1" role="dialog" aria-modal="true" data-label="paused" hidden>
+  <div class="inner"><h2 data-t="paused"></h2><div class="row"><button id="resume" class="go" type="button" data-t="resume"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div><button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button></div>
 </section>
 
 <section id="hangar" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hangarTitle" hidden>
   <div class="inner">
-    <h2 id="hangarTitle">Hangar</h2>
+    <h2 id="hangarTitle" data-t="hangar"></h2>
     <div id="bank" class="scrap"></div>
-    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts">Upgrades</button><button type="button" role="tab" data-tab="skins">Skins &amp; Hulls</button></div>
+    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button></div>
     <div id="shop"></div>
     <div id="skins"></div>
-    <div class="row"><button id="deploy" class="go" type="button">Play</button><button id="back" class="go alt" type="button">Back</button></div>
+    <div class="row"><button id="deploy" class="go" type="button" data-t="play"></button><button id="back" class="go alt" type="button" data-t="back"></button></div>
   </div>
 </section>
 
 <section id="over" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
   <div class="inner">
-    <h2 id="overTitle">You were overrun</h2>
+    <h2 id="overTitle" data-t="over"></h2>
     <div id="final">00:00</div>
     <p id="record"></p>
     <dl id="tally"></dl>
-    <div class="row"><button id="again" class="go" type="button">Restart</button><button id="revive" class="go alt" type="button">Watch Ad for Extra Life<small></small></button><button class="go alt toHangar" type="button">Hangar</button></div>
+    <div class="row"><button id="again" class="go" type="button" data-t="restart"></button><button id="revive" class="go alt" type="button"><span data-t="revive"></span><small></small></button><button class="go alt toHangar" type="button" data-t="hangar"></button></div>
   </div>
 </section>
 
 <section id="settings" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <div class="inner">
-    <h2 id="setTitle">Settings</h2>
+    <h2 id="setTitle" data-t="settings"></h2>
     <div id="opts">
-      <fieldset><legend>Joystick Mode</legend><div class="seg"><label><input type="radio" name="stick" value="fixed"><span>Fixed</span></label><label><input type="radio" name="stick" value="floating"><span>Floating</span></label></div><p id="stickNote" class="hint"></p></fieldset>
-      <fieldset><legend>HUD Layout</legend><div class="seg"><label><input type="radio" name="layout" value="default"><span>Default</span></label><label><input type="radio" name="layout" value="left"><span>Left-Handed</span></label><label><input type="radio" name="layout" value="compact"><span>Compact</span></label></div><div class="pair"><button id="toCustomize" type="button">Customize Positions</button><button class="resetLayout" type="button">Reset Layout</button></div><p id="layoutNote" class="hint" role="status"></p></fieldset>
-      <fieldset><legend>Orientation Preference</legend><div class="seg"><label><input type="radio" name="orient" value="auto"><span>Auto</span></label><label><input type="radio" name="orient" value="landscape"><span>Prefer Landscape</span></label><label><input type="radio" name="orient" value="portrait"><span>Prefer Portrait</span></label></div><p id="orientNote" class="hint" role="status"></p></fieldset>
-      <fieldset><legend>Sound</legend><div class="seg"><label><input type="radio" name="sound" value="on"><span>On</span></label><label><input type="radio" name="sound" value="off"><span>Off</span></label></div></fieldset>
+      <fieldset class="full"><legend data-t="language"></legend><div class="seg"><label><input type="radio" name="lang" value="ar"><span lang="ar">العربية (AR)</span></label><label><input type="radio" name="lang" value="en"><span lang="en">English (EN)</span></label></div></fieldset>
+      <fieldset><legend data-t="stick"></legend><div class="seg"><label><input type="radio" name="stick" value="fixed"><span data-t="opt_fixed"></span></label><label><input type="radio" name="stick" value="floating"><span data-t="opt_floating"></span></label></div><p id="stickNote" class="hint"></p></fieldset>
+      <fieldset><legend data-t="layout"></legend><div class="seg"><label><input type="radio" name="layout" value="default"><span data-t="opt_default"></span></label><label><input type="radio" name="layout" value="left"><span data-t="opt_left"></span></label><label><input type="radio" name="layout" value="compact"><span data-t="opt_compact"></span></label></div><div class="pair"><button id="toCustomize" type="button" data-t="customize"></button><button class="resetLayout" type="button" data-t="reset"></button></div><p id="layoutNote" class="hint" role="status"></p></fieldset>
+      <fieldset><legend data-t="orient"></legend><div class="seg"><label><input type="radio" name="orient" value="auto"><span data-t="opt_auto"></span></label><label><input type="radio" name="orient" value="landscape"><span data-t="opt_landscape"></span></label><label><input type="radio" name="orient" value="portrait"><span data-t="opt_portrait"></span></label></div><p id="orientNote" class="hint" role="status"></p></fieldset>
+      <fieldset><legend data-t="sound"></legend><div class="seg"><label><input type="radio" name="sound" value="on"><span data-t="opt_on"></span></label><label><input type="radio" name="sound" value="off"><span data-t="opt_off"></span></label></div></fieldset>
     </div>
-    <button id="setDone" class="go" type="button">Done</button>
+    <button id="setDone" class="go" type="button" data-t="done"></button>
   </div>
 </section>
 
-<section id="customize" class="screen" tabindex="-1" role="dialog" aria-label="Customize positions" hidden>
-  <div id="custBox"><p id="custText"></p><button id="custDone" class="main" type="button">Done</button><button class="resetLayout" type="button">Reset Layout</button></div>
+<section id="customize" class="screen" tabindex="-1" role="dialog" data-label="customize" hidden>
+  <div id="custBox"><p id="custText"></p><button id="custDone" class="main" type="button" data-t="done"></button><button class="resetLayout" type="button" data-t="reset"></button></div>
 </section>
 
 <section id="ad" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="adTitle" hidden>
   <div class="inner">
-    <h2 id="adTitle">Simulated ad</h2>
-    <p class="hint">This is a placeholder. A real rewarded ad will play here once an ad service is connected.</p>
+    <h2 id="adTitle" data-t="adTitle"></h2>
+    <p class="hint" data-t="adText"></p>
     <div id="adCount">5</div>
     <div id="adTrack"><div id="adFill"></div></div>
-    <button id="adClaim" class="go" type="button" disabled>Claim reward</button>
-    <button id="adClose" class="go alt" type="button">Close without reward</button>
+    <button id="adClaim" class="go" type="button" disabled data-t="adClaim"></button>
+    <button id="adClose" class="go alt" type="button" data-t="adClose"></button>
   </div>
 </section>
 
@@ -398,7 +418,7 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d', { alpha: false });
 const TAU = Math.PI * 2;
-const FONT = '"Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif';
+const FONT = '"Avenir Next",Avenir,"Century Gothic",Futura,"Segoe UI",system-ui,sans-serif'; // damage numbers only
 const C = { bg:'#0d0f1a', grid:'#1a1f38', gridBold:'#232a4c', player:'#5dffa8', gem:'#22e6ff', bullet:'#ffe36b', scrap:'#ffd447', aura:'#c6ff3d', emp:'#8fd0ff' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -410,7 +430,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('neonHoldout.' + k, v); } catch { /* private mode: play on without saving */ } }
 };
 /* ---------- Settings ---------- */
-const OPTIONS = { stick:['floating', 'fixed'], layout:['default', 'left', 'compact'], orient:['auto', 'landscape', 'portrait'] }; // first one is the default
+const OPTIONS = { lang:/^ar/i.test(navigator.language) ? ['ar', 'en'] : ['en', 'ar'], stick:['floating', 'fixed'], layout:['default', 'left', 'compact'], orient:['auto', 'landscape', 'portrait'] }; // first one is the default; the language starts as the device's
 const settings = (() => {
   let saved = {}; try { saved = JSON.parse(store.get('settings')) || {}; } catch { /* unreadable: use the defaults */ }
   const out = { pos:{ portrait:{}, landscape:{} } };
@@ -453,6 +473,7 @@ const damageScale = wave => 1 + .015 * Math.max(0, wave - 10); // so late armor 
 let overclocks = 0; // each one taken in a run raises the XP every later level costs
 const xpNeeded = lvl => Math.floor((5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2) * (1 + .05 * overclocks));
 
+const label = (el, name, key) => { el.setAttribute('aria-label', name); el.title = key ? tx.key(name, key) : name; };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
 const n1 = v => String(Math.round(v * 10) / 10);
@@ -467,7 +488,6 @@ const past = (n, max) => Math.max(0, n - max);
    radii level off, and the picks beyond that point turn into damage, which never does. */
 const mkOf = (n, max) => Math.floor(n / (max + 1)), lvOf = (n, max) => n % (max + 1);
 const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-const mkName = mk => 'Mk ' + (ROMAN[mk] || mk + 1);
 
 const F = {
   damage: n => 1.25 ** Math.min(n, 5) * 1.15 ** past(n, 5),
@@ -495,33 +515,183 @@ const F = {
   blast:  n => ({ radius:Math.min(2.2, 1 + .14 * Math.min(n, 4) + .05 * past(n, 4)), dmg:1 + .1 * n }),
   greed:  n => 1 + .2 * Math.min(n, 5) + .1 * past(n, 5)
 };
-const from = (n, a, b, unit = '') => n ? `${a} → ${b}${unit}` : `${b}${unit}`;
-// text(n): what taking it now does, where n is how many you already have
+/* ---------- Languages ----------
+   Every word the game shows is in this table, with the same keys in both languages. In the page, data-t names the text of an
+   element and data-label its spoken label; the script reads the current language through tx.
+   ups: [name, text(n)], where text says what taking it now does and n is how many you already have.
+   parts: [name, unit]. skins: [name, description]. */
+const from = (n, a, b) => n ? `${a} → ${b}` : b;
+const I18N = {
+  en: {
+    title:'Neon Holdout', lead:'Your turret aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade your tank for good.',
+    chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer',
+    play:'Play', hangar:'Hangar', settings:'Settings', back:'Back', done:'Done', resume:'Resume', restart:'Restart', paused:'Paused',
+    keysHelp:'Move with WASD or the arrow keys. P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles.',
+    titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
+    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, dash:'Dash',
+    boss:'Dreadnought', bossArmor:'Boss armor', bossWave:n => `Wave ${n}: Dreadnought inbound`, cleared:(n, pay) => `Wave ${n} cleared, +${pay} scrap`,
+    pause:'Pause', pausedChoose:'Paused while you choose an upgrade', mute:'Mute sound', unmute:'Unmute sound', key:(name, k) => `${name} (${k})`,
+    levelUp:n => 'Level ' + n, choose:'Choose an upgrade', chooseKeys:'with 1, 2 or 3', pips:(l, max) => `Level ${l} of ${max}`,
+    mk:n => 'Mk ' + (ROMAN[n] || n + 1), overclock:name => 'Overclock ' + name, overclockTo:mk => `Overclock to ${mk}:`, change:(a, b, unit) => `${a} → ${b} ${unit}`,
+    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins & Hulls',
+    buyPart:(name, cost) => `Upgrade ${name} for ${cost} scrap`, overPart:(name, cost) => `Overclock ${name} for ${cost} scrap`,
+    equip:'Equip', equipped:'Equipped', adUnlock:'Watch Ad to Unlock',
+    sayEquip:name => 'Equip ' + name, sayEquipped:name => name + ' is equipped', sayAd:name => 'Watch an ad to unlock ' + name, sayBuy:(name, cost) => `Buy ${name} for ${cost} scrap`,
+    over:'You were overrun', newBest:'New best time', best:t => 'Best time ' + t, tallyWave:'Wave', tallyKills:n => n === 1 ? 'Kill' : 'Kills', tallyScrap:'Scrap earned',
+    revive:'Watch Ad for Extra Life', revivesLeft:n => `${n} left this run`,
+    revived:'Back in the fight', livesLeft:n => n ? `${n} extra ${n === 1 ? 'life' : 'lives'} left this run` : 'No extra lives left this run',
+    adTitle:'Simulated ad', adText:'This is a placeholder. A real rewarded ad will play here once an ad service is connected.', adClaim:'Claim reward', adClose:'Close without reward',
+    language:'Language', switchTo:'Switch to Arabic',
+    stick:'Joystick Mode', opt_fixed:'Fixed', opt_floating:'Floating',
+    layout:'HUD Layout', opt_default:'Default', opt_left:'Left-Handed', opt_compact:'Compact', customize:'Customize Positions', reset:'Reset Layout',
+    orient:'Orientation Preference', opt_auto:'Auto', opt_landscape:'Prefer Landscape', opt_portrait:'Prefer Portrait',
+    sound:'Sound', opt_on:'On', opt_off:'Off',
+    stickNote:(fixed, left) => fixed ? `The joystick stays in the bottom ${left ? 'left' : 'right'} corner.` : `The joystick appears where you touch on the ${left ? 'left' : 'right'} half and follows your thumb.`,
+    howMove:(fixed, left) => fixed ? `Move with the joystick at the bottom ${left ? 'left' : 'right'}.` : `Drag on the ${left ? 'left' : 'right'} half of the screen to move.`,
+    ownPositions:o => `Using your own positions in ${o}. Choosing a preset replaces them.`, positionsNote:'Positions are saved separately for portrait and landscape.',
+    orientAuto:'The game follows your device.', orientTurn:o => `Rotate your device to ${o}. Not every browser lets a game turn the screen for you.`, orientNow:o => `You are in ${o} now.`,
+    dragHelp:o => `Drag Dash or the button group. Positions are saved for ${o}.`, rotate:o => `Rotate your device to ${o}`, landscape:'landscape', portrait:'portrait',
+    ups: {
+      damage:['Damage', n => `+${n < 5 ? 25 : 15}% damage from everything`],
+      rate:['Fire Rate', n => n < 5 ? '+20% volleys a second' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} fire rate, +10% damage`],
+      multi:['Multi-Shot', n => F.shots(n + 1) > F.shots(n) ? `${F.shots(n)} → ${F.shots(n + 1)} shells a volley${n < 4 ? '' : ', +12% damage'}` : '+12% damage'],
+      speed:['Move Speed', n => `+${pct(F.speed(n + 1) / F.speed(n) - 1)} speed`],
+      magnet:['Magnet', n => `+${pct(F.magnet(n + 1) / F.magnet(n) - 1)} pickup radius`],
+      health:['Max HP', n => `+${F.health(n + 1) - F.health(n)} max HP, and heal 30`],
+      emp:['EMP Shock Ring', n => n ? `+${pct(F.emp(n + 1).dmg / F.emp(n).dmg - 1)} damage, every ${n1(F.emp(n + 1).every)} s` : 'Stuns nearby drones every 5 s'],
+      missile:['Homing Missiles', n => `${from(n, F.missile(n).count, F.missile(n + 1).count)} missiles every ${n1(F.missile(n + 1).every)} s`],
+      aura:['Reactor Aura', n => n ? `+${pct(F.aura(n + 1).dps / F.aura(n).dps - 1)} burn damage` : 'Burns everything close to you'],
+      ricochet:['Kinetic Ricochet', n => `Shells bounce ${from(n, F.ricochet(n).count, F.ricochet(n + 1).count)}x, ${pct(F.ricochet(n + 1).keep)} power`],
+      pierce:['Piercing Rounds', n => n < 8 ? `Shells pass through ${from(n, n, n + 1)} target${n ? 's' : ''}` : '+8% shell damage'],
+      side:['Side Cannons', n => `${F.side(n + 1).guns} extra barrels, ${pct(F.side(n + 1).dmg)} damage`],
+      cryo:['Cryo Rounds', n => `Hits slow by ${from(n, pct(F.cryo(n).slow), pct(F.cryo(n + 1).slow))}, +${pct(F.cryo(n + 1).extra)} damage taken`],
+      cluster:['Cluster Bombs', n => `${pct(F.cluster(n + 1).chance)} of hits scatter ${F.cluster(n + 1).bombs} bomblets`],
+      saw:['Orbital Saws', n => `${from(n, F.saw(n).count, F.saw(n + 1).count)} discs circle you, ${pct(F.saw(n + 1).dmg)} damage`],
+      chain:['Chain Arc', n => `${pct(F.chain(n + 1).chance)} of hits arc to ${F.chain(n + 1).jumps} more`],
+      crit:['Overcharge Crit', n => `${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))} chance to hit for ${n1(F.crit(n + 1).x)}x`],
+      regen:['Hull Regen', n => `Repairs ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))} HP a second`],
+      plating:['Emergency Plating', n => `${n1(F.plating(n + 1).shield)} s shield at low HP, −${pct(F.plating(n + 1).guard)} damage`],
+      pulse:['Magnet Pulse', n => `Pulls in distant gems every ${n1(F.pulse(n + 1).every)} s${n < 3 ? '' : ', +5% XP'}`],
+      dash:['Thruster Dash', n => n ? `Every ${n1(F.dash(n + 1).every)} s, ${pct(F.dash(n + 1).dmg)} ram damage` : 'Adds a dash: Space or the Dash button'],
+      velocity:['Ammo Velocity', n => n < 6 ? '+18% shell speed, +6% damage' : '+6% shell damage'],
+      blast:['Blast Radius', n => `+${n < 4 ? 14 : 5}% area, +10% area damage`],
+      greed:['Salvage Greed', n => `+${n < 5 ? 20 : 10}% scrap from kills`],
+    },
+    parts: { armor:['Hull Armor', 'max HP'], cannon:['Main Cannon', 'damage'], engine:['Drive Engine', 'speed'], loader:['Auto-Loader', 'shots a second'], magnet:['Salvage Magnet', 'pickup radius'] },
+    skins: {
+      olive:['Starter Olive', 'Standard field paint'],
+      desert:['Desert Camo', 'Sand and earth patches'],
+      cobalt:['Cobalt Interceptor', 'Blue hull, bright stripes'],
+      crimson:['Crimson Warden', 'Dark red, black stripes'],
+      obsidian:['Obsidian Gold', 'Black plates, gold inlay'],
+      plasma:['Plasma Core', 'Violet with glowing vents'],
+      aegis:['Aegis Prism', 'Pale faceted armor'],
+      falcon:['Falcon Interceptor', 'Light jet, one engine'],
+      valkyrie:['Valkyrie Strike Craft', 'Twin engines, forward-swept wings'],
+      sovereign:['Sovereign Gunship', 'Wide wings, three engines'],
+    }
+  },
+  ar: {
+    title:'معقل النيون', lead:'برجك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير دبابتك بشكل دائم.',
+    chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش',
+    play:'العب', hangar:'الهنغار', settings:'الإعدادات', back:'رجوع', done:'تم', resume:'متابعة', restart:'إعادة اللعب', paused:'اللعبة متوقفة',
+    keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المفتاح P للإيقاف المؤقت، والمفتاح M لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ.',
+    titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
+    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, dash:'اندفاع',
+    boss:'البارجة المدرّعة', bossArmor:'درع الزعيم', bossWave:n => `الموجة ${n}: البارجة المدرّعة تقترب`, cleared:(n, pay) => `انتهت الموجة ${n}، +${pay} خردة`,
+    pause:'إيقاف مؤقت', pausedChoose:'اللعبة متوقفة حتى تختار ترقية', mute:'كتم الصوت', unmute:'تشغيل الصوت', key:(name, k) => `${name} (${k})`,
+    levelUp:n => 'المستوى ' + n, choose:'اختر ترقية', chooseKeys:'بالمفتاح 1 أو 2 أو 3', pips:(l, max) => `المستوى ${l} من ${max}`,
+    mk:n => 'طراز ' + (n + 1), overclock:name => 'تعزيز فائق: ' + name, overclockTo:mk => `تعزيز فائق إلى ${mk}:`, change:(a, b, unit) => `${a} ← ${b} ${unit}`,
+    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر والهياكل',
+    buyPart:(name, cost) => `ترقية ${name} مقابل ${cost} خردة`, overPart:(name, cost) => `تعزيز فائق: ${name} مقابل ${cost} خردة`,
+    equip:'استخدام', equipped:'قيد الاستخدام', adUnlock:'شاهد إعلانًا لفتحه',
+    sayEquip:name => 'استخدام ' + name, sayEquipped:name => name + ' قيد الاستخدام', sayAd:name => 'شاهد إعلانًا لفتح ' + name, sayBuy:(name, cost) => `شراء ${name} مقابل ${cost} خردة`,
+    over:'اجتاحك العدو', newBest:'أفضل وقت جديد', best:t => 'أفضل وقت ' + t, tallyWave:'الموجة', tallyKills:() => 'إقصاء', tallyScrap:'الخردة المكتسبة',
+    revive:'شاهد إعلانًا لحياة إضافية', revivesLeft:n => `المتبقي في هذه الجولة: ${n}`,
+    revived:'عدت إلى القتال', livesLeft:n => n ? `الأرواح الإضافية المتبقية: ${n}` : 'لم تبقَ أرواح إضافية في هذه الجولة',
+    adTitle:'إعلان تجريبي', adText:'هذا إعلان مؤقت للتجربة. سيظهر هنا إعلان حقيقي بمكافأة بعد ربط خدمة إعلانات.', adClaim:'استلم المكافأة', adClose:'إغلاق دون مكافأة',
+    language:'اللغة', switchTo:'التبديل إلى الإنجليزية',
+    stick:'وضع عصا التحكم', opt_fixed:'ثابتة', opt_floating:'عائمة',
+    layout:'تخطيط الواجهة', opt_default:'افتراضي', opt_left:'لليد اليسرى', opt_compact:'مضغوط', customize:'تخصيص المواضع', reset:'إعادة ضبط التخطيط',
+    orient:'اتجاه الشاشة المفضّل', opt_auto:'تلقائي', opt_landscape:'تفضيل الأفقي', opt_portrait:'تفضيل العمودي',
+    sound:'الصوت', opt_on:'تشغيل', opt_off:'إيقاف',
+    stickNote:(fixed, left) => fixed ? `تبقى عصا التحكم في الزاوية السفلية ${left ? 'اليسرى' : 'اليمنى'}.` : `تظهر عصا التحكم حيث تلمس النصف ${left ? 'الأيسر' : 'الأيمن'} وتتبع إبهامك.`,
+    howMove:(fixed, left) => fixed ? `تحرّك بعصا التحكم في الأسفل ${left ? 'يسارًا' : 'يمينًا'}.` : `اسحب على النصف ${left ? 'الأيسر' : 'الأيمن'} من الشاشة للتحرّك.`,
+    ownPositions:o => `تُستخدم مواضعك الخاصة في الوضع ${o}. اختيار تخطيط جاهز يستبدلها.`, positionsNote:'تُحفظ المواضع لكل من الوضعين العمودي والأفقي على حدة.',
+    orientAuto:'تتبع اللعبة اتجاه جهازك.', orientTurn:o => `أدِر جهازك إلى الوضع ${o}. لا تسمح كل المتصفحات للعبة بتدوير الشاشة.`, orientNow:o => `أنت الآن في الوضع ${o}.`,
+    dragHelp:o => `اسحب زر الاندفاع أو مجموعة الأزرار. تُحفظ المواضع للوضع ${o}.`, rotate:o => `أدِر جهازك إلى الوضع ${o}`, landscape:'الأفقي', portrait:'العمودي',
+    ups: {
+      damage:['الضرر', n => `+${n < 5 ? 25 : 15}% ضرر لكل الأسلحة`],
+      rate:['سرعة الإطلاق', n => n < 5 ? '+20% رشقات في الثانية' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} سرعة إطلاق، +10% ضرر`],
+      multi:['طلقات متعددة', n => F.shots(n + 1) > F.shots(n) ? `القذائف في الرشقة: ${from(1, F.shots(n), F.shots(n + 1))}${n < 4 ? '' : '، +12% ضرر'}` : '+12% ضرر'],
+      speed:['سرعة الحركة', n => `+${pct(F.speed(n + 1) / F.speed(n) - 1)} سرعة`],
+      magnet:['المغناطيس', n => `+${pct(F.magnet(n + 1) / F.magnet(n) - 1)} لنطاق الالتقاط`],
+      health:['الصحة القصوى', n => `+${F.health(n + 1) - F.health(n)} للصحة القصوى، مع إصلاح 30`],
+      emp:['حلقة الصدمة الكهرومغناطيسية', n => n ? `+${pct(F.emp(n + 1).dmg / F.emp(n).dmg - 1)} ضرر، كل ${n1(F.emp(n + 1).every)} ث` : 'تشلّ المسيّرات القريبة كل 5 ث'],
+      missile:['صواريخ موجّهة', n => `عدد الصواريخ: ${from(n, F.missile(n).count, F.missile(n + 1).count)}، كل ${n1(F.missile(n + 1).every)} ث`],
+      aura:['هالة المفاعل', n => n ? `+${pct(F.aura(n + 1).dps / F.aura(n).dps - 1)} ضرر حرق` : 'تحرق كل ما يقترب منك'],
+      ricochet:['ارتداد حركي', n => `مرات ارتداد القذيفة: ${from(n, F.ricochet(n).count, F.ricochet(n + 1).count)}، بقوة ${pct(F.ricochet(n + 1).keep)}`],
+      pierce:['قذائف خارقة', n => n < 8 ? `الأهداف التي تخترقها القذيفة: ${from(n, n, n + 1)}` : '+8% لضرر القذائف'],
+      side:['مدافع جانبية', n => `المدافع الإضافية: ${F.side(n + 1).guns}، بضرر ${pct(F.side(n + 1).dmg)}`],
+      cryo:['قذائف مجمّدة', n => `إبطاء الهدف: ${from(n, pct(F.cryo(n).slow), pct(F.cryo(n + 1).slow))}، ويتلقى +${pct(F.cryo(n + 1).extra)} ضرر`],
+      cluster:['قنابل عنقودية', n => `${pct(F.cluster(n + 1).chance)} من الإصابات تنثر قنابل صغيرة، عددها ${F.cluster(n + 1).bombs}`],
+      saw:['مناشير مدارية', n => `الأقراص الدائرة حولك: ${from(n, F.saw(n).count, F.saw(n + 1).count)}، بضرر ${pct(F.saw(n + 1).dmg)}`],
+      chain:['قوس متسلسل', n => `${pct(F.chain(n + 1).chance)} من الإصابات تقفز إلى أهداف أخرى، عددها ${F.chain(n + 1).jumps}`],
+      crit:['ضربة حرجة فائقة', n => `فرصة الضربة: ${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))}، بضرر ×${n1(F.crit(n + 1).x)}`],
+      regen:['إصلاح الهيكل', n => `الصحة المستعادة كل ثانية: ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))}`],
+      plating:['تدريع الطوارئ', n => `درع لمدة ${n1(F.plating(n + 1).shield)} ث عند انخفاض الصحة، −${pct(F.plating(n + 1).guard)} من الضرر`],
+      pulse:['نبضة مغناطيسية', n => `تجذب البلورات البعيدة كل ${n1(F.pulse(n + 1).every)} ث${n < 3 ? '' : '، +5% خبرة'}`],
+      dash:['اندفاع نفّاث', n => n ? `كل ${n1(F.dash(n + 1).every)} ث، بضرر صدم ${pct(F.dash(n + 1).dmg)}` : 'يضيف الاندفاع بمفتاح المسافة أو زر «اندفاع»'],
+      velocity:['سرعة القذائف', n => n < 6 ? '+18% لسرعة القذائف، +6% ضرر' : '+6% لضرر القذائف'],
+      blast:['نطاق الانفجار', n => `+${n < 4 ? 14 : 5}% للمساحة، +10% لضرر الانفجار`],
+      greed:['جامع الخردة', n => `+${n < 5 ? 20 : 10}% خردة من الإقصاء`],
+    },
+    parts: { armor:['درع الهيكل', 'صحة قصوى'], cannon:['المدفع الرئيسي', 'ضرر'], engine:['محرك الدفع', 'سرعة'], loader:['الملقّم الآلي', 'طلقة في الثانية'], magnet:['مغناطيس الخردة', 'نطاق الالتقاط'] },
+    skins: {
+      olive:['زيتوني البداية', 'طلاء ميداني قياسي'],
+      desert:['تمويه الصحراء', 'بقع رملية وترابية'],
+      cobalt:['معترضة الكوبالت', 'هيكل أزرق بخطوط ساطعة'],
+      crimson:['الحارس القرمزي', 'أحمر داكن بخطوط سوداء'],
+      obsidian:['السبج الذهبي', 'صفائح سوداء مطعّمة بالذهب'],
+      plasma:['نواة البلازما', 'بنفسجي بفتحات متوهجة'],
+      aegis:['المنشور الواقي', 'درع فاتح متعدد الأوجه'],
+      falcon:['معترضة فالكون', 'نفّاثة خفيفة بمحرك واحد'],
+      valkyrie:['فالكيري الهجومية', 'محركان وأجنحة مائلة للأمام'],
+      sovereign:['سوفرين الحربية', 'أجنحة عريضة وثلاثة محركات'],
+    }
+  }
+};
+// Inside Arabic text a number like +25% or 5:12 needs its own left-to-right island, or its sign lands on the wrong side
+const islands = v => typeof v === 'string' ? v.replace(/[+−×-]?\d+(?:[.:]\d+)*(?:e\+\d+)?[%kM]?/g, '\u2066$&\u2069')
+  : typeof v === 'function' ? (...a) => islands(v(...a).replace(/[\u2066\u2069]/g, '')).replace(/→/g, '←') : Array.isArray(v) ? v.map(islands) : Object.fromEntries(Object.entries(v).map(([k, q]) => [k, islands(q)]));
+I18N.ar = islands(I18N.ar);
+let tx = I18N[settings.lang];
+
 const UPGRADES = [
-  { id:'damage', name:'Damage', max:5, weight:1.7, color:'#ff3f5e', icon:'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z', text:n => `+${n < 5 ? 25 : 15}% damage from everything` },
-  { id:'rate', name:'Fire Rate', max:5, weight:1.7, color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z', text:n => n < 5 ? '+20% volleys a second' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} fire rate, +10% damage` },
-  { id:'multi', name:'Multi-Shot', max:4, weight:1.5, color:'#ff9a2e', icon:'M12 21V4M9 7l3-3 3 3M10 21L4 8M3.500 12L4 8l3.700 1.600M14 21l6-13M20.500 12L20 8l-3.700 1.600', text:n => F.shots(n + 1) > F.shots(n) ? `${F.shots(n)} → ${F.shots(n + 1)} shells a volley${n < 4 ? '' : ', +12% damage'}` : '+12% damage' },
-  { id:'speed', name:'Move Speed', max:4, weight:1, color:'#5dffa8', icon:'M4 5l7 7-7 7M12 5l7 7-7 7', text:n => `+${pct(F.speed(n + 1) / F.speed(n) - 1)} speed` },
-  { id:'magnet', name:'Magnet', max:4, weight:.8, color:'#22e6ff', icon:'M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4', text:n => `+${pct(F.magnet(n + 1) / F.magnet(n) - 1)} pickup radius` },
-  { id:'health', name:'Max HP', max:5, weight:1.1, color:'#b06bff', icon:'M12 2.500l9.500 9.500-9.500 9.500L2.500 12zM12 8v8M8 12h8', text:n => `+${F.health(n + 1) - F.health(n)} max HP, and heal 30` },
-  { id:'emp', name:'EMP Shock Ring', max:6, weight:1.1, color:'#8fd0ff', icon:'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19M13.500 6.500L9 12.500h6l-4.500 5', text:n => n ? `+${pct(F.emp(n + 1).dmg / F.emp(n).dmg - 1)} damage, every ${n1(F.emp(n + 1).every)} s` : 'Stuns nearby drones every 5 s' },
-  { id:'missile', name:'Homing Missiles', max:6, weight:1.1, color:'#ffb066', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', text:n => `${from(n, F.missile(n).count, F.missile(n + 1).count)} missiles every ${n1(F.missile(n + 1).every)} s` },
-  { id:'aura', name:'Reactor Aura', max:6, weight:1.1, color:'#c6ff3d', icon:'M12 8.500l3 1.750v3.500l-3 1.750-3-1.750v-3.500zM12 2v3.500M12 18.500V22M3.300 7l3 1.750M17.700 15.250l3 1.750M3.300 17l3-1.750M17.700 8.750l3-1.750', text:n => n ? `+${pct(F.aura(n + 1).dps / F.aura(n).dps - 1)} burn damage` : 'Burns everything close to you' },
-  { id:'ricochet', name:'Kinetic Ricochet', max:3, weight:1, color:'#7fe0c8', icon:'M3 19L10 6l5 10 6-11M21 10V5h-5', text:n => `Shells bounce ${from(n, F.ricochet(n).count, F.ricochet(n + 1).count)}x, ${pct(F.ricochet(n + 1).keep)} power` },
-  { id:'pierce', name:'Piercing Rounds', max:3, weight:1, color:'#ffd9a0', icon:'M2 12h19M17 8l4 4-4 4M8 5v14M12.500 5v14', text:n => n < 8 ? `Shells pass through ${from(n, n, n + 1)} target${n ? 's' : ''}` : '+8% shell damage' },
-  { id:'side', name:'Side Cannons', max:4, weight:1, color:'#ff9f6b', icon:'M9 8h6v8H9zM9 12H2M15 12h7M5 9l-3 3 3 3M19 9l3 3-3 3', text:n => `${F.side(n + 1).guns} extra barrels, ${pct(F.side(n + 1).dmg)} damage` },
-  { id:'cryo', name:'Cryo Rounds', max:4, weight:.9, color:'#a8ecff', icon:'M12 2v20M3.300 7l17.400 10M3.300 17L20.700 7M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500', text:n => `Hits slow by ${from(n, pct(F.cryo(n).slow), pct(F.cryo(n + 1).slow))}, +${pct(F.cryo(n + 1).extra)} damage taken` },
-  { id:'cluster', name:'Cluster Bombs', max:4, weight:1, color:'#ffc35c', icon:'M12 9l3 3-3 3-3-3zM5 3l2 2-2 2-2-2zM19 3l2 2-2 2-2-2zM5 17l2 2-2 2-2-2zM19 17l2 2-2 2-2-2z', text:n => `${pct(F.cluster(n + 1).chance)} of hits scatter ${F.cluster(n + 1).bombs} bomblets` },
-  { id:'saw', name:'Orbital Saws', max:4, weight:1, color:'#d5dcf5', icon:'M12 5l2-3 1 3.500 3.500-1-1 3.500 3.500 1-3 2.500 3 2.500-3.500 1 1 3.500-3.500-1-1 3.500-2-3-2 3-1-3.500-3.500 1 1-3.500-3.500-1 3-2.500-3-2.500 3.500-1-1-3.500 3.500 1L10 2z', text:n => `${from(n, F.saw(n).count, F.saw(n + 1).count)} discs circle you, ${pct(F.saw(n + 1).dmg)} damage` },
-  { id:'chain', name:'Chain Arc', max:4, weight:1, color:'#9fb8ff', icon:'M3 5l5 3-2 4 6-1-1 5 6-2-1 5 5 2', text:n => `${pct(F.chain(n + 1).chance)} of hits arc to ${F.chain(n + 1).jumps} more` },
-  { id:'crit', name:'Overcharge Crit', max:5, weight:1.1, color:'#ffd447', icon:'M12 2l2.500 7H22l-6 4.500 2.300 7.500-6.300-4.500L5.700 21 8 13.500 2 9h7.500z', text:n => `${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))} chance to hit for ${n1(F.crit(n + 1).x)}x` },
-  { id:'regen', name:'Hull Regen', max:4, weight:.9, color:'#6fffa0', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8.500v7M8.500 12h7', text:n => `Repairs ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))} HP a second` },
-  { id:'plating', name:'Emergency Plating', max:4, weight:.9, color:'#c9a6ff', icon:'M12 2.500l8 3v6.500c0 4.500-3.500 8-8 9.500-4.500-1.500-8-5-8-9.500V5.500zM8 12h8M8 8.500h8', text:n => `${n1(F.plating(n + 1).shield)} s shield at low HP, −${pct(F.plating(n + 1).guard)} damage` },
-  { id:'pulse', name:'Magnet Pulse', max:3, weight:.8, color:'#58d8ff', icon:'M12 10l2 2-2 2-2-2zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11.300 11.300 0 0 0 0 16M20 4a11.300 11.300 0 0 1 0 16', text:n => `Pulls in distant gems every ${n1(F.pulse(n + 1).every)} s${n < 3 ? '' : ', +5% XP'}` },
-  { id:'dash', name:'Thruster Dash', max:4, weight:.8, color:'#5fe3ff', icon:'M10 5l8 7-8 7M2 8h5M2 12h8M2 16h5', text:n => n ? `Every ${n1(F.dash(n + 1).every)} s, ${pct(F.dash(n + 1).dmg)} ram damage` : 'Adds a dash: Space or the Dash button' },
-  { id:'velocity', name:'Ammo Velocity', max:4, weight:.8, color:'#ffef9c', icon:'M9 8h7l5 4-5 4H9zM2 9h4M1 12h5M2 15h4', text:n => n < 6 ? '+18% shell speed, +6% damage' : '+6% shell damage' },
-  { id:'blast', name:'Blast Radius', max:4, weight:.5, color:'#ff8f5c', icon:'M12 8l1.500 2.500L16 12l-2.500 1.500L12 16l-1.500-2.500L8 12l2.500-1.500zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', text:n => `+${n < 4 ? 14 : 5}% area, +10% area damage` },
-  { id:'greed', name:'Salvage Greed', max:5, weight:.7, color:'#ffd447', icon:SCRAP_ICON, text:n => `+${n < 5 ? 20 : 10}% scrap from kills` }
+  { id:'damage', max:5, weight:1.7, color:'#ff3f5e', icon:'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z' },
+  { id:'rate', max:5, weight:1.7, color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z' },
+  { id:'multi', max:4, weight:1.5, color:'#ff9a2e', icon:'M12 21V4M9 7l3-3 3 3M10 21L4 8M3.500 12L4 8l3.700 1.600M14 21l6-13M20.500 12L20 8l-3.700 1.600' },
+  { id:'speed', max:4, weight:1, color:'#5dffa8', icon:'M4 5l7 7-7 7M12 5l7 7-7 7' },
+  { id:'magnet', max:4, weight:.8, color:'#22e6ff', icon:'M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4' },
+  { id:'health', max:5, weight:1.1, color:'#b06bff', icon:'M12 2.500l9.500 9.500-9.500 9.500L2.500 12zM12 8v8M8 12h8' },
+  { id:'emp', max:6, weight:1.1, color:'#8fd0ff', icon:'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19M13.500 6.500L9 12.500h6l-4.500 5' },
+  { id:'missile', max:6, weight:1.1, color:'#ffb066', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3' },
+  { id:'aura', max:6, weight:1.1, color:'#c6ff3d', icon:'M12 8.500l3 1.750v3.500l-3 1.750-3-1.750v-3.500zM12 2v3.500M12 18.500V22M3.300 7l3 1.750M17.700 15.250l3 1.750M3.300 17l3-1.750M17.700 8.750l3-1.750' },
+  { id:'ricochet', max:3, weight:1, color:'#7fe0c8', icon:'M3 19L10 6l5 10 6-11M21 10V5h-5' },
+  { id:'pierce', max:3, weight:1, color:'#ffd9a0', icon:'M2 12h19M17 8l4 4-4 4M8 5v14M12.500 5v14' },
+  { id:'side', max:4, weight:1, color:'#ff9f6b', icon:'M9 8h6v8H9zM9 12H2M15 12h7M5 9l-3 3 3 3M19 9l3 3-3 3' },
+  { id:'cryo', max:4, weight:.9, color:'#a8ecff', icon:'M12 2v20M3.300 7l17.400 10M3.300 17L20.700 7M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500' },
+  { id:'cluster', max:4, weight:1, color:'#ffc35c', icon:'M12 9l3 3-3 3-3-3zM5 3l2 2-2 2-2-2zM19 3l2 2-2 2-2-2zM5 17l2 2-2 2-2-2zM19 17l2 2-2 2-2-2z' },
+  { id:'saw', max:4, weight:1, color:'#d5dcf5', icon:'M12 5l2-3 1 3.500 3.500-1-1 3.500 3.500 1-3 2.500 3 2.500-3.500 1 1 3.500-3.500-1-1 3.500-2-3-2 3-1-3.500-3.500 1 1-3.500-3.500-1 3-2.500-3-2.500 3.500-1-1-3.500 3.500 1L10 2z' },
+  { id:'chain', max:4, weight:1, color:'#9fb8ff', icon:'M3 5l5 3-2 4 6-1-1 5 6-2-1 5 5 2' },
+  { id:'crit', max:5, weight:1.1, color:'#ffd447', icon:'M12 2l2.500 7H22l-6 4.500 2.300 7.500-6.300-4.500L5.700 21 8 13.500 2 9h7.500z' },
+  { id:'regen', max:4, weight:.9, color:'#6fffa0', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8.500v7M8.500 12h7' },
+  { id:'plating', max:4, weight:.9, color:'#c9a6ff', icon:'M12 2.500l8 3v6.500c0 4.500-3.500 8-8 9.500-4.500-1.500-8-5-8-9.500V5.500zM8 12h8M8 8.500h8' },
+  { id:'pulse', max:3, weight:.8, color:'#58d8ff', icon:'M12 10l2 2-2 2-2-2zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11.300 11.300 0 0 0 0 16M20 4a11.300 11.300 0 0 1 0 16' },
+  { id:'dash', max:4, weight:.8, color:'#5fe3ff', icon:'M10 5l8 7-8 7M2 8h5M2 12h8M2 16h5' },
+  { id:'velocity', max:4, weight:.8, color:'#ffef9c', icon:'M9 8h7l5 4-5 4H9zM2 9h4M1 12h5M2 15h4' },
+  { id:'blast', max:4, weight:.5, color:'#ff8f5c', icon:'M12 8l1.500 2.500L16 12l-2.500 1.500L12 16l-1.500-2.500L8 12l2.500-1.500zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2' },
+  { id:'greed', max:5, weight:.7, color:'#ffd447', icon:SCRAP_ICON }
 ];
 const UP = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
 const WEAPONS = new Set(['damage', 'rate', 'multi', 'emp', 'missile', 'aura', 'side', 'crit', 'saw']); // the ones that also work on a lone boss
@@ -530,11 +700,11 @@ const weightOf = (u, p) => u.weight * (p.taken[u.id] ? 2.6 : 1) * (u.id === 'bla
 
 /* ---------- Hangar: permanent upgrades, skins and hulls ---------- */
 const PARTS = [
-  { id:'armor',  name:'Hull Armor',     color:'#b06bff', cost:30, stat:n => 100 + 15 * n, unit:'max HP', icon:UP.health.icon },
-  { id:'cannon', name:'Main Cannon',    color:'#ff3f5e', cost:40, stat:n => 10 + n + .5 * past(n, 10), unit:'damage', icon:UP.damage.icon },
-  { id:'engine', name:'Drive Engine',   color:'#5dffa8', cost:30, stat:n => 205 * (n <= 10 ? 1 + .03 * n : 1.3 + .3 * (1 - .93 ** (n - 10))), unit:'speed', icon:UP.speed.icon },
-  { id:'loader', name:'Auto-Loader',    color:'#ffe36b', cost:40, stat:n => 2.6 * (n <= 10 ? 1 + .04 * n : 1.4 + .6 * (1 - .93 ** (n - 10))), unit:'shots a second', icon:UP.rate.icon },
-  { id:'magnet', name:'Salvage Magnet', color:'#22e6ff', cost:20, stat:n => 95 * (n <= 10 ? 1 + .1 * n : 2 + 2 * (1 - .95 ** (n - 10))), unit:'pickup radius', icon:UP.magnet.icon }
+  { id:'armor',  color:'#b06bff', cost:30, stat:n => 100 + 15 * n, icon:UP.health.icon },
+  { id:'cannon', color:'#ff3f5e', cost:40, stat:n => 10 + n + .5 * past(n, 10), icon:UP.damage.icon },
+  { id:'engine', color:'#5dffa8', cost:30, stat:n => 205 * (n <= 10 ? 1 + .03 * n : 1.3 + .3 * (1 - .93 ** (n - 10))), icon:UP.speed.icon },
+  { id:'loader', color:'#ffe36b', cost:40, stat:n => 2.6 * (n <= 10 ? 1 + .04 * n : 1.4 + .6 * (1 - .93 ** (n - 10))), icon:UP.rate.icon },
+  { id:'magnet', color:'#22e6ff', cost:20, stat:n => 95 * (n <= 10 ? 1 + .1 * n : 2 + 2 * (1 - .95 ** (n - 10))), icon:UP.magnet.icon }
 ];
 const PART_MAX = 10;
 // Within a Mk each level costs 1.6x the last; each new Mk starts over at four times the previous one's prices
@@ -542,16 +712,16 @@ const partCost = (part, n) => Math.round(part.cost * 1.6 ** lvOf(n, PART_MAX) * 
 
 // hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern
 const SKINS = [
-  { id:'olive',    name:'Starter Olive',       price:0,    hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
-  { id:'desert',   name:'Desert Camo',         price:400,  hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
-  { id:'cobalt',   name:'Cobalt Interceptor',  price:900,  hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
-  { id:'crimson',  name:'Crimson Warden',      ad:true,    hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
-  { id:'obsidian', name:'Obsidian Gold',       price:3000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay' },
-  { id:'plasma',   name:'Plasma Core',         price:5000, hull:'#2b1356', light:'#5327a0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'vents' },
-  { id:'aegis',    name:'Aegis Prism',         ad:true,    hull:'#5b6a92', light:'#b9c8ee', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'facet' },
-  { id:'falcon',    name:'Falcon Interceptor',     price:8000,  jet:'falcon',    hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
-  { id:'valkyrie',  name:'Valkyrie Strike Craft',  ad:true,     jet:'valkyrie',  hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
-  { id:'sovereign', name:'Sovereign Gunship',      price:20000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4' }
+  { id:'olive',    price:0,    hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
+  { id:'desert',   price:400,  hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
+  { id:'cobalt',   price:900,  hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
+  { id:'crimson',  ad:true,    hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
+  { id:'obsidian', price:3000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay' },
+  { id:'plasma',   price:5000, hull:'#2b1356', light:'#5327a0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'vents' },
+  { id:'aegis',    ad:true,    hull:'#5b6a92', light:'#b9c8ee', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'facet' },
+  { id:'falcon',    price:8000,  jet:'falcon',    hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
+  { id:'valkyrie',  ad:true,     jet:'valkyrie',  hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
+  { id:'sovereign', price:20000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4' }
 ];
 
 const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
@@ -1058,12 +1228,12 @@ const sfx = (() => {
   };
   function show() {
     $('waves').toggleAttribute('hidden', muted); $('cross').toggleAttribute('hidden', !muted);
-    $('mute').setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    label($('mute'), muted ? tx.unmute : tx.mute, 'M');
     document.querySelector(`[name=sound][value=${muted ? 'off' : 'on'}]`).checked = true;
   }
   show();
   return {
-    unlock,
+    unlock, show,
     get muted() { return muted; },
     play(name) {
       if (!ac || muted || ac.state !== 'running') return;
@@ -1140,34 +1310,34 @@ function setState(next) {
   const btn = $('pauseBtn'), isPaused = next === 'paused';
   btn.hidden = idle;
   btn.disabled = $('gear').disabled = next === 'levelup'; btn.classList.toggle('resume', isPaused);
-  btn.title = isPaused ? 'Resume (P)' : 'Pause (P)';
-  btn.setAttribute('aria-label', isPaused ? 'Resume' : next === 'levelup' ? 'Paused while you choose an upgrade' : 'Pause');
+  labelPause();
   $('pauseIcon').setAttribute('d', isPaused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
   if (next === 'play' && document.activeElement) document.activeElement.blur();
   else if (next !== 'play') $(next).focus({ preventScroll:true });
   layout();
 }
+function labelPause() { label($('pauseBtn'), state === 'paused' ? tx.resume : state === 'levelup' ? tx.pausedChoose : tx.pause, state === 'levelup' ? '' : 'P'); }
 function pause() { if (state === 'play') setState('paused'); }
-const mkBadge = mk => mk ? `<span class="mk">${mkName(mk)}</span>` : '';
-const pips = (l, max) => `<div class="pips" aria-label="Level ${l} of ${max}" role="img">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(max - l)}</div>`;
+const mkBadge = mk => mk ? `<span class="mk">${tx.mk(mk)}</span>` : '';
+const pips = (l, max) => `<div class="pips" aria-label="${tx.pips(l, max)}" role="img">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(max - l)}</div>`;
 const price = n => `<span class="scrap">${icon(SCRAP_ICON)}${short(n)}</span>`;
 function openHangar(tab = hangarTab) {
   if (state !== 'hangar') hangarFrom = state;
   hangarTab = tab;
-  $('bank').innerHTML = `${icon(SCRAP_ICON)}<span>${bank} scrap</span>`;
+  $('bank').innerHTML = `${icon(SCRAP_ICON)}<span>${tx.bank(bank)}</span>`;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.tab === tab);
   $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins';
   if (tab === 'parts') $('shop').innerHTML = PARTS.map(q => {
-    const n = parts[q.id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => q.stat(m) < 20 ? n1(q.stat(m)) : Math.round(q.stat(m)), over = l === PART_MAX;
-    return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${q.name}${mkBadge(mk)}</strong><span class="now">${over ? `Overclock to ${mkName(mk + 1)}: ` : ''}${v(n)} → ${v(n + 1)} ${q.unit}</span>${pips(l, PART_MAX)}</div>
-      <button type="button" data-part="${q.id}" aria-label="${over ? 'Overclock' : 'Upgrade'} ${q.name} for ${cost} scrap"${bank < cost ? ' disabled' : ''}>${price(cost)}</button></div>`;
+    const n = parts[q.id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => q.stat(m) < 20 ? n1(q.stat(m)) : Math.round(q.stat(m)), over = l === PART_MAX, [name, unit] = tx.parts[q.id];
+    return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${name}${mkBadge(mk)}</strong><span class="now">${over ? tx.overclockTo(tx.mk(mk + 1)) + ' ' : ''}${tx.change(v(n), v(n + 1), unit)}</span>${pips(l, PART_MAX)}</div>
+      <button type="button" data-part="${q.id}" aria-label="${over ? tx.overPart(name, cost) : tx.buyPart(name, cost)}"${bank < cost ? ' disabled' : ''}>${price(cost)}</button></div>`;
   }).join('');
   else {
     $('skins').innerHTML = SKINS.map(k => {
-      const has = owned.has(k.id), on = k === skin;
-      const [cls, label, off] = on ? ['', 'Equipped', true] : has ? ['own', 'Equip', false] : k.ad ? ['ad', 'Watch Ad to Unlock', false] : ['', price(k.price), bank < k.price];
-      return `<div class="skin${on ? ' on' : ''}" style="--c:${k.trim}"><canvas data-skin="${k.id}"></canvas><strong>${k.name}</strong>
-        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${on ? k.name + ' is equipped' : has ? 'Equip ' + k.name : k.ad ? `Watch an ad to unlock ${k.name}` : `Buy ${k.name} for ${k.price} scrap`}"${off ? ' disabled' : ''}>${label}</button></div>`;
+      const has = owned.has(k.id), on = k === skin, [name, about] = tx.skins[k.id];
+      const [cls, text, off] = on ? ['', tx.equipped, true] : has ? ['own', tx.equip, false] : k.ad ? ['ad', tx.adUnlock, false] : ['', price(k.price), bank < k.price];
+      return `<div class="skin${on ? ' on' : ''}" style="--c:${k.trim}"><canvas data-skin="${k.id}"></canvas><strong>${name}</strong><span class="now">${about}</span>
+        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${on ? tx.sayEquipped(name) : has ? tx.sayEquip(name) : k.ad ? tx.sayAd(name) : tx.sayBuy(name, k.price)}"${off ? ' disabled' : ''}>${text}</button></div>`;
     }).join('');
     for (const el of $('skins').querySelectorAll('canvas')) previewSkin(el, SKINS.find(k => k.id === el.dataset.skin));
   }
@@ -1209,7 +1379,7 @@ function revive() {
   enemies = enemies.filter(e => !e.dead);
   pulses.push({ x:p.x, y:p.y, r:0, to:360, dmg:p.damage * 2, stun:2.2 }); ring(p.x, p.y, 230, .6, C.emp, 8);
   sfx.unlock(); setState('play'); sfx.play('emp'); sfx.play('shield');
-  toast('Back in the fight', revivesLeft ? `${revivesLeft} extra ${revivesLeft === 1 ? 'life' : 'lives'} left this run` : 'No extra lives left this run');
+  const left = revivesLeft; toast(() => [tx.revived, tx.livesLeft(left)]);
 }
 function resume() { if (state === 'paused') { sfx.unlock(); setState('play'); } }
 
@@ -1314,6 +1484,7 @@ $('custDone').onclick = () => openPanel('settings');
 $('opts').addEventListener('change', e => {
   const { name, value } = e.target;
   if (name === 'sound') { if ((value === 'off') !== sfx.muted) sfx.toggle(); return; }
+  if (name === 'lang') { setLanguage(value); return; }
   settings[name] = value; releaseStick();
   if (name === 'layout') settings.pos = { portrait:{}, landscape:{} }; // a preset replaces dragged positions
   saveSettings(); showSettings(); layout();
@@ -1350,8 +1521,9 @@ function freeSpot(x, y, w, h, taken) { // the closest place inside the safe area
   return best || { x, y, w, h };
 }
 function reserved() { // parts of the screen that buttons must not cover
-  const left = onLeft(), v = rectOf($('vitals')), w = Math.min(v.w, 200), wide = Math.min(560, vw - HUD.l - HUD.r - 24), R = stick.R + stick.knob;
-  const out = [{ x:left ? v.x : v.x + v.w - w, y:v.y, w, h:v.h }, rectOf($('clock')),
+  const left = onLeft(), v = rectOf($('vitals')), w = Math.min(v.w, 200), wide = Math.min(560, vw - HUD.l - HUD.r - 24), R = stick.R + stick.knob,
+    c = rectOf($('clock')), half = 84; // room for the longest wave label in either language
+  const out = [{ x:left ? v.x : v.x + v.w - w, y:v.y, w, h:v.h }, { x:(vw + HUD.l - HUD.r) / 2 - half, y:c.y, w:half * 2, h:c.h },
     { x:(vw + HUD.l - HUD.r - wide) / 2, y:HUD.bar, w:wide, h:vh < 460 && vw > vh ? 18 : 38 }, // boss bar
     { x:vw / 2 - 64, y:vh / 2 + HUD.shift - 54, w:128, h:108 }]; // the tank
   if (settings.stick === 'fixed') out.push({ x:HUD.stick[0] - R, y:HUD.stick[1] - R, w:R * 2, h:R * 2 });
@@ -1393,13 +1565,13 @@ function openPanel(name) {
 }
 function showSettings() {
   for (const k in OPTIONS) document.querySelector(`[name=${k}][value=${settings[k]}]`).checked = true;
-  const side = onLeft() ? 'left' : 'right', fixed = settings.stick === 'fixed', moved = Object.keys(settings.pos[facing()]).length, other = settings.orient !== 'auto' && settings.orient !== facing();
-  $('stickNote').textContent = fixed ? `The joystick stays in the bottom ${side} corner.` : `The joystick appears where you touch on the ${side} half and follows your thumb.`;
-  $('howMove').textContent = fixed ? `Move with the joystick at the bottom ${side}.` : `Drag on the ${side} half of the screen to move.`;
-  $('layoutNote').textContent = moved ? `Using your own positions in ${facing()}. Choosing a preset replaces them.` : 'Positions are saved separately for portrait and landscape.';
-  $('orientNote').textContent = settings.orient === 'auto' ? 'The game follows your device.' : other ? `Rotate your device to ${settings.orient}. Not every browser lets a game turn the screen for you.` : `You are in ${settings.orient} now.`;
-  $('custText').textContent = `Drag Dash or the button group. Positions are saved for ${facing()}.`;
-  $('rotate').lastChild.textContent = `Rotate your device to ${settings.orient}`;
+  const left = onLeft(), fixed = settings.stick === 'fixed', here = tx[facing()], moved = Object.keys(settings.pos[facing()]).length, want = tx[settings.orient];
+  $('stickNote').textContent = tx.stickNote(fixed, left);
+  $('howMove').textContent = tx.howMove(fixed, left);
+  $('layoutNote').textContent = moved ? tx.ownPositions(here) : tx.positionsNote;
+  $('orientNote').textContent = settings.orient === 'auto' ? tx.orientAuto : settings.orient === facing() ? tx.orientNow(want) : tx.orientTurn(want);
+  $('custText').textContent = tx.dragHelp(here);
+  $('rotate').lastChild.textContent = settings.orient === 'auto' ? '' : tx.rotate(want);
 }
 for (const id of ['tools', 'dash']) {
   const el = $(id), at = e => ({ ...HUD[id], x:e.clientX - vl - drag.ox, y:e.clientY - vt - drag.oy });
@@ -1498,9 +1670,10 @@ function showDamage(e, dmg, color, size) {
 }
 const ring = (x, y, to, dur, color, width) => rings.push({ x, y, to, t:0, dur, color, width });
 const shake = v => { trauma = Math.min(1, trauma + v); };
-let toastTimer;
-function toast(msg, sub = '') {
-  $('toast').firstChild.textContent = msg; $('toast').lastChild.textContent = sub; $('toast').classList.add('on');
+let toastTimer, toastText = () => ['', ''];
+function showToast() { const [msg, sub] = toastText(); $('toast').firstChild.textContent = msg; $('toast').lastChild.textContent = sub; }
+function toast(text) { // text() gives [message, small line], so a change of language can ask for it again
+  toastText = text; showToast(); $('toast').classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2000);
 }
 
@@ -1509,11 +1682,11 @@ function addScrap(n) { // Salvage Greed pays fractions, which are carried until 
   scrapPart += n; const w = Math.floor(scrapPart + 1e-6); scrapPart -= w; runScrap += w; bank += w;
 }
 function startWave(n) {
-  const cleared = n > 1 ? `Wave ${n - 1} cleared, +${waveBonus(n - 1)} scrap` : '';
+  const cleared = n > 1, below = () => cleared ? tx.cleared(n - 1, waveBonus(n - 1)) : '';
   if (cleared) { addScrap(waveBonus(n - 1)); saveProgress(); }
   wave = n; waveT = WAVE_SECONDS; tier = tierOf(n);
-  if (n % BOSS_EVERY === 0) { spawnBoss(); toast(`Wave ${n}: Dreadnought inbound`, cleared); sfx.play('warn'); }
-  else { toast('Wave ' + n, cleared); if (cleared) sfx.play('wave'); }
+  if (n % BOSS_EVERY === 0) { spawnBoss(); toast(() => [tx.bossWave(n), below()]); sfx.play('warn'); }
+  else { toast(() => [tx.wave(n), below()]); if (cleared) sfx.play('wave'); }
 }
 function dropScrap(x, y, value, spread = 60) {
   value *= player.greed;
@@ -1668,19 +1841,22 @@ function die() {
   explode(player.x, player.y, skin.trim, 80, 420, 6); explode(player.x, player.y, '#ffffff', 26, 260, 5);
   shake(1); sfx.play('death');
 }
+let newRecord = false;
 function gameOver() {
-  const isBest = Math.floor(time) > Math.floor(best);
+  newRecord = Math.floor(time) > Math.floor(best);
   if (time > best) { best = time; store.set('best', time.toFixed(2)); }
   if (wave > bestWave) { bestWave = wave; store.set('bestWave', wave); }
   for (const c of chips) addScrap(c.value); // scrap still in the air counts
   chips = []; saveProgress();
+  showResult(); setState('over');
+}
+function showResult() {
   $('final').textContent = mmss(time);
-  $('record').textContent = isBest ? 'New best time' : 'Best time ' + mmss(best);
-  $('record').classList.toggle('new', isBest);
-  $('tally').innerHTML = [[wave, 'Wave'], [kills, kills === 1 ? 'Kill' : 'Kills'], ['+' + runScrap, 'Scrap earned', 'got']]
+  $('record').textContent = newRecord ? tx.newBest : tx.best(mmss(best));
+  $('record').classList.toggle('new', newRecord);
+  $('tally').innerHTML = [[wave, tx.tallyWave], [kills, tx.tallyKills(kills)], ['+' + runScrap, tx.tallyScrap, 'got']]
     .map(([v, name, cls = '']) => `<div><dt>${name}</dt><dd class="${cls}">${v}</dd></div>`).join('');
-  $('revive').hidden = revivesLeft <= 0; $('revive').lastChild.textContent = `${revivesLeft} left this run`;
-  setState('over');
+  $('revive').hidden = revivesLeft <= 0; $('revive').lastChild.textContent = tx.revivesLeft(revivesLeft);
 }
 
 function shell(a, dmg, aimed) {
@@ -2037,16 +2213,20 @@ function levelUp() {
     choices.push(...pool.splice(pool.indexOf(from[i]), 1));
   }
   choices.sort(() => Math.random() - .5);
-  $('luTitle').textContent = 'Level ' + p.level;
-  $('cards').innerHTML = choices.map((u, i) => {
-    const n = p.taken[u.id] || 0, l = lvOf(n, u.max), mk = mkOf(n, u.max), over = l === u.max;
-    return `<button type="button" data-id="${u.id}" style="--c:${u.color}">${icon(u.icon)}<span class="txt"><strong>${over ? 'Overclock ' : ''}${u.name}${over ? mkBadge(mk + 1) : mkBadge(mk)}</strong><span class="now">${u.text(n)}</span>${pips(over ? 0 : l + 1, u.max)}</span><kbd>${i + 1}</kbd></button>`;
-  }).join('');
+  showCards();
   // A short lock, so a tap already on its way does not pick a card by accident
   cardsAt = performance.now() + 220; $('cards').classList.add('locked');
   setTimeout(() => $('cards').classList.remove('locked'), 220);
   $('xp').classList.remove('flash'); $('xp').offsetWidth; $('xp').classList.add('flash');
   sfx.play('level'); setState('levelup');
+}
+function showCards() {
+  const p = player;
+  $('luTitle').textContent = tx.levelUp(p.level);
+  $('cards').innerHTML = choices.map((u, i) => {
+    const n = p.taken[u.id] || 0, l = lvOf(n, u.max), mk = mkOf(n, u.max), over = l === u.max, [name, text] = tx.ups[u.id];
+    return `<button type="button" data-id="${u.id}" style="--c:${u.color}">${icon(u.icon)}<span class="txt"><strong>${over ? tx.overclock(name) : name}${over ? mkBadge(mk + 1) : mkBadge(mk)}</strong><span class="now">${text(n)}</span>${pips(over ? 0 : l + 1, u.max)}</span><kbd>${i + 1}</kbd></button>`;
+  }).join('');
 }
 function choose(i) {
   if (state !== 'levelup' || !choices[i] || performance.now() < cardsAt) return;
@@ -2283,15 +2463,30 @@ function draw() {
     ctx.fillStyle = q.color; ctx.fillRect(q.x - z / 2, q.y - z / 2, z, z);
   }
   ctx.globalCompositeOperation = 'source-over';
-  ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f1acc';
+  ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f1acc';
   for (const t of texts) {
     ctx.globalAlpha = Math.min(1, t.life * 3); ctx.font = `800 ${t.size}px ${FONT}`;
-    ctx.strokeText(t.str, t.x, t.y); ctx.fillStyle = t.color; ctx.fillText(t.str, t.x, t.y);
+    ctx.fillStyle = t.color; drawNumber(t);
   }
   ctx.globalAlpha = 1;
   if (boss) drawBossPointer(boss, hw, hh);
 
   drawStick();
+}
+// Canvas has no tabular-nums, so when a font's digits differ in width each one gets an equal cell and a growing number does not jitter
+let digit = 0, evenDigits = true;
+function drawNumber(t) {
+  if (!digit) {
+    ctx.save(); ctx.font = `800 100px ${FONT}`;
+    const w = [...'0123456789'].map(ch => ctx.measureText(ch).width); digit = Math.max(...w) / 100; evenDigits = digit * 100 - Math.min(...w) < .5;
+    ctx.restore();
+  }
+  if (evenDigits) { ctx.strokeText(t.str, t.x, t.y); ctx.fillText(t.str, t.x, t.y); return; }
+  const cells = [...t.str].map(ch => ch >= '0' && ch <= '9' ? digit * t.size : ctx.measureText(ch).width);
+  for (const paint of ['strokeText', 'fillText']) {
+    let x = t.x - cells.reduce((a, b) => a + b, 0) / 2;
+    cells.forEach((w, i) => { ctx[paint](t.str[i], x + w / 2, t.y); x += w; });
+  }
 }
 function drawStick() {
   const fixed = settings.stick === 'fixed', show = panel === 'customize' ? fixed : state === 'play' && (stick.id !== null || fixed && touch);
@@ -2324,7 +2519,7 @@ function drawHud() {
   const p = player; if (!p) return;
   put('time', mmss(time), v => $('time').textContent = v);
   put('kills', kills, v => $('kills').textContent = v);
-  put('wave', wave, v => $('wave').textContent = 'Wave ' + v);
+  put('wave', wave, v => $('wave').textContent = tx.wave(v));
   put('scrap', runScrap, v => $('scrap').textContent = v);
   put('dashOn', !!p.taken.dash, v => $('dash').hidden = !v);
   if (p.taken.dash) put('dash', Math.round(p.dashCd / F.dash(p.taken.dash).every * 50), v => $('dash').firstChild.style.transform = `scaleY(${v / 50})`);
@@ -2368,8 +2563,27 @@ function frame(now) {
   draw(); drawHud();
 }
 
-if (best) $('titleBest').textContent = 'Best time ' + mmss(best) + (bestWave ? ', wave ' + bestWave : '') + '.';
-resize(); setState('title'); showSettings();
+/* ---------- Switching language ---------- */
+// Only words change here. The run, the save and every position on screen stay as they are.
+function showLanguage() {
+  tx = I18N[settings.lang];
+  const root = document.documentElement; root.lang = settings.lang; root.dir = settings.lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = tx.title;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = tx[el.dataset.t];
+  for (const el of document.querySelectorAll('[data-label]')) {
+    const name = tx[el.dataset.label];
+    if (el.tagName === 'BUTTON') label(el, name); else if (el.tagName === 'SPAN') el.title = name; else el.setAttribute('aria-label', name);
+  }
+  for (const el of document.querySelectorAll('.lang')) { el.setAttribute('aria-label', tx.switchTo); el.title = tx.switchTo; }
+  $('titleBest').textContent = best ? tx.titleBest(mmss(best), bestWave) : '';
+  delete shown.wave; sfx.show(); labelPause(); showToast(); showSettings();
+  if (state === 'hangar') openHangar(); else if (state === 'over') showResult(); else if (state === 'levelup') showCards();
+  drawHud(); layout();
+}
+function setLanguage(lang) { settings.lang = lang; saveSettings(); showLanguage(); }
+for (const b of document.querySelectorAll('.lang')) b.onclick = e => { setLanguage(settings.lang === 'ar' ? 'en' : 'ar'); if (e.detail) b.blur(); }; // so Enter still starts the game after a tap
+
+resize(); setState('title'); showLanguage();
 requestAnimationFrame(frame);
 })();
 </script>
