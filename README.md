@@ -3,7 +3,16 @@
 YouTube videolarındaki ve telefondaki videolardaki müziği, **tamamen telefonun içinde** kaldıran Android uygulaması
 (test sürümü 0.4.1).
 
-## Tarayıcıda dene (kurulum yok)
+## YouTube linkiyle (Colab sunucusu)
+
+Defteri açın: **https://colab.research.google.com/github/KomutanLeo/wesam/blob/main/Kalam_Colab.ipynb**
+
+1. Üst menü **Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU → Kaydet**.
+2. Hücrenin solundaki **▶** düğmesine basın (ilk çalıştırma 3–6 dakika).
+3. En altta çıkan `https://….trycloudflare.com` bağlantısını gönderin. Açan kişi YouTube linkini yapıştırır,
+   video temizlenirken izlemeye başlar. Colab sekmesi açık kaldığı sürece çalışır; her çalıştırmada bağlantı değişir.
+
+## Tarayıcıda dene, dosya yükleyerek (kurulum yok)
 
 **https://komutanleo.github.io/wesam/** — Chrome'da açın, video ya da ses dosyası seçin. İşlem tarayıcının içinde,
 sizin bilgisayarınızda yapılır; dosya hiçbir yere yüklenmez. Ekran kartı (WebGPU) olan bilgisayarlarda hızlıdır.
