@@ -1,4 +1,5 @@
 :root { --teal:#127c6f; --dark:#0e5f55; --bg:#f6f8f7; --card:#fff; --text:#17201e; --muted:#5b6b67; --line:#d8e0dd; }
+[hidden] { display:none !important; }
 @media (prefers-color-scheme: dark) { :root { --bg:#101413; --card:#191e1d; --text:#e7eeec; --muted:#9fb0ac; --line:#2b3432; --teal:#5fd3c1; } }
 * { box-sizing: border-box; }
 body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; background:var(--bg); color:var(--text); }
