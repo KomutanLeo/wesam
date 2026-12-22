@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalam — müziği kaldırır, konuşmayı korur</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><span class="logo">Kalam</span><button id="langBtn" class="ghost" hidden></button></header>
+<main>
+  <section id="langView" class="card center" hidden>
+    <h1>Kalam</h1>
+    <p>Dil seçin · اختر اللغة · Choose language</p>
+    <div class="langs"><button data-lang="tr">Türkçe</button><button data-lang="ar">العربية</button><button data-lang="en">English</button></div>
+  </section>
+
+  <section id="mainView" hidden>
+    <p class="tagline" data-t="tagline"></p>
+    <div id="pwCard" class="card" hidden>
+      <p data-t="pw_need"></p>
+      <div class="urlrow"><input id="pw" type="password" autocomplete="current-password"><button id="pwOk" data-t="ok"></button></div>
+    </div>
+    <div class="card">
+      <label for="url"><b data-t="url_label"></b></label>
+      <div class="urlrow" style="margin-top:8px"><input id="url" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"><button id="paste" class="ghost" data-t="paste"></button></div>
+      <p class="or" data-t="or"></p>
+      <label class="filelink"><input id="file" type="file" accept="video/*,audio/*"><span data-t="pick_file"></span></label>
+      <p id="fileName" class="muted small center"></p>
+      <h3 data-t="mode_title"></h3>
+      <label class="choice"><input type="radio" name="mode" value="speech" checked><span><b data-t="mode_speech"></b><small data-t="mode_speech_hint"></small></span></label>
+      <label class="choice"><input type="radio" name="mode" value="recitation"><span><b data-t="mode_recitation"></b><small data-t="mode_recitation_hint"></small></span></label>
+      <button id="start" class="primary" data-t="start"></button>
+      <p id="server" class="muted small"></p>
+    </div>
+
+    <div id="work" class="card" hidden>
+      <p id="title" class="title"></p>
+      <div id="player"></div>
+      <p id="stage" class="stage"></p>
+      <div class="bar"><div id="bar"></div></div>
+      <p><span class="timer" id="timer"></span> <span id="stats" class="muted small"></span></p>
+      <div class="row">
+        <button id="cancel" class="ghost" data-t="cancel"></button>
+        <a id="dlVideo" class="primary btnlink" hidden data-t="dl_video"></a>
+        <a id="dlAudio" class="ghost btnlink" hidden data-t="dl_audio" style="padding:12px 16px"></a>
+      </div>
+    </div>
+    <p class="note" data-t="honest"></p>
+  </section>
+</main>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
