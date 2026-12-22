@@ -3,7 +3,13 @@
 YouTube videolarındaki ve telefondaki videolardaki müziği, **tamamen telefonun içinde** kaldıran Android uygulaması
 (test sürümü 0.4.1).
 
-## İndir
+## Tarayıcıda dene (kurulum yok)
+
+**https://komutanleo.github.io/wesam/** — Chrome'da açın, video ya da ses dosyası seçin. İşlem tarayıcının içinde,
+sizin bilgisayarınızda yapılır; dosya hiçbir yere yüklenmez. Ekran kartı (WebGPU) olan bilgisayarlarda hızlıdır.
+Web sürümünde YouTube bağlantısı yoktur (tarayıcı YouTube'dan indiremez).
+
+## Android uygulamasını indir
 
 **[Kalam.apk](https://github.com/KomutanLeo/wesam/raw/main/Kalam.apk)** — Android 10 veya üzeri, 64-bit telefon.
 

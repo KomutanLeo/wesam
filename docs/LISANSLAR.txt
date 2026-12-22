@@ -1,0 +1,7 @@
+Kalam web sürümünde kullanılan bileşenler
+- ONNX Runtime Web 1.31.1 (Microsoft) — MIT
+- lamejs 1.2.1 (MP3) — LGPL-3.0
+- coi-serviceworker 0.1.7 — MIT
+- Spleeter 2stems (Deezer; ONNX dönüşümü k2-fsa/sherpa-onnx) — MIT
+- Silero VAD 6.3 — MIT
+- UVR_MDXNET_9482 ağırlıkları (Ultimate Vocal Remover) — ayrı lisans beyanı görülmedi

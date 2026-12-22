@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalam — müziği kaldırır, konuşmayı korur</title>
+<meta name="description" content="Videodaki müziği tarayıcınızın içinde kaldırır; konuşmayı korur. Dosyanız hiçbir yere yüklenmez.">
+<!-- Çok çekirdekli hesap için gereken çapraz köken yalıtımı (GitHub Pages üstbilgi ayarlatmadığı için hizmet çalışanıyla) -->
+<script src="coi-serviceworker.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><span class="logo">Kalam</span><button id="langBtn" class="ghost" hidden></button></header>
+<main>
+  <section id="langView" class="card center" hidden>
+    <h1>Kalam</h1>
+    <p>Dil seçin · اختر اللغة · Choose language</p>
+    <div class="langs"><button data-lang="tr">Türkçe</button><button data-lang="ar">العربية</button><button data-lang="en">English</button></div>
+  </section>
+
+  <section id="mainView" hidden>
+    <p class="tagline" data-t="tagline"></p>
+    <div class="card">
+      <label class="filebtn"><input id="file" type="file" accept="video/*,audio/*"><span data-t="pick_file"></span></label>
+      <p id="fileName" class="muted"></p>
+      <p class="muted small" data-t="file_hint"></p>
+      <h3 data-t="mode_title"></h3>
+      <label class="choice"><input type="radio" name="mode" value="speech" checked><span><b data-t="mode_speech"></b><small data-t="mode_speech_hint"></small></span></label>
+      <label class="choice"><input type="radio" name="mode" value="recitation"><span><b data-t="mode_recitation"></b><small data-t="mode_recitation_hint"></small></span></label>
+      <h3 data-t="quality_title"></h3>
+      <label class="choice"><input type="radio" name="quality" value="clean" checked><span><b data-t="quality_clean"></b><small data-t="quality_clean_hint"></small></span></label>
+      <label class="choice"><input type="radio" name="quality" value="fast"><span><b data-t="quality_fast"></b><small data-t="quality_fast_hint"></small></span></label>
+      <p id="gpuNote" class="muted small"></p>
+      <button id="start" class="primary" disabled data-t="start"></button>
+    </div>
+
+    <div id="work" class="card" hidden>
+      <div id="player"></div>
+      <div id="toggle" class="seg" hidden><button id="tClean" class="on" data-t="cleaned"></button><button id="tOrig" data-t="original"></button></div>
+      <p id="stage" class="stage"></p>
+      <div class="bar"><div id="bar"></div></div>
+      <p id="eta" class="muted"></p>
+      <p id="stats" class="muted small"></p>
+      <div class="row">
+        <button id="cancel" class="ghost" data-t="cancel"></button>
+        <button id="mp3" class="primary" hidden data-t="mp3"></button>
+        <a id="mp3Link" class="primary btnlink" hidden></a>
+      </div>
+    </div>
+
+    <p class="note" data-t="privacy"></p>
+    <p class="note" data-t="honest"></p>
+    <p class="note"><span data-t="youtube_note"></span> <a href="https://github.com/KomutanLeo/wesam/raw/main/Kalam.apk" data-t="apk"></a></p>
+  </section>
+</main>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
