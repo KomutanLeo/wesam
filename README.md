@@ -10,7 +10,7 @@ Defteri açın: **https://colab.research.google.com/github/KomutanLeo/wesam/blob
 1. Üst menü **Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU → Kaydet**.
 2. Hücrenin solundaki **▶** düğmesine basın (ilk çalıştırma 2–4 dakika).
 3. En altta çıkan `https://….trycloudflare.com` bağlantısını gönderin. Açan kişi YouTube linkini yapıştırır,
-   **Müziği kaldır**'a basar; video hazır olunca oynar ve indirilebilir. Colab sekmesi açık kaldığı sürece çalışır;
+   **Müziği kaldır**'a basar; ilk bölüm temizlenince video oynamaya başlar, gerisi izlerken temizlenir; bitince indirilebilir. Colab sekmesi açık kaldığı sürece çalışır;
    her çalıştırmada bağlantı değişir.
 
 Zincir telefondaki "Temiz" ile aynıdır (MDX-Net 9482 → Spleeter → Silero VAD), ekran kartında toplu çalışır.

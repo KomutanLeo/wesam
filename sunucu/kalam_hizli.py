@@ -30,7 +30,7 @@ from urllib.parse import urlparse
 import numpy as np
 import torch
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 SR = 44100
@@ -44,7 +44,7 @@ MODEL_FILES = {"mdx": ("mdx9482.onnx", 29704436), "sv": ("spleeter_vocals.onnx",
                "sa": ("spleeter_accompaniment.onnx", 39318343), "vad": ("silero_vad.onnx", 2204103)}
 MAX_SECONDS = 3 * 3600
 KEEP_HOURS = 24
-SEG_SECONDS, CTX_SECONDS, XF_SECONDS = 120.0, 8.0, 1.0
+SEG_SECONDS, FIRST_SECONDS, CTX_SECONDS, XF_SECONDS = 120.0, 30.0, 8.0, 1.0
 
 
 def log(*a):
@@ -434,7 +434,7 @@ class Engine:
 
     def process(self, src: "Decoder", mode: str, sink, progress, cancelled=lambda: False):
         """src: çözülmekte olan ses (hazır olan kısım hemen işlenir) → sink(parça) sırayla, kapıdan geçmiş temiz ses."""
-        seg, ctx, xf = int(SEG_SECONDS * SR), int(CTX_SECONDS * SR), int(XF_SECONDS * SR)
+        ctx, xf = int(CTX_SECONDS * SR), int(XF_SECONDS * SR)
         q: queue.Queue = queue.Queue(maxsize=3)
         err = []
 
@@ -460,6 +460,7 @@ class Engine:
             while True:
                 if cancelled() or err:
                     break
+                seg = int((FIRST_SECONDS if i == 0 else SEG_SECONDS) * SR)  # ilk parça kısa: izleme çabuk başlasın
                 src.wait(c0 + seg + ctx)
                 n = src.n if src.done else 1 << 62
                 if c0 >= n and i > 0:
@@ -496,6 +497,8 @@ ALLOWED_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtu
                  "www.youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"}
 _URL_RE = re.compile(r"(?<![\w./:-])(?:https?://)?(?:www\.|m\.|music\.)?"
                      r"(?:youtube\.com|youtu\.be|youtube-nocookie\.com)/\S+", re.IGNORECASE)
+VIDEO_FMT = "bv*[height<=480][vcodec^=avc1][ext=mp4]/bv*[height<=480][ext=mp4]/bv*[height<=480]/b[height<=480]/b"
+AUDIO_FMT = "ba[ext=m4a]/ba/b"
 
 
 class UserError(Exception):
@@ -553,6 +556,119 @@ def yt_info(url: str) -> dict:
     return info
 
 
+def yt_select(info: dict, fmt: str) -> dict:
+    """yt-dlp'nin biçim seçimi (indirmeden): adres, üstbilgiler, uzantı."""
+    import yt_dlp
+    with yt_dlp.YoutubeDL({**yt_opts(), "format": fmt}) as y:
+        r = y.process_ie_result(copy.deepcopy(info), download=False)
+    if r.get("requested_formats"):
+        r = r["requested_formats"][0]
+    if not r.get("url"):
+        raise UserError("youtube_failed", "biçim adresi yok")
+    return r
+
+
+class LiveFile:
+    """İnmekte olan dosya: yazılan kısım hemen okunabilir (oynatıcı ve çözücü indirme bitmeden başlar)."""
+
+    def __init__(self, path):
+        self.path, self.total, self.size, self.done, self.error = path, -1, 0, False, None
+        self.cv = threading.Condition()
+        open(path, "wb").close()
+
+    def advance(self, k):
+        with self.cv:
+            self.size += k
+            self.cv.notify_all()
+
+    def finish(self, error=None):
+        with self.cv:
+            self.done, self.error = True, error
+            if not error:
+                self.total = self.size
+            self.cv.notify_all()
+
+    def wait(self, upto, timeout=None):
+        """upto bayta kadar hazır olana dek bekler; hazır olan sona kadarki boyutu döndürür."""
+        end = time.time() + (timeout or 1e9)
+        with self.cv:
+            while not self.done and self.size < upto and time.time() < end:
+                self.cv.wait(1)
+            return self.size
+
+
+def http_fetch(fmt: dict, live: LiveFile, cancelled, chunk=10 << 20):
+    """Telefondaki uygulamayla aynı: 10 MB'lık aralıklarla sırayla indir (YouTube büyük tek istekleri yavaşlatır)."""
+    headers = dict(fmt.get("http_headers") or {})
+    headers["Accept-Encoding"] = "identity"
+    pos, failures = 0, 0
+    with open(live.path, "r+b") as f:
+        while live.total < 0 or pos < live.total:
+            if cancelled():
+                raise UserError("cancelled")
+            req = urllib.request.Request(fmt["url"], headers={**headers, "Range": f"bytes={pos}-{pos + chunk - 1}"})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    if r.status not in (200, 206):
+                        raise OSError(f"HTTP {r.status}")
+                    if live.total < 0:
+                        cr = r.headers.get("Content-Range") or ""
+                        tot = int(cr.rsplit("/", 1)[1]) if "/" in cr and cr.rsplit("/", 1)[1].isdigit() else \
+                            int(r.headers.get("Content-Length") or -1)
+                        with live.cv:
+                            live.total = tot
+                    f.seek(pos)
+                    while True:
+                        b = r.read(1 << 16)
+                        if not b:
+                            break
+                        f.write(b)
+                        f.flush()
+                        pos += len(b)
+                        live.advance(len(b))
+                        if cancelled():
+                            raise UserError("cancelled")
+                failures = 0
+                if r.status == 200:  # aralık desteklenmedi: tek yanıtta bitti
+                    break
+            except (OSError, TimeoutError) as exc:  # HTTPError dahil
+                if getattr(exc, "code", None) in (403, 404, 410):
+                    raise UserError("youtube_failed", f"HTTP {exc.code}") from exc
+                failures += 1
+                if failures > 6:
+                    raise UserError("youtube_failed", str(exc)[:200]) from exc
+                time.sleep(0.5 * failures)
+    live.finish()
+
+
+def yt_stream(info: dict, fmt_spec: str, dest: str, name: str, cancelled) -> LiveFile:
+    """Seçilen biçimi arka planda indirmeye başlar; doğrudan indirme olmazsa yt-dlp'ye döner."""
+    fmt = yt_select(info, fmt_spec)
+    live = LiveFile(os.path.join(dest, f"{name}.{fmt.get('ext') or 'bin'}"))
+    live.ext = fmt.get("ext") or ""
+
+    def run():
+        try:
+            http_fetch(fmt, live, cancelled)
+        except UserError as exc:
+            if exc.code == "cancelled":
+                return live.finish("cancelled")
+            log("doğrudan indirme olmadı, yt-dlp ile:", exc.detail[:150])
+            try:
+                live.size, live.total = 0, -1
+                path = yt_download(info, fmt_spec, dest, name + "_ytdlp", cancelled)
+                os.replace(path, live.path)
+                with live.cv:
+                    live.size = os.path.getsize(live.path)
+                live.finish()
+            except Exception as exc2:
+                live.finish(exc2)
+        except Exception as exc:
+            live.finish(exc)
+    threading.Thread(target=run, daemon=True).start()
+    return live
+
+
 def yt_download(info: dict, fmt: str, dest: str, name: str, cancelled) -> str:
     import yt_dlp
 
@@ -560,7 +676,7 @@ def yt_download(info: dict, fmt: str, dest: str, name: str, cancelled) -> str:
         if cancelled():
             raise yt_dlp.utils.DownloadCancelled()
     o = {**yt_opts(), "format": fmt, "outtmpl": os.path.join(dest, name + ".%(ext)s"), "progress_hooks": [hook],
-         "http_chunk_size": 10 * 1024 * 1024, "concurrent_fragment_downloads": 4}
+         "http_chunk_size": 10 * 1024 * 1024}
     try:
         with yt_dlp.YoutubeDL(o) as y:
             r = y.process_ie_result(copy.deepcopy(info), download=True)
@@ -569,14 +685,56 @@ def yt_download(info: dict, fmt: str, dest: str, name: str, cancelled) -> str:
         raise map_yt_error(exc) from exc
     if os.path.exists(path):
         return path
-    base = os.path.splitext(path)[0]
     for f in os.listdir(dest):
         if f.startswith(name + "."):
             return os.path.join(dest, f)
-    raise UserError("youtube_failed", "indirilen dosya bulunamadı " + base)
+    raise UserError("youtube_failed", "indirilen dosya bulunamadı")
 
 
 # ====================================================================== işler
+PIECE_SECONDS = 20  # izlerken tarayıcıya giden temiz ses parçaları
+
+
+class Pieces:
+    """Kapıdan çıkan temiz sesi 20 sn'lik Opus parçalarına böler (sırayla, ayrı iş parçacığında kodlanır)."""
+
+    def __init__(self, job):
+        self.job, self.n = job, PIECE_SECONDS * SR
+        self.buf = np.zeros((2, 0), np.float32)
+        self.q: queue.Queue = queue.Queue()
+        self.th = threading.Thread(target=self._enc, daemon=True)
+        self.th.start()
+
+    def write(self, y):
+        self.buf = np.concatenate([self.buf, y], 1)
+        while self.buf.shape[1] >= self.n:
+            self.q.put(self.buf[:, :self.n].copy())
+            self.buf = self.buf[:, self.n:]
+
+    def close(self):
+        if self.buf.shape[1]:
+            self.q.put(self.buf)
+        self.q.put(None)
+        self.th.join()
+
+    def _enc(self):
+        k = 0
+        while True:
+            y = self.q.get()
+            if y is None:
+                return
+            out = os.path.join(self.job.dir, f"piece_{k:04d}.ogg")
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0",
+                                "-c:a", "libopus", "-b:a", "96k", "-compression_level", "0", "-ar", "48000", out + ".tmp.ogg"],
+                               input=np.ascontiguousarray(y.T, dtype=np.float32).tobytes(), capture_output=True)
+            if r.returncode == 0:
+                os.replace(out + ".tmp.ogg", out)
+            k += 1
+            self.job.pieces = k
+            if k == 1:
+                self.job.first_piece = round(time.time() - self.job.created, 1)
+
+
 class Job:
     def __init__(self, jid, url, mode, upload=None):
         self.id, self.url, self.mode, self.upload = jid, url, mode, upload
@@ -584,11 +742,15 @@ class Job:
         self.status, self.stage, self.progress = "queued", "queued", 0.0
         self.title, self.duration, self.error, self.detail = "", 0.0, None, ""
         self.timings, self.created, self.has_video = {}, time.time(), False
+        self.pieces, self.video = 0, None  # video: inmekte olan görüntü (LiveFile)
         self.cancel = False
 
     def public(self):
         d = {k: getattr(self, k) for k in ("id", "status", "stage", "progress", "title", "duration", "error",
-                                           "detail", "timings", "has_video", "mode")}
+                                           "detail", "timings", "has_video", "mode", "pieces")}
+        d["piece_seconds"] = PIECE_SECONDS
+        v = self.video
+        d["video_live"] = bool(v and not v.error and (v.total > 0 or v.done) and v.size > 0)
         d["total"] = round(sum(self.timings.values()), 1) if self.status == "done" else None
         return d
 
@@ -626,7 +788,7 @@ class Jobs:
     def _run(self, job: Job):
         job.status = "running"
         t = time.time()
-        vthread, vres = None, {}
+        cancelled = lambda: job.cancel  # noqa: E731
         try:
             if not self.e.ready:
                 job.stage = "models"
@@ -642,59 +804,58 @@ class Jobs:
                 if job.duration > MAX_SECONDS:
                     raise UserError("too_long")
                 t = self._lap(job, "info", t)
-
-                def get_video():  # görüntü, ses işlenirken iner
-                    try:
-                        vres["path"] = yt_download(info, "bv*[height<=480][vcodec^=avc1][ext=mp4]/bv*[height<=480][ext=mp4]/"
-                                                         "bv*[height<=480]/b[height<=480]/b", job.dir, "video",
-                                                   lambda: job.cancel)
-                    except Exception as exc:
-                        vres["error"] = exc
-                vthread = threading.Thread(target=get_video, daemon=True)
-                vthread.start()
                 job.stage = "download"
-                src = yt_download(info, "ba[ext=m4a]/ba/b", job.dir, "audio", lambda: job.cancel)
+                audio_live = yt_stream(info, AUDIO_FMT, job.dir, "audio", cancelled)
+                try:  # görüntü aynı anda iner; inen kısmı hemen oynatılabilir
+                    job.video = yt_stream(info, VIDEO_FMT, job.dir, "video", cancelled)
+                except Exception as exc:
+                    log("görüntü seçilemedi:", exc)
+                dec = Decoder(audio_live, job.duration)
             else:
                 src = job.upload
                 job.title = os.path.basename(src).split("_", 1)[-1]
+                est = probe_seconds(src)
+                if est > MAX_SECONDS:
+                    raise UserError("too_long")
+                job.duration = est
+                dec = Decoder(src, est)
+            dec.wait(1)
             t = self._lap(job, "download", t)
-            est = job.duration or probe_seconds(src)
-            if est > MAX_SECONDS:
-                raise UserError("too_long")
-            dec = Decoder(src, est)
             job.stage = "separate"
             audio = os.path.join(job.dir, "clean.ogg")
             enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0",
                                     "-c:a", "libopus", "-b:a", "96k", "-compression_level", "0", "-frame_duration", "60",
-                                    "-ar", "48000", audio],
-                                   stdin=subprocess.PIPE)
+                                    "-ar", "48000", audio], stdin=subprocess.PIPE)
+            pieces = Pieces(job)
 
             def sink(y):
+                pieces.write(y)
                 enc.stdin.write(np.ascontiguousarray(y.T, dtype=np.float32).tobytes())
 
             def prog(f):
                 job.progress = f
             try:
-                self.e.process(dec, job.mode, sink, prog, lambda: job.cancel)
+                self.e.process(dec, job.mode, sink, prog, cancelled)
                 job.duration = dec.n / SR
             finally:
                 enc.stdin.close()
                 enc.wait()
+                pieces.close()
             if job.cancel:
                 raise UserError("cancelled")
             if enc.returncode != 0:
                 raise UserError("encode_failed")
             t = self._lap(job, "separate", t)
             job.stage = "mux"
-            if vthread is not None:
-                vthread.join()
-                if "path" in vres:
-                    video_src = vres["path"]
+            video_src = None
+            if job.video is not None:
+                job.video.wait(1 << 62)
+                if job.video.error:
+                    log("görüntü inemedi:", job.video.error)
                 else:
-                    log("görüntü inemedi:", vres.get("error"))
-                    video_src = None
-            else:
-                video_src = src if has_video(src) else None
+                    video_src = job.video.path
+            elif not job.url and has_video(job.upload):
+                video_src = job.upload
             out = os.path.join(job.dir, "kalam.mp4")
             if video_src:
                 r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video_src, "-i", audio, "-map", "0:v:0", "-map", "1:a:0",
@@ -710,13 +871,16 @@ class Jobs:
                                capture_output=True)
             self._lap(job, "mux", t)
             job.progress, job.stage, job.status = 1.0, "done", "done"
-            log(f"iş bitti {job.id}: {job.duration / 60:.1f} dk ses · {job.timings} · toplam {sum(job.timings.values()):.1f} sn")
+            log(f"iş bitti {job.id}: {job.duration / 60:.1f} dk ses · {job.timings} · toplam {sum(job.timings.values()):.1f} sn"
+                f" · ilk parça {getattr(job, 'first_piece', '?')} sn")
         except UserError as exc:
             job.status, job.stage, job.error, job.detail = "error", "error", exc.code, exc.detail
             log("iş hatası", job.id, exc.code, exc.detail[:200])
         except Exception as exc:
             job.status, job.stage, job.error, job.detail = "error", "error", "internal", str(exc)[:300]
             log("iş hatası", job.id, traceback.format_exc())
+        finally:
+            job.cancel = job.cancel or job.status == "error"  # yarım kalan indirmeleri durdur
 
     def cleanup(self):
         while True:
@@ -731,22 +895,69 @@ class Jobs:
 
 
 class Decoder:
-    """ffmpeg ile çözme; çözülen kısım hemen kullanılabilir (ekran kartı ilk parçaya çözme bitmeden başlar)."""
+    """ffmpeg ile çözme; çözülen kısım hemen kullanılabilir. Kaynak bir dosya ya da inmekte olan LiveFile olabilir
+    (ses inerken çözülür, ekran kartı ilk parçaya indirme bitmeden başlar)."""
 
-    def __init__(self, path: str, est_seconds: float):
+    def __init__(self, src, est_seconds: float):
         self.estimate = int(max(est_seconds, 1) * SR)
         self.x = np.zeros((2, self.estimate + 10 * SR), np.float32)
         self.avail, self.done, self.n, self.error = 0, False, 0, None
         self.cv = threading.Condition()
-        lim = os.environ.get("KALAM_TEST_LIMIT_SECONDS")  # yalnız deneme için: sesin başını işle
-        self.p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", path, "-vn"] + (["-t", lim] if lim else []) +
-                                  ["-f", "f32le", "-ac", "2", "-ar", str(SR), "pipe:1"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        threading.Thread(target=self._read, daemon=True).start()
+        self.src = src
+        threading.Thread(target=self._main, daemon=True).start()
 
-    def _read(self):
+    def _ffmpeg(self, inp):
+        lim = os.environ.get("KALAM_TEST_LIMIT_SECONDS")  # yalnız deneme için: sesin başını işle
+        return subprocess.Popen(["ffmpeg", "-v", "error", "-i", inp, "-vn"] + (["-t", lim] if lim else []) +
+                                ["-f", "f32le", "-ac", "2", "-ar", str(SR), "pipe:1"],
+                                stdin=subprocess.PIPE if inp == "pipe:0" else subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def _main(self):
+        live = self.src if isinstance(self.src, LiveFile) else None
+        err = ""
+        if live:
+            p = self._ffmpeg("pipe:0")
+            threading.Thread(target=self._feed, args=(live, p), daemon=True).start()
+            err = self._read(p)
+            if p.returncode != 0 and self.avail == 0:  # akıştan çözülemedi: inmesini bekleyip dosyadan dene
+                live.wait(1 << 62)
+                if live.error:
+                    return self._end(f"indirme: {live.error}")
+                p = self._ffmpeg(live.path)
+                err = self._read(p)
+        else:
+            p = self._ffmpeg(self.src)
+            err = self._read(p)
+        if live and live.error and not self.avail:
+            return self._end(f"indirme: {live.error}")
+        self._end(err if (p.returncode != 0 and self.avail == 0) else None)
+
+    def _feed(self, live, p):
+        pos = 0
+        try:
+            with open(live.path, "rb") as f:
+                while True:
+                    size = live.wait(pos + (1 << 16))
+                    if size > pos:
+                        f.seek(pos)
+                        b = f.read(size - pos)
+                        p.stdin.write(b)
+                        pos += len(b)
+                    elif live.done:
+                        break
+        except (BrokenPipeError, OSError):
+            pass
+        finally:
+            try:
+                p.stdin.close()
+            except OSError:
+                pass
+
+    def _read(self, p):
         rest = b""
         while True:
-            b = self.p.stdout.read(1 << 20)
+            b = p.stdout.read(1 << 20)
             if not b:
                 break
             b = rest + b
@@ -759,12 +970,15 @@ class Decoder:
                 self.x[:, self.avail:self.avail + k] = y
                 self.avail += k
                 self.cv.notify_all()
-        err = self.p.stderr.read().decode(errors="replace")
-        self.p.wait()
+        err = p.stderr.read().decode(errors="replace")
+        p.wait()
+        return err
+
+    def _end(self, error):
         with self.cv:
             self.n, self.done = self.avail, True
-            if self.p.returncode != 0 or self.avail == 0:
-                self.error = err[-300:] or "boş ses"
+            if error or self.avail == 0:
+                self.error = (error or "boş ses")[-300:]
             self.cv.notify_all()
 
     def wait(self, upto: int):
@@ -772,6 +986,8 @@ class Decoder:
             while not self.done and self.avail < upto:
                 self.cv.wait(1)
         if self.error:
+            if "indirme:" in self.error:
+                raise UserError("youtube_failed", self.error)
             raise UserError("decode_failed", self.error)
 
 
@@ -844,6 +1060,51 @@ def make_app(engine: Engine, jobs: Jobs):
         if job:
             job.cancel = True
         return {"ok": True}
+
+    @app.get("/api/jobs/{jid}/piece/{k}")
+    def piece(jid: str, k: int, req: Request):
+        auth(req)
+        job = jobs.jobs.get(jid)
+        path = job and os.path.join(job.dir, f"piece_{k:04d}.ogg")
+        if not job or not os.path.exists(path):
+            raise HTTPException(404)
+        return FileResponse(path, media_type="audio/ogg", headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.get("/api/jobs/{jid}/source")
+    def source(jid: str, req: Request):
+        """Görüntü (sessiz oynatılır): inmekte olan dosyadan, istenen aralık indikçe gönderilir."""
+        auth(req)
+        job = jobs.jobs.get(jid)
+        live = job and job.video
+        if not live or live.error:
+            raise HTTPException(404)
+        if live.total < 0:
+            live.wait(1, timeout=20)
+        total = live.total if live.total > 0 else None
+        if total is None:
+            raise HTTPException(404)
+        m = re.match(r"bytes=(\d*)-(\d*)", req.headers.get("range", ""))
+        start = int(m.group(1)) if m and m.group(1) else 0
+        end = min(int(m.group(2)), total - 1) if m and m.group(2) else total - 1
+        if start >= total:
+            return Response(status_code=416, headers={"Content-Range": f"bytes */{total}"})
+        end = min(end, start + (8 << 20) - 1)  # büyük isteği parçala: oynatıcı kalanını yeniden ister
+
+        def body():
+            pos = start
+            with open(live.path, "rb") as f:
+                while pos <= end:
+                    size = live.wait(pos + 1, timeout=60)
+                    if live.error or size <= pos:
+                        return
+                    f.seek(pos)
+                    b = f.read(min(size, end + 1) - pos)
+                    pos += len(b)
+                    yield b
+        mt = "video/webm" if live.path.endswith(".webm") else "video/mp4"
+        return StreamingResponse(body(), status_code=206, media_type=mt, headers={
+            "Content-Range": f"bytes {start}-{end}/{total}", "Content-Length": str(end - start + 1),
+            "Accept-Ranges": "bytes", "Cache-Control": "no-store"})
 
     @app.get("/api/jobs/{jid}/{kind}")
     def media(jid: str, kind: str, req: Request):

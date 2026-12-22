@@ -49,7 +49,11 @@ window.KALAM_I18N = {
   "honest": "Müzik çoğu kayıtta duyulmaz hale gelir; çok yüksek müzikli yerlerde zayıf kalıntı kalabilir. Konuşma yapay olarak üretilmez, yalnızca ayrıştırılır. Dosyalar 24 saat sonra silinir.",
   "lang": "Dil",
   "min": "dk",
-  "sec": "sn"
+  "sec": "sn",
+  "st_watch": "İzleyebilirsiniz — gerisi temizleniyor: %{p}",
+  "st_stalled": "Bu bölüm temizleniyor, birkaç saniye…",
+  "watch_at": "İzleme {w} sn'de başladı. ",
+  "waiting_video": "Video yükleniyor…"
  },
  "ar": {
   "dir": "rtl",
@@ -101,7 +105,11 @@ window.KALAM_I18N = {
   "honest": "تصبح الموسيقى غير مسموعة في معظم التسجيلات، وقد تبقى بقايا خفيفة حيث تكون الموسيقى عالية جدًا. لا يُولَّد الكلام اصطناعيًا، بل يُفصل فقط. تُحذف الملفات بعد 24 ساعة.",
   "lang": "اللغة",
   "min": "د",
-  "sec": "ث"
+  "sec": "ث",
+  "st_watch": "يمكنك المشاهدة — يُنقّى الباقي: %{p}",
+  "st_stalled": "هذا الجزء قيد التنقية، ثوانٍ قليلة…",
+  "watch_at": "بدأت المشاهدة بعد {w} ث. ",
+  "waiting_video": "جارٍ تحميل الفيديو…"
  },
  "en": {
   "dir": "ltr",
@@ -153,6 +161,10 @@ window.KALAM_I18N = {
   "honest": "Music becomes inaudible in most recordings; faint residue can remain where music is very loud. Speech is never synthesized, only separated. Files are deleted after 24 hours.",
   "lang": "Language",
   "min": "min",
-  "sec": "s"
+  "sec": "s",
+  "st_watch": "You can watch — cleaning the rest: {p}%",
+  "st_stalled": "This part is being cleaned, a few seconds…",
+  "watch_at": "Watching started after {w} s. ",
+  "waiting_video": "Loading video…"
  }
 };
