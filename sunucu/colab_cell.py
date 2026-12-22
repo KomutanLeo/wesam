@@ -116,7 +116,8 @@ def goster(u):
         f'<div style="font:16px system-ui;margin:12px 0"><a href="{html.escape(u)}" target="_blank" rel="noopener" '
         f'style="display:inline-block;padding:14px 22px;background:#127c6f;color:#fff;border-radius:12px;text-decoration:none;'
         f'font-weight:700">Kalam\'ı aç</a><div style="margin-top:10px;word-break:break-all">Sponsora gönderilecek bağlantı: '
-        f'<b>{html.escape(u)}</b></div><div style="margin-top:6px;color:#666">Bu Colab sekmesi açık kaldığı sürece çalışır.</div></div>'))
+        f'<b>{html.escape(u)}</b></div><div style="margin-top:6px;color:#666">Bu Colab sekmesi açık kaldığı sürece çalışır. '
+        f'Kalam uygulaması için: bu linki telefonda açıp <b>«Kalam uygulamasında aç»</b>a dokunun.</div></div>'))
 
 
 tunel, url = tunel_baslat()

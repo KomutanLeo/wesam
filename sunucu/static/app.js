@@ -2,8 +2,11 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const I = window.KALAM_I18N;
-  let lang = localStorage.getItem('kalam_lang');
-  let key = localStorage.getItem('kalam_key') || '';
+  const P = new URLSearchParams(location.search);
+  const inApp = P.get('app') === '1' || /KalamApp/.test(navigator.userAgent);
+  let lang = P.get('lang') || localStorage.getItem('kalam_lang');
+  let key = P.get('k') || localStorage.getItem('kalam_key') || '';
+  if (P.get('k')) localStorage.setItem('kalam_key', key);
   const t = (k, a = {}) => { let s = (I[lang] && I[lang][k]) || I.tr[k] || k; for (const [x, v] of Object.entries(a)) s = s.split(`{${x}}`).join(v); return s; };
   const dur = (s) => { s = Math.round(s); const m = Math.floor(s / 60), x = s % 60; return m ? `${m} ${t('min')} ${x} ${t('sec')}` : `${x} ${t('sec')}`; };
   const api = (path, opt = {}) => fetch(path, { ...opt, headers: { ...(opt.headers || {}), 'X-Kalam-Key': key } });
@@ -20,8 +23,16 @@
   if (!lang || !I[lang]) { const n = (navigator.language || '').slice(0, 2); lang = I[n] ? n : null; }
   if (lang) applyLang(); else $('langView').hidden = false;
 
-  const q = new URLSearchParams(location.search).get('url') || new URLSearchParams(location.search).get('v');
+  const q = P.get('url') || P.get('v');
   if (q) $('url').value = q;
+  // Android'de Chrome'dan açıldıysa: bu sunucuyu Kalam uygulamasına bağlayan düğme
+  if (!inApp && /Android/i.test(navigator.userAgent)) {
+    const a = $('openApp');
+    a.href = `intent://server?u=${encodeURIComponent(location.origin)}${key ? '&k=' + encodeURIComponent(key) : ''}` +
+      `#Intent;scheme=kalam;package=com.kalam.app;S.browser_fallback_url=${encodeURIComponent('https://github.com/KomutanLeo/wesam/raw/main/Kalam.apk')};end`;
+    a.hidden = false;
+  }
+  let autoStarted = false;
 
   async function health() {
     try {
@@ -29,6 +40,7 @@
       $('pwCard').hidden = !(h.password && !key);
       $('server').textContent = h.ready ? t('server_ready', { g: (h.gpu || 'CPU') + (h.fp16 ? ' · fp16' : '') }) : t('server_loading');
       if (!h.ready) setTimeout(health, 3000);
+      else if (P.get('auto') === '1' && q && !autoStarted) { autoStarted = true; $('start').click(); } // uygulamadan paylaşılan link
     } catch (e) { $('server').textContent = t('server_down'); setTimeout(health, 5000); }
   }
   $('pwOk').onclick = () => { key = $('pw').value; localStorage.setItem('kalam_key', key); $('pwCard').hidden = true; };

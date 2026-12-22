@@ -53,7 +53,8 @@ window.KALAM_I18N = {
   "st_watch": "İzleyebilirsiniz — gerisi temizleniyor: %{p}",
   "st_stalled": "Bu bölüm temizleniyor, birkaç saniye…",
   "watch_at": "İzleme {w} sn'de başladı. ",
-  "waiting_video": "Video yükleniyor…"
+  "waiting_video": "Video yükleniyor…",
+  "open_app": "Kalam uygulamasında aç"
  },
  "ar": {
   "dir": "rtl",
@@ -109,7 +110,8 @@ window.KALAM_I18N = {
   "st_watch": "يمكنك المشاهدة — يُنقّى الباقي: %{p}",
   "st_stalled": "هذا الجزء قيد التنقية، ثوانٍ قليلة…",
   "watch_at": "بدأت المشاهدة بعد {w} ث. ",
-  "waiting_video": "جارٍ تحميل الفيديو…"
+  "waiting_video": "جارٍ تحميل الفيديو…",
+  "open_app": "افتح في تطبيق Kalam"
  },
  "en": {
   "dir": "ltr",
@@ -165,6 +167,7 @@ window.KALAM_I18N = {
   "st_watch": "You can watch — cleaning the rest: {p}%",
   "st_stalled": "This part is being cleaned, a few seconds…",
   "watch_at": "Watching started after {w} s. ",
-  "waiting_video": "Loading video…"
+  "waiting_video": "Loading video…",
+  "open_app": "Open in the Kalam app"
  }
 };

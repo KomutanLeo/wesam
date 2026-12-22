@@ -1,7 +1,7 @@
 # Kalam — müziği kaldırır, konuşmayı korur
 
 YouTube videolarındaki ve telefondaki videolardaki müziği, **tamamen telefonun içinde** kaldıran Android uygulaması
-(test sürümü 0.4.1).
+(test sürümü 0.5.0).
 
 ## YouTube linkiyle (Colab, ekran kartında hızlı sunucu)
 
@@ -15,6 +15,12 @@ Defteri açın: **https://colab.research.google.com/github/KomutanLeo/wesam/blob
 
 Zincir telefondaki "Temiz" ile aynıdır (MDX-Net 9482 → Spleeter → Silero VAD), ekran kartında toplu çalışır.
 Sunucu kodu: `sunucu/kalam_hizli.py`.
+
+### Android uygulamasıyla (0.5.0)
+
+Uygulama aynı sunucuyu kendi içinde açar (aynı hız, izlerken temizleme). Colab'da ▶'e bastıktan sonra çıkan linki
+telefonda açıp **«Kalam uygulamasında aç»**a dokunun; uygulama sunucuyu hatırlar. Sonra YouTube'da **Paylaş → Kalam**
+dediğinizde video doğrudan sunucuda temizlenmeye başlar. Colab kapalıyken uygulama videoyu telefonda (yavaş) işler.
 
 ## Tarayıcıda dene, dosya yükleyerek (kurulum yok)
 
