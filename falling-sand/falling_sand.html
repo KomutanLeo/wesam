@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#25211f">
+<title>Falling Sand</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#f3ede4;--dim:#b8ada0;--bg:#25211f;--key:#38322e;--key2:#463f3a;--sand:#ecc46c;
+  --t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:550 15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{position:fixed;inset:0;display:grid;grid-template:"acts" auto "world" 1fr "tools" auto/minmax(0,1fr);gap:8px;padding:calc(var(--t) + 8px) calc(var(--r) + 8px) calc(var(--b) + 8px) calc(var(--l) + 8px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;background:var(--key);border-radius:8px;cursor:pointer;touch-action:manipulation;min-height:44px;padding:0 12px}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+@media (hover:hover){button:not(:disabled):hover{background:var(--key2)}}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#acts{grid-area:acts;display:flex;gap:6px;align-items:center}
+#acts button{display:flex;align-items:center;justify-content:center;gap:7px}
+#play{min-width:98px}
+#rate{margin-left:auto;padding-right:4px;color:var(--dim);font-size:13px;text-align:right;min-width:52px}
+#world{grid-area:world;position:relative;min-height:0;min-width:0;overflow:hidden}
+canvas{position:absolute;display:block;touch-action:none;cursor:crosshair;image-rendering:-moz-crisp-edges;image-rendering:pixelated;box-shadow:0 0 0 1px #4a423c}
+#ring{position:absolute;border:1.5px solid #fff;outline:1.5px solid #000a;border-radius:50%;pointer-events:none;display:none}
+#tools{grid-area:tools;display:flex;gap:8px 14px;align-items:center}
+#els{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;flex:1}
+#els button{display:flex;align-items:center;gap:8px;padding:0 9px;min-width:0;white-space:nowrap}
+#els i{width:18px;height:18px;border-radius:4px;flex:none;background:var(--c);box-shadow:inset 0 0 0 1.5px #ffffff40}
+#els [aria-pressed=true]{background:var(--ink);color:#1d1917}
+#els [aria-pressed=true] i{box-shadow:inset 0 0 0 1.5px #0006}
+#size{display:flex;align-items:center;gap:10px;flex:0 0 220px}
+#size output{min-width:22px;text-align:right;font-weight:700}
+#size input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--sand);background:none;touch-action:none}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:9px 14px;border-radius:8px;background:#f3ede4;color:#1d1917;pointer-events:none}
+#toast:not(.on){display:none}
+#toast button{pointer-events:auto;min-height:36px;margin:-3px -7px -3px 0;background:#1d1917;color:var(--ink)}
+@media (max-width:1180px){#els button{justify-content:center;gap:6px;padding:0 5px}#tools{flex-direction:column;align-items:stretch}#size{flex-basis:auto}}
+@media (max-width:899px){#els button{flex-direction:column;gap:3px;min-height:50px;font-size:13px}#els i{width:22px;height:14px}}
+@media (max-width:759px){#els{grid-template-columns:repeat(5,minmax(0,1fr))}#acts button{padding:0 10px}#acts .w{display:none}#rate{font-size:12px}}
+@media (max-width:479px){#rate{display:none}#mute{margin-left:auto}}
+@media (max-width:419px){#play{min-width:44px}#play span{display:none}}
+@media (max-width:359px){#els button{font-size:12px;padding:0 2px}#acts{gap:4px}#acts button{padding:0 8px;font-size:14px;min-width:44px}}
+@media (max-height:520px) and (orientation:landscape){
+  body{grid-template:"tools world acts" minmax(0,1fr)/172px minmax(0,1fr) 116px}
+  #tools{flex-direction:column;align-items:stretch;gap:4px;min-height:0}#els{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(36px,1fr);gap:5px;flex:1}#els button{flex-direction:column;gap:2px;min-height:0;font-size:13px;padding:0 4px}#els i{width:22px;height:11px}
+  #size{gap:7px;font-size:13px;flex:none}#size input{height:36px}
+  #acts{flex-direction:column;align-items:stretch;gap:5px}#acts button{min-width:0;min-height:0;flex:0 1 44px}#rate{margin:auto 0 0;padding:0;text-align:center}}
+</style>
+</head>
+<body>
+<div id="acts">
+  <button id="play" type="button"></button>
+  <button id="step" type="button" aria-label="Step one tick"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18 5v14"/></svg><span class="w">Step</span></button>
+  <button id="clear" type="button">Clear</button>
+  <button id="save" type="button">Save</button>
+  <button id="load" type="button">Load</button>
+  <button id="mute" type="button" aria-label="Sound"></button>
+  <div id="rate" aria-hidden="true"></div>
+</div>
+<div id="world"><canvas id="c" aria-label="Sand box. Draw with the pointer."></canvas><div id="ring"></div><div id="toast" role="status"><span></span><button id="undo" type="button">Undo</button></div></div>
+<div id="tools">
+  <div id="els" role="group" aria-label="Element"></div>
+  <label id="size"><span>Brush</span><input id="brush" type="range" min="1" max="20" value="5"><output for="brush">5</output></label>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), { min, max, floor, ceil, round, abs, hypot, sqrt } = Math;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- Elements ---------- */
+const EMPTY = 0, STONE = 1, SAND = 2, WATER = 3, OIL = 4, WOOD = 5, FIRE = 6, POWDER = 7, ACID = 8, SMOKE = 9, ASH = 10, FIZZ = 11, KINDS = 12;
+//                              empty stone sand water oil wood fire powder acid smoke ash fizz
+const DENSITY = Uint8Array.of(  0,    255,  40,  20,   10, 255, 1,   30,    22,  1,    12, 1);   // a cell sinks through anything lighter than itself
+const SPREAD  = Uint8Array.of(  0,    0,    0,   6,    3,  0,   0,   0,     4,   0,    0,  0);   // liquids: cells of sideways flow per tick
+const MELTS   = Uint8Array.of(  0,    0,    40,  14,   40, 26,  0,   50,    0,   0,    70, 0);   // chance out of 256 per tick that acid eats it; stone never
+const MENU = [['Sand', SAND, '#e3bb63'], ['Water', WATER, '#3f86d8'], ['Stone', STONE, '#85848a'], ['Wood', WOOD, '#8a5a34'], ['Fire', FIRE, '#ff7a1f'], ['Oil', OIL, '#5d4a63'], ['Powder', POWDER, '#4d5057'], ['Acid', ACID, '#9be02c'], ['Ash', ASH, '#b0a79f'], ['Eraser', EMPTY, '#17141a']];
+
+/* ---------- Colors: 32-bit words written straight into the image buffer ---------- */
+const little = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+const rgb = (r, g, b) => { r = clamp(r | 0, 0, 255); g = clamp(g | 0, 0, 255); b = clamp(b | 0, 0, 255); return (little ? 255 << 24 | b << 16 | g << 8 | r : r << 24 | g << 16 | b << 8 | 255) >>> 0; };
+const VOID = rgb(23, 20, 26), SHADES = new Uint32Array(KINDS * 16), FLAME = new Uint32Array(64), HAZE = new Uint32Array(256), GLOW = new Uint32Array(16);
+{
+  const base = { [STONE]:[133, 132, 138, 13], [SAND]:[227, 187, 99, 22], [WATER]:[63, 134, 216, 9], [OIL]:[93, 74, 99, 9], [WOOD]:[138, 90, 52, 17], [POWDER]:[77, 80, 87, 20], [ACID]:[155, 224, 44, 17], [ASH]:[176, 167, 159, 16], [FIZZ]:[222, 255, 150, 28] };
+  for (const t in base) { const [r, g, b, v] = base[t]; for (let i = 0; i < 16; i++) { const d = (i / 7.5 - 1) * v; SHADES[t * 16 + i] = rgb(r + d, g + d, b + d); } }
+  for (let i = 0; i < 64; i++) { const k = i / 63; FLAME[i] = rgb(150 + 210 * k, 25 + 215 * k * k, 15 + 150 * k ** 5); }
+  for (let i = 0; i < 256; i++) { const k = min(1, i / 150); HAZE[i] = rgb(23 + 82 * k, 20 + 78 * k, 26 + 76 * k); }
+  for (let i = 0; i < 16; i++) GLOW[i] = rgb(150 + i * 7, 45 + i * 7, 18 + i * 2);
+}
+
+/* ---------- Grid ---------- */
+let W = 0, H = 0, type, life, tint, stamp, pix, image, tick = 1, seed = 0x2545F491;
+let CW = 0, CH = 0, awake, woken, top = 0, bottom = -1;    // 16 x 16 chunks that need a visit now and next tick; rows that need redrawing
+let blasts = [], heard = { crackle:0, boom:0, fizz:0 };
+const canvas = $('#c'), ctx = canvas.getContext('2d', { alpha:false });
+function rand() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; }
+function makeGrid(w, h) {
+  W = w; H = h; const n = w * h; type = new Uint8Array(n); life = new Uint8Array(n); tint = new Uint8Array(n); stamp = new Uint32Array(n); blasts = [];
+  CW = ceil(w / 16); CH = ceil(h / 16); awake = new Uint8Array(CW * CH); woken = new Uint8Array(CW * CH);
+  canvas.width = w; canvas.height = h; image = ctx.createImageData(w, h); pix = new Uint32Array(image.data.buffer); pix.fill(VOID); top = 0; bottom = h - 1;
+}
+function wake(x, y) { // a change is felt two cells away, which can reach into the next chunk
+  const x0 = x > 1 ? x - 2 >> 4 : 0, x1 = x < W - 2 ? x + 2 >> 4 : CW - 1, y0 = (y > 1 ? y - 2 >> 4 : 0) * CW, y1 = (y < H - 2 ? y + 2 >> 4 : CH - 1) * CW;
+  woken[y0 + x0] = woken[y0 + x1] = woken[y1 + x0] = woken[y1 + x1] = 1;
+}
+function paint(i) {
+  const t = type[i], l = life[i]; pix[i] = t === EMPTY ? VOID : t === FIRE ? FLAME[min(63, l + (rand() & 15))] : t === SMOKE ? HAZE[l] : l && t === WOOD ? GLOW[rand() & 15] : l && t === POWDER ? FLAME[60] : SHADES[t * 16 + tint[i]];
+}
+function mark(y) { if (y < top) top = y; if (y > bottom) bottom = y; }
+function put(i, x, y, t, l = 0) { type[i] = t; life[i] = l; tint[i] = rand() & 15; stamp[i] = tick; paint(i); mark(y); wake(x, y); }
+function swap(i, x, y, j, u, v) {
+  const t = type[i], l = life[i], n = tint[i], p = pix[i]; type[i] = type[j]; life[i] = life[j]; tint[i] = tint[j]; pix[i] = pix[j]; type[j] = t; life[j] = l; tint[j] = n; pix[j] = p;
+  stamp[i] = stamp[j] = tick; mark(y); mark(v); wake(x, y); wake(u, v);
+}
+
+/* ---------- Rules. Each returns after at most one move. Whenever only luck held a cell back it stays awake. ---------- */
+const flow = () => 254 | rand() & 1;      // liquids keep a direction in bit 0 and their remaining push in the rest
+function sink(i, x, y, j, u, v, d) { // true when the cell has moved, or is waiting for its turn to
+  const e = DENSITY[type[j]]; if (e >= d) return false; if (e >= 10) { if (rand() & 1) { wake(x, y); return true; } if (SPREAD[type[j]]) life[j] = flow(); } swap(i, x, y, j, u, v); return true;
+}
+function fall(i, x, y, d) {
+  if (y === H - 1) return false; const down = i + W;
+  if (type[down] === EMPTY && y < H - 2 && type[down + W] === EMPTY) { swap(i, x, y, down + W, x, y + 2); return true; }
+  if (sink(i, x, y, down, x, y + 1, d)) return true;
+  const s = rand() & 1 ? 1 : -1; for (const k of s > 0 ? RL : LR) { const u = x + k; if (u >= 0 && u < W && DENSITY[type[i + k]] < d && sink(i, x, y, down + k, u, y + 1, d)) return true; } return false;
+}
+const RL = [1, -1], LR = [-1, 1];
+function liquid(i, x, y, t) {
+  const d = DENSITY[t]; const was = life[i]; life[i] = flow(); if (fall(i, x, y, d)) return; life[i] = was;
+  let push = was >> 1, s = was & 1 ? 1 : -1; const open = k => { const u = x + k; return u >= 0 && u < W && DENSITY[type[i + k]] < d; };
+  if (!open(s)) { s = -s; if (!open(s)) return; }
+  if (!push) { if (y && SPREAD[type[i - W]]) push = 24; else return; }           // a spent surface cell rests; weight from above starts it again
+  if (DENSITY[type[i + s]] >= 10) { if (rand() & 3) { wake(x, y); return; } life[i] = push - 1 << 1 | (s > 0 ? 1 : 0); swap(i, x, y, i + s, x + s, y); return; }
+  let k = 0; while (k < SPREAD[t]) { const u = x + s * (k + 1); if (u < 0 || u >= W || DENSITY[type[i + s * (k + 1)]] > 1) break; k++; if (y < H - 1 && DENSITY[type[i + s * k + W]] < 10) break; }
+  life[i] = push - 1 << 1 | (s > 0 ? 1 : 0); swap(i, x, y, i + s * k, x + s * k, y);
+}
+const NX = [0, 1, 0, -1, 1, 1, -1, -1], NY = [-1, 0, 1, 0, -1, 1, 1, -1];
+function heat(j, u, v, oil, wood) { // fire or an ember touches cell j
+  const t = type[j]; if (t === POWDER) { if (!life[j]) put(j, u, v, POWDER, 1 + rand() % 3); } else if (t === OIL) { if (rand() % 256 < oil) { put(j, u, v, FIRE, 30 + rand() % 34); heard.crackle++; } } else if (t === WOOD && !life[j] && rand() % 256 < wood) { put(j, u, v, WOOD, 90 + rand() % 150); heard.crackle++; }
+}
+function fire(i, x, y) {
+  let fed = false;
+  wake(x, y); for (let n = 0; n < 8; n++) { const u = x + NX[n], v = y + NY[n]; if (u < 0 || v < 0 || u >= W || v >= H) continue; const j = v * W + u; if (type[j] === OIL) fed = true; if (type[j] === WATER && n < 4 && rand() & 1) { put(i, x, y, SMOKE, 60 + rand() % 60); heard.fizz++; return; } heat(j, u, v, 34, 9); }
+  const l = life[i]; if (l <= 1) { rand() % 5 < 3 ? put(i, x, y, SMOKE, 50 + rand() % 110) : put(i, x, y, EMPTY); return; } life[i] = l - 1; paint(i); mark(y); if (!(rand() % 160)) heard.crackle++;
+  if (y && rand() % 8 < (fed ? 1 : 5)) {   // flames cling to oil until it is gone
+     const s = rand() % 3 - 1, u = x + s; if (u >= 0 && u < W) { const j = i - W + s, t = type[j]; if (t === EMPTY || t === SMOKE) swap(i, x, y, j, u, y - 1); } }
+}
+function douse(cx, cy) { for (let v = max(0, cy - 2); v <= min(H - 1, cy + 2); v++) for (let u = max(0, cx - 2); u <= min(W - 1, cx + 2); u++) { const j = v * W + u; if (type[j] === WOOD && life[j]) put(j, u, v, WOOD); else if (type[j] === FIRE) put(j, u, v, SMOKE, 40 + rand() % 60); } }
+function ember(i, x, y) {
+  wake(x, y); for (let n = 0; n < 4; n++) { const u = x + NX[n], v = y + NY[n]; if (u < 0 || v < 0 || u >= W || v >= H) continue; const j = v * W + u, t = type[j]; if (t === WATER) { douse(x, y); if (!(rand() & 3)) put(j, u, v, SMOKE, 60 + rand() % 60); heard.fizz++; return; } else if (t === EMPTY) { if (rand() % 256 < (n === 2 ? 5 : 26)) put(j, u, v, FIRE, 14 + rand() % 26); } else heat(j, u, v, 60, 3); }
+  if (rand() & 1) { if (life[i] <= 1) { const q = rand() % 10; q < 4 ? put(i, x, y, ASH) : q < 8 ? put(i, x, y, SMOKE, 70 + rand() % 90) : put(i, x, y, EMPTY); return; } life[i]--; } paint(i); mark(y); if (!(rand() % 500)) heard.crackle++;
+}
+function gas(i, x, y, bubble) {
+  wake(x, y); if (bubble || rand() & 1) { if (life[i] <= 1) { put(i, x, y, EMPTY); return; } life[i]--; if (!bubble) { paint(i); mark(y); } } const s = rand() % 3 - 1;
+  for (const [du, dv] of [[s, -1], [-s, -1], [s || 1, 0]]) { const u = x + du, v = y + dv; if (u < 0 || v < 0 || u >= W) continue; const j = v * W + u, t = type[j]; if (t === EMPTY || bubble && dv && SPREAD[t]) { swap(i, x, y, j, u, v); return; } }
+}
+function acid(i, x, y) {
+  let food = false; for (let n = 0; n < 4; n++) { const u = x + NX[n], v = y + NY[n]; if (u < 0 || v < 0 || u >= W || v >= H) continue; const j = v * W + u, m = MELTS[type[j]]; if (!m) continue; food = true;
+    if (rand() % 256 < m) { put(j, u, v, FIZZ, 8 + rand() % 18); heard.fizz++; if (rand() % 100 < 42) { put(i, x, y, FIZZ, 8 + rand() % 18); return; } } }
+  if (food) wake(x, y); liquid(i, x, y, ACID);
+}
+function shielded(x, y, dx, dy, d) { const n = ceil(d); for (let k = 1; k < n; k++) if (type[(y + round(dy * k / n)) * W + x + round(dx * k / n)] === STONE) return true; return false; }
+function explode(i) {
+  const cx = i % W, cy = i / W | 0; let charge = 0; for (let v = max(0, cy - 2); v <= min(H - 1, cy + 2); v++) for (let u = max(0, cx - 2); u <= min(W - 1, cx + 2); u++) if (type[v * W + u] === POWDER) charge++;
+  const R = 4 + min(6, charge >> 2); heard.boom += R; const loose = [];                             // more powder packed around it, bigger blast
+  for (let v = max(0, cy - R); v <= min(H - 1, cy + R); v++) for (let u = max(0, cx - R); u <= min(W - 1, cx + R); u++) {
+    const dx = u - cx, dy = v - cy, d = hypot(dx, dy); if (d > R) continue; const j = v * W + u, t = type[j]; if (t === STONE || shielded(cx, cy, dx, dy, d)) continue;
+    if (d < R * .55) { rand() % 3 ? put(j, u, v, FIRE, 12 + rand() % 40) : put(j, u, v, rand() & 1 ? SMOKE : EMPTY, 80 + rand() % 80); continue; }
+    if (t === POWDER) { if (!life[j]) put(j, u, v, POWDER, 1 + rand() % 4); } else if (t === WOOD) { if (rand() & 1) put(j, u, v, WOOD, 60 + rand() % 120); } else if (t === EMPTY) { if (!(rand() % 5)) put(j, u, v, FIRE, 8 + rand() % 18); }
+    else loose.push([d, u, v]);
+  }
+  loose.sort((p, q) => q[0] - p[0]);                                               // the rim flies outwards, outermost grains first so they clear the way
+  for (const [d, u, v] of loose) { const dx = (u - cx) / d, dy = (v - cy) / d; let a = u, b = v; for (let k = 1, n = 4 + rand() % 9; k <= n; k++) { const e = u + round(dx * k), f = v + round(dy * k) - (k >> 1); if (e < 0 || f < 0 || e >= W || f >= H || DENSITY[type[f * W + e]] > 1) break; a = e; b = f; } if (a !== u || b !== v) swap(v * W + u, u, v, b * W + a, a, b); }
+}
+function visit(i, x, y) {
+  const t = type[i]; if (t < SAND || stamp[i] === tick) return;
+  switch (t) {
+    case SAND: case ASH: fall(i, x, y, DENSITY[t]); break;
+    case WATER: case OIL: liquid(i, x, y, t); break;
+    case ACID: acid(i, x, y); break;
+    case FIRE: fire(i, x, y); break;
+    case WOOD: if (life[i]) ember(i, x, y); break;
+    case POWDER: if (life[i]) { wake(x, y); if (--life[i] === 0) { life[i] = 1; blasts.push(i); } } else fall(i, x, y, DENSITY[t]); break;
+    case SMOKE: gas(i, x, y, false); break;
+    case FIZZ: gas(i, x, y, true);
+  }
+}
+const MAX_BLASTS = 20;
+function step() {
+  tick++; [awake, woken] = [woken, awake]; woken.fill(0); const right = tick & 1;   // scan left to right on one tick, right to left on the next
+  for (let y = H - 1; y >= 0; y--) { const row = y * W, c0 = (y >> 4) * CW; for (let n = 0; n < CW; n++) { const c = right ? n : CW - 1 - n; if (!awake[c0 + c]) continue; const a = c << 4, b = min(W, a + 16); if (right) for (let x = a; x < b; x++) visit(row + x, x, y); else for (let x = b - 1; x >= a; x--) visit(row + x, x, y); } }
+  if (blasts.length) { const all = blasts; blasts = []; let n = 0; for (const i of all) { if (type[i] !== POWDER) continue; if (n++ < MAX_BLASTS) explode(i); else wake(i % W, i / W | 0); } }   // the rest of a big pile goes off on the following ticks
+}
+
+/* ---------- Drawing with the pointer ---------- */
+let element = SAND, brush = 5;
+const LOOSE = new Set([SAND, WATER, OIL, POWDER, ACID, ASH, FIRE]);
+function dab(cx, cy, t, first) {
+  const r = brush / 2, thin = LOOSE.has(t) && brush > 2, x0 = max(0, ceil(cx - r)), x1 = min(W - 1, floor(cx + r)), y0 = max(0, ceil(cy - r)), y1 = min(H - 1, floor(cy + r));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (hypot(x - cx, y - cy) > r - .1 && brush > 1) continue; const i = y * W + x, o = type[i];
+    if (t === EMPTY || t === STONE || t === WOOD) { if (o !== t || life[i]) put(i, x, y, t); continue; }
+    if (t === FIRE && (o === WOOD || o === OIL || o === POWDER)) { heat(i, x, y, 256, 256); continue; }
+    if (o !== EMPTY && o !== SMOKE || thin && !first && rand() % 100 > 22) continue; put(i, x, y, t, t === FIRE ? 30 + rand() % 34 : SPREAD[t] ? flow() : 0); }
+}
+function stroke(p, t) { const dx = p.x - p.px, dy = p.y - p.py, n = max(1, ceil(hypot(dx, dy) / max(1, brush / 3))); for (let k = 1; k <= n; k++) dab(p.px + dx * k / n, p.py + dy * k / n, t, false); p.px = p.x; p.py = p.y; }
+const pens = new Map(), ring = $('#ring'); let scale = 1, left0 = 0, top0 = 0;
+function cellAt(e) { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / scale - .5, (e.clientY - b.top) / scale - .5]; }
+function showRing(e) { if (e.pointerType !== 'mouse') return; const [x, y] = cellAt(e), d = max(brush, 1) * scale; ring.style.cssText = `display:block;width:${d}px;height:${d}px;left:${left0 + (x + .5) * scale - d / 2}px;top:${top0 + (y + .5) * scale - d / 2}px`; }
+canvas.addEventListener('pointerdown', e => { if (e.button === 1) return; e.preventDefault(); const [x, y] = cellAt(e), p = { x, y, px:x, py:y, erase:e.button === 2 }; pens.set(e.pointerId, p); try { canvas.setPointerCapture(e.pointerId); } catch { /* already lifted */ } dab(x, y, p.erase ? EMPTY : element, true); if (toastHint) hideToast(); });
+canvas.addEventListener('pointermove', e => { showRing(e); const p = pens.get(e.pointerId); if (!p) return; for (const q of e.getCoalescedEvents ? [...e.getCoalescedEvents(), e] : [e]) { [p.x, p.y] = cellAt(q); if (p.x !== p.px || p.y !== p.py) stroke(p, p.erase ? EMPTY : element); } });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, e => pens.delete(e.pointerId));
+canvas.addEventListener('pointerleave', () => { ring.style.display = 'none'; }); canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- Sound: the simulation only counts events; at most a few short sounds start per frame ---------- */
+const store = { get(k) { try { return localStorage.getItem('fallingSand.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('fallingSand.' + k, v); return true; } catch { return false; } } };
+const sfx = (() => {
+  let ac, out, hiss, voices = 0, muted = store.get('muted') === '1'; const next = { crackle:0, boom:0, fizz:0 };
+  function unlock() { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); const lid = ac.createDynamicsCompressor(); lid.threshold.value = -16; out = ac.createGain(); out.gain.value = muted ? 0 : .55; out.connect(lid); lid.connect(ac.destination); hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); }
+  function run(node, src, len, vol) { const t = ac.currentTime, g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + len); node.connect(g); g.connect(out); voices++; src.onended = () => { voices--; g.disconnect(); }; src.start(t, src.buffer ? Math.random() * .4 : undefined); src.stop(t + len + .02); }
+  function noise(kind, f0, f1, len, vol, q) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), t = ac.currentTime; s.buffer = hiss; f.type = kind; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); s.connect(f); run(f, s, len, vol); }
+  function tone(f0, f1, len, vol) { const o = ac.createOscillator(), t = ac.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); run(o, o, len, vol); }
+  const make = { crackle:() => noise('bandpass', rnd(900, 3800), rnd(600, 1600), rnd(.012, .04), rnd(.4, 1.1), 1.6), fizz:n => noise('highpass', rnd(4500, 7500), 8500, rnd(.06, .14), min(.22, .09 + n * .01), .7), boom:n => { const k = min(1, .35 + n / 90); noise('lowpass', 1500 + 1300 * k, 70, .35 + .5 * k, 1.2 * k, .7); tone(115, 32, .3 + .25 * k, k); } };
+  const gap = { crackle:() => rnd(.05, .19), fizz:() => rnd(.1, .22), boom:() => rnd(.11, .17) };    // shortest wait before the same sound may start again
+  return { unlock, muted:() => muted,
+    frame() { if (ac && ac.state === 'running' && !muted) for (const k in heard) if (heard[k] && voices < 10 && ac.currentTime >= next[k]) { make[k](heard[k]); next[k] = ac.currentTime + gap[k](); } heard.crackle = heard.boom = heard.fizz = 0; },
+    toggle() { muted = !muted; store.set('muted', muted ? '1' : '0'); unlock(); if (out) out.gain.setTargetAtTime(muted ? 0 : .55, ac.currentTime, .02); }, sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}); }, wake() { if (ac) unlock(); } };
+})();
+for (const t of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(t, () => sfx.unlock(), { passive:true, capture:true });
+
+/* ---------- Snapshots: element runs, two bytes each. Burning wood keeps its flame through bit 7. ---------- */
+function pack() {
+  const out = []; for (let i = 0; i < type.length;) { const v = type[i] | (type[i] === WOOD && life[i] ? 128 : 0); let n = 1; while (n < 255 && i + n < type.length && (type[i + n] | (type[i + n] === WOOD && life[i + n] ? 128 : 0)) === v) n++; out.push(v, n); i += n; }
+  let s = ''; for (let i = 0; i < out.length; i += 8192) s += String.fromCharCode(...out.slice(i, i + 8192)); return JSON.stringify({ v:1, w:W, h:H, cells:btoa(s) });
+}
+function unpack(text) { // checks everything before touching the grid
+  const o = JSON.parse(text), { w, h } = o; if (o.v !== 1 || !Number.isInteger(w) || !Number.isInteger(h) || w < 20 || h < 20 || w > 800 || h > 800) throw new Error('size');
+  const s = atob(o.cells), cells = new Uint8Array(w * h); let at = 0; for (let i = 0; i + 1 < s.length; i += 2) { const v = s.charCodeAt(i), n = s.charCodeAt(i + 1); if ((v & 127) >= KINDS || v > 127 && v !== (WOOD | 128) || !n || at + n > cells.length) throw new Error('cells'); cells.fill(v, at, at + n); at += n; } if (at !== cells.length) throw new Error('length');
+  makeGrid(w, h); for (let i = 0; i < cells.length; i++) { const t = cells[i] & 127; if (t) put(i, i % w, i / w | 0, t, cells[i] > 127 ? 90 + rand() % 150 : t === FIRE ? 20 + rand() % 40 : t === SMOKE ? 60 + rand() % 90 : t === FIZZ ? 12 : SPREAD[t] ? flow() : 0); } fit();
+}
+let before = null, toastTimer = 0, toastHint = false;
+function toast(text, undo = null, hint = false) { before = undo; toastHint = hint; $('#toast span').textContent = text; $('#undo').hidden = !undo; $('#toast').classList.add('on'); clearTimeout(toastTimer); if (!hint) toastTimer = setTimeout(hideToast, undo ? 7000 : 2200); }
+function hideToast() { $('#toast').classList.remove('on'); toastHint = false; before = null; }
+function save() { if (store.set('slot', pack())) { $('#load').disabled = false; toast('Saved. This replaces the previous save.'); } else toast('Could not save. The browser is blocking storage or it is full.'); }
+function load() { const text = store.get('slot'), old = pack(); if (!text) return toast('Nothing saved yet.'); try { unpack(text); toast('Loaded your save.', old); } catch { toast('The save is damaged and could not be loaded.'); } }
+function clear() { const old = type.some(t => t) ? pack() : null; makeGrid(...bestGrid()); fit(); toast('Cleared.', old); }
+
+/* ---------- Size: every cell covers the same whole number of screen pixels ---------- */
+const CELLS = 42000;
+function room() { const b = $('#world'); return [max(60, b.clientWidth - 2), max(60, b.clientHeight - 2), window.devicePixelRatio || 1]; }
+function bestGrid() { const [w, h, d] = room(), px = max(1, round(sqrt(w * d * h * d / CELLS))); return [clamp(floor(w * d / px), 40, 800), clamp(floor(h * d / px), 40, 800)]; }
+function fit() { const [w, h, d] = room(), px = max(1, floor(min(w * d / W, h * d / H) + .001)); scale = px / d; left0 = round((w + 2 - W * scale) / 2 * d) / d; top0 = round((h + 2 - H * scale) / 2 * d) / d; Object.assign(canvas.style, { width:W * scale + 'px', height:H * scale + 'px', left:left0 + 'px', top:top0 + 'px' }); ring.style.display = 'none'; }
+function relayout() { type.some(t => t) ? fit() : (makeGrid(...bestGrid()), fit()); }        // a drawing is never cropped by turning the phone
+new ResizeObserver(relayout).observe($('#world'));
+
+/* ---------- Buttons and keys ---------- */
+let paused = false;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg><span>Play</span>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span>';
+const SOUND = ['<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>', '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/></svg>'];
+function setPaused(on) { paused = on; owed = 0; $('#play').innerHTML = on ? PLAY : PAUSE; $('#play').setAttribute('aria-label', on ? 'Play' : 'Pause'); }
+function pick(t) { element = t; for (const b of $('#els').children) b.setAttribute('aria-pressed', String(+b.dataset.t === t)); }
+function setBrush(n) { brush = clamp(n, 1, 20); $('#brush').value = brush; $('#size output').textContent = brush; }
+function soundIcon() { $('#mute').innerHTML = SOUND[+sfx.muted()]; $('#mute').setAttribute('aria-pressed', String(!sfx.muted())); }
+const one = () => { setPaused(true); step(); }, mute = () => { sfx.toggle(); soundIcon(); };
+$('#els').innerHTML = MENU.map(([n, t, c]) => `<button type="button" data-t="${t}" style="--c:${c}"><i></i>${n}</button>`).join('');
+$('#els').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.t); });
+$('#brush').addEventListener('input', e => setBrush(+e.target.value));
+for (const [id, fn] of [['play', () => setPaused(!paused)], ['step', one], ['clear', clear], ['save', save], ['load', load], ['mute', mute], ['undo', () => { if (before) { const b = before; hideToast(); unpack(b); } }]]) $('#' + id).addEventListener('click', fn);
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const digit = /^Digit(\d)$/.exec(e.code);
+  if (digit) pick(MENU[(+digit[1] + 9) % 10][1]); else if (e.code === 'BracketLeft') setBrush(brush - 1); else if (e.code === 'BracketRight') setBrush(brush + 1); else if (e.code === 'Period' || e.code === 'KeyS') one();
+  else if (e.repeat) { if (e.code === 'Space') e.preventDefault(); } else if (e.code === 'KeyM') mute(); else if (e.code === 'Space' && !/BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); setPaused(!paused); }
+});
+addEventListener('click', e => { if (e.detail && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); });   // after a mouse click Space still means pause; keyboard focus is left alone
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pens.clear(); sfx.sleep(); } else { last = performance.now(); sfx.wake(); } });
+
+/* ---------- Loop: 60 ticks a second, less when the device can't keep up, so drawing stays smooth ---------- */
+const TICK = 1000 / 60; let last = 0, owed = 0, cost = 0, skip = 1, frames = 0, since = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = min(max(0, now - last), 100); last = now;
+  for (const p of pens.values()) if (p.erase || LOOSE.has(element)) dab(p.x, p.y, p.erase ? EMPTY : element, false);      // holding still keeps pouring
+  if (!paused) {
+    owed += dt; const start = performance.now(); let n = 0;
+    while (owed >= TICK * skip - .5 && n < 3) { step(); owed -= TICK * skip; n++; if (performance.now() - start + cost > 11) break; }
+    if (n) cost += ((performance.now() - start) / n - cost) * .08; if (owed > TICK * skip) owed = 0; skip = cost > 13 ? 3 : cost > (skip > 1 ? 7 : 9) ? 2 : 1;
+  }
+  if (bottom >= top) { ctx.putImageData(image, 0, 0, 0, top, W, bottom - top + 1); top = H; bottom = -1; } sfx.frame();
+  frames++; if (now - since > 500) { $('#rate').textContent = `${round(frames * 1000 / (now - since))} fps`; frames = 0; since = now; }
+}
+function starter() { // something to play with at once: a pool, a hut on stilts and a powder keg
+  const box = (x0, y0, x1, y1, t) => { for (let y = max(0, floor(y0)); y < min(H, y1); y++) for (let x = max(0, floor(x0)); x < min(W, x1); x++) put(y * W + x, x, y, t, SPREAD[t] ? flow() : 0); }, g = H, f = H - 6, L = W * .06, M = W * .5, q = W * .11;
+  box(0, f, W, g, STONE); box(L, f - 32, L + 4, f, STONE); box(M - 8, f - 32, M - 4, f, STONE); box(L + 4, f - 20, M - 8, f, WATER); box(L + 4, f - 27, M - 8, f - 20, OIL);
+  const a = M + q * .8, b = min(W - 6, a + q * 2.4); box(a, f - 26, a + 3, f, WOOD); box(b - 3, f - 26, b, f, WOOD); box(a - 3, f - 30, b + 3, f - 26, WOOD); box(a + 5, f - 9, b - 5, f, POWDER); box(a + 4, f - 42, b - 4, f - 30, SAND);
+}
+makeGrid(...bestGrid()); fit(); starter(); pick(SAND); setBrush(5); setPaused(false); soundIcon(); $('#load').disabled = !store.get('slot'); toast('Pick an element and draw. Try fire on the hut.', null, true);
+requestAnimationFrame(t => { last = since = t; requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>
