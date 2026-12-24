@@ -636,6 +636,11 @@ const F = {
   cluster:n => ({ chance:n ? Math.min(.5, .1 + .06 * n) : 0, bombs:Math.min(7, 2 + n), dmg:.45 + .12 * n }),
   saw:    n => ({ count:n ? Math.min(6, 1 + n) : 0, dmg:.6 + .22 * n }),
   chain:  n => ({ chance:n ? Math.min(.6, .14 + .06 * n) : 0, jumps:Math.min(7, 1 + n), dmg:.45 + .12 * n }),
+  mine:   n => ({ every:Math.max(1.3, 3.2 - .3 * n), max:Math.min(14, 3 + 2 * n), dmg:2 + .7 * n, radius:68 + 5 * Math.min(n, 8) }),
+  rail:   n => ({ every:Math.max(2.2, 5 - .4 * n), dmg:2.6 + 1.1 * n }),
+  flame:  n => ({ reach:112 + 10 * Math.min(n, 8), dps:1.1 + .5 * n }),
+  strike: n => ({ every:Math.max(4.5, 9 - .7 * n), bombs:Math.min(10, 3 + n), dmg:1.7 + .5 * n }),
+  escort: n => ({ count:Math.min(4, n), dmg:.4 + .1 * n + .08 * past(n, 4) }),
   crit:   n => ({ chance:n ? Math.min(.6, .05 + .07 * n) : 0, x:2 + .1 * n + .1 * past(n, 5) }),
   regen:  n => .6 * Math.min(n, 4) + .4 * past(n, 4),
   plating:n => ({ guard:Math.min(.5, .05 * n), shield:Math.min(3, 1.4 + .25 * n), every:Math.max(18, 44 - 4 * n) }),
@@ -660,7 +665,7 @@ const I18N = {
     titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
     field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dash',
     morph:'Transform', toDrone:'Drone', toTank:'Tank', morphTip:(air, cd) => `Transform into a fast drone for ${air} s, then ${cd} s to recharge`,
-    campWarn:'Keep moving', campWhy:'Your position is marked', hunted:'Pursuers inbound', huntedWhy:'Leave the marked circle',
+    campWarn:'Keep moving', campWhy:'Your position is marked', hunted:'Pursuers inbound', huntedWhy:'Leave the marked circle', ambushed:'Ambushed', ambushedWhy:'Drones strike when you stop',
     sector:n => 'Sector ' + n, loop:n => `Loop ${n}: every boss returns stronger`, sectorNote:'Faster warnings, more veterans', phase:n => `Phase ${n} of 3`, fresh:(name, tip) => `New: ${name}. ${tip}`,
     tips:{ armor:'It aims ahead of you.', heli:'It dives before it fires.', sniper:'Step off the laser line.', mortar:'Leave the marked circles.', plasma:'It fires in fans.' },
     bosses:{ carrier:'Swarm Carrier', colossus:'Siege Colossus', raptor:'Gunship Raptor', dread:'Artillery Dreadnought' },
@@ -734,6 +739,11 @@ const I18N = {
       cluster:['Cluster Bombs', n => `${pct(F.cluster(n + 1).chance)} of hits scatter ${F.cluster(n + 1).bombs} bomblets`],
       saw:['Orbital Saws', n => `${from(n, F.saw(n).count, F.saw(n + 1).count)} discs circle you, ${pct(F.saw(n + 1).dmg)} damage`],
       chain:['Chain Arc', n => `${pct(F.chain(n + 1).chance)} of hits arc to ${F.chain(n + 1).jumps} more`],
+      mine:['Proximity Mines', n => `Drops a mine every ${n1(F.mine(n + 1).every)} s as you drive, ${pct(F.mine(n + 1).dmg)} damage`],
+      rail:['Rail Cannon', n => `A beam through every target in line, ${pct(F.rail(n + 1).dmg)} damage every ${n1(F.rail(n + 1).every)} s`],
+      flame:['Flamethrower', n => n ? `+${pct(F.flame(n + 1).dps / F.flame(n).dps - 1)} fire damage${n < 8 ? ', longer reach' : ''}` : 'Sprays fire at whatever gets close'],
+      strike:['Airstrike', n => `${from(n, F.strike(n).bombs, F.strike(n + 1).bombs)} bombs on the thickest crowd every ${n1(F.strike(n + 1).every)} s`],
+      escort:['Escort Drones', n => n < 4 ? `${from(n, n, n + 1)} friendly drone${n ? 's' : ''} fly with you and shoot` : `${pct(F.escort(n + 1).dmg)} damage a shot`],
       crit:['Overcharge Crit', n => `${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))} chance to hit for ${n1(F.crit(n + 1).x)}x`],
       regen:['Hull Regen', n => `Repairs ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))} HP a second`],
       plating:['Emergency Plating', n => `${n1(F.plating(n + 1).shield)} s shield at low HP, −${pct(F.plating(n + 1).guard)} damage`],
@@ -765,7 +775,7 @@ const I18N = {
     titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
     field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'اندفاع',
     morph:'تحوّل', toDrone:'مسيّرة', toTank:'دبابة', morphTip:(air, cd) => `تحوّل إلى مسيّرة سريعة لمدة ${air} ث، ثم انتظر ${cd} ث`,
-    campWarn:'واصل الحركة', campWhy:'العدو حدّد موقعك', hunted:'المطارِدات قادمة', huntedWhy:'اخرج من الدائرة المحددة',
+    campWarn:'واصل الحركة', campWhy:'العدو حدّد موقعك', hunted:'المطارِدات قادمة', huntedWhy:'اخرج من الدائرة المحددة', ambushed:'ضربة غدر', ambushedWhy:'المسيّرات تضربك كلما توقفت',
     sector:n => 'القطاع ' + n, loop:n => `الدورة ${n}: يعود كل الزعماء أقوى`, sectorNote:'إنذارات أسرع، وأعداء مخضرمون أكثر', phase:n => `المرحلة ${n} من 3`, fresh:(name, tip) => `جديد: ${name}. ${tip}`,
     tips:{ armor:'تصوّب أمام مسارك.', heli:'تنخفض قبل أن تطلق.', sniper:'ابتعد عن خط الليزر.', mortar:'اخرج من الدوائر المحددة.', plasma:'يطلق على شكل مروحة.' },
     bosses:{ carrier:'حاملة الأسراب', colossus:'عملاق الحصار', raptor:'المروحية الحربية', dread:'البارجة المدرّعة' },
@@ -839,6 +849,11 @@ const I18N = {
       cluster:['قنابل عنقودية', n => `${pct(F.cluster(n + 1).chance)} من الإصابات تنثر قنابل صغيرة، عددها ${F.cluster(n + 1).bombs}`],
       saw:['مناشير مدارية', n => `الأقراص الدائرة حولك: ${from(n, F.saw(n).count, F.saw(n + 1).count)}، بضرر ${pct(F.saw(n + 1).dmg)}`],
       chain:['قوس متسلسل', n => `${pct(F.chain(n + 1).chance)} من الإصابات تقفز إلى أهداف أخرى، عددها ${F.chain(n + 1).jumps}`],
+      mine:['ألغام تقاربية', n => `تزرع لغماً كل ${n1(F.mine(n + 1).every)} ث وأنت تتحرك، بضرر ${pct(F.mine(n + 1).dmg)}`],
+      rail:['مدفع الشعاع الخارق', n => `شعاع خارق بضرر ${pct(F.rail(n + 1).dmg)} كل ${n1(F.rail(n + 1).every)} ث`],
+      flame:['قاذف اللهب', n => n ? `+${pct(F.flame(n + 1).dps / F.flame(n).dps - 1)} لضرر النار${n < 8 ? '، ومدى أطول' : ''}` : 'يرش النار على كل ما يقترب منك'],
+      strike:['غارة جوية', n => `القنابل على أكبر تجمّع: ${from(n, F.strike(n).bombs, F.strike(n + 1).bombs)}، كل ${n1(F.strike(n + 1).every)} ث`],
+      escort:['مسيّرات مرافقة', n => n < 4 ? `المسيّرات التي تطير معك وتطلق النار: ${from(n, n, n + 1)}` : `ضرر الطلقة ${pct(F.escort(n + 1).dmg)}`],
       crit:['ضربة حرجة فائقة', n => `فرصة الضربة: ${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))}، بضرر ×${n1(F.crit(n + 1).x)}`],
       regen:['إصلاح الهيكل', n => `الصحة المستعادة كل ثانية: ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))}`],
       plating:['تدريع الطوارئ', n => `درع لمدة ${n1(F.plating(n + 1).shield)} ث عند انخفاض الصحة، −${pct(F.plating(n + 1).guard)} من الضرر`],
@@ -886,6 +901,11 @@ const UPGRADES = [
   { id:'cluster', max:4, weight:1, color:'#ffc35c', icon:'M12 9l3 3-3 3-3-3zM5 3l2 2-2 2-2-2zM19 3l2 2-2 2-2-2zM5 17l2 2-2 2-2-2zM19 17l2 2-2 2-2-2z' },
   { id:'saw', max:4, weight:1, color:'#d5dcf5', icon:'M12 5l2-3 1 3.500 3.500-1-1 3.500 3.500 1-3 2.500 3 2.500-3.500 1 1 3.500-3.500-1-1 3.500-2-3-2 3-1-3.500-3.500 1 1-3.500-3.500-1 3-2.500-3-2.500 3.500-1-1-3.500 3.500 1L10 2z' },
   { id:'chain', max:4, weight:1, color:'#9fb8ff', icon:'M3 5l5 3-2 4 6-1-1 5 6-2-1 5 5 2' },
+  { id:'mine', max:4, weight:1, color:'#ff7ac0', icon:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 3v4M12 17v4M3 12h4M17 12h4M5.600 5.600l2.900 2.900M15.500 15.500l2.900 2.900M18.400 5.600l-2.900 2.900M8.500 15.500l-2.900 2.900' },
+  { id:'rail', max:5, weight:1, color:'#7dfff0', icon:'M2 9h9v6H2zM11 10.500h4M11 13.500h4M17 12h5M5 9V6h4v3M5 15v3M8 15v3' },
+  { id:'flame', max:5, weight:1, color:'#ff8b3d', icon:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-7 1.500 1 2 2 2 3.500C12 9 12.500 6 12 2zM12 20a2.500 2.500 0 0 0 2.500-2.500c0-1.500-1.500-2-2.500-4-1 2-2.500 2.500-2.500 4A2.500 2.500 0 0 0 12 20z' },
+  { id:'strike', max:5, weight:1, color:'#6fd3ff', icon:'M12 2l2 5 8 4v2l-8-1v2l2 2h-8l2-2v-2l-8 1v-2l8-4zM6 19v3M12 18v4M18 19v3' },
+  { id:'escort', max:4, weight:1, color:'#8dffb0', icon:'M12 3l3 5h-6zM5 13l3 5H2zM19 13l3 5h-6zM12 11v4M10 13h4' },
   { id:'crit', max:5, weight:1.1, color:'#ffd447', icon:'M12 2l2.500 7H22l-6 4.500 2.300 7.500-6.300-4.500L5.700 21 8 13.500 2 9h7.500z' },
   { id:'regen', max:4, weight:.9, color:'#6fffa0', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8.500v7M8.500 12h7' },
   { id:'plating', max:4, weight:.9, color:'#c9a6ff', icon:'M12 2.500l8 3v6.500c0 4.500-3.500 8-8 9.500-4.500-1.500-8-5-8-9.500V5.500zM8 12h8M8 8.500h8' },
@@ -896,9 +916,9 @@ const UPGRADES = [
   { id:'greed', max:5, weight:.7, color:'#ffd447', icon:SCRAP_ICON }
 ];
 const UP = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
-const WEAPONS = new Set(['damage', 'rate', 'multi', 'emp', 'missile', 'aura', 'side', 'crit', 'saw']); // the ones that also work on a lone boss
+const WEAPONS = new Set(['damage', 'rate', 'multi', 'emp', 'missile', 'aura', 'side', 'crit', 'saw', 'mine', 'rail', 'flame', 'strike', 'escort']); // the ones that also work on a lone boss
 // Upgrades you already have come up more often, so a build can reach its Overclocks. Blast Radius does once something explodes.
-const weightOf = (u, p) => u.weight * (p.taken[u.id] ? 2.6 : 1) * (u.id === 'blast' && (p.taken.missile || p.taken.cluster || p.taken.emp || p.taken.aura) ? 2 : 1);
+const weightOf = (u, p) => u.weight * (p.taken[u.id] ? 2.6 : 1) * (u.id === 'blast' && (p.taken.missile || p.taken.cluster || p.taken.emp || p.taken.aura || p.taken.mine || p.taken.strike) ? 2 : 1);
 
 /* ---------- Hangar: permanent upgrades, skins and hulls ---------- */
 const PARTS = [
@@ -1624,6 +1644,11 @@ const sfx = (() => {
     slam:   [.3, () => { hiss('lowpass', 900, 60, .85, .85); clank(210, .5, .08); }],
     phase:  [.5, () => { clank(190, 1.2, .16); hiss('bandpass', 300, 2600, 1, .36, 1.2, .5); }],
     morph:  [.2, () => { clank(560, .3, .09); hiss('bandpass', 700, 2600, .42, .3, 1.4, .08); }],
+    mine:   [.15, () => clank(880, .08, .05)],
+    beam:   [.15, () => { hiss('highpass', 5200, 1400, .26, .3); hiss('lowpass', 700, 120, .3, .4); }],
+    flame:  [.13, () => hiss('bandpass', rnd(500, 760), 380, .2, .14, .8, .04)],
+    jetpass:[.4, () => hiss('bandpass', 420, 1900, .6, .3, 1.1, .3)],
+    escort: [.09, () => hiss('bandpass', rnd(3000, 3500), 1500, .045, .13, 1.4)],
     camp:   [.5, () => { flat('square', 205, .6, .05, .08); hiss('bandpass', 900, 1200, .5, .12, 2, .1); }],
     wave:   [.3, () => flat('triangle', 330, .4, .1, .06)],
     death:  [.5, () => { hiss('lowpass', 2200, 45, 1.7, .9); clank(260, .5, .1); }]
@@ -1666,12 +1691,13 @@ let chips = [], orbs = [], missiles = [], pulses = [], rings = [], boss = null;
 let mutator = null, coming = null, mutatorEnds = 0, extraCd = 0, bag = [], drawn = null; // coming: announced, not here yet
 const mod = key => mutator?.[key] ?? 1;
 let zones = [], lanes = [], shocks = []; // see Enemy attacks
+let mines = [], drops = [], beams = []; // your own mines, airstrike bombs on the way down, and beams still fading
 let rockets = [], bombs = [], bolts = [], revivesLeft = 0, scrapPart = 0, hangarTab = 'parts';
 const cam = { x:0, y:0 };
 
 function newPlayer() {
   return { x:0, y:0, r:14, hp:1, maxHp:0, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0, level:1, xp:0, taken:{},
-    empCd:0, missileCd:0, auraCd:0, auraTick:0, pulseCd:0, plateCd:0, dashCd:0, dashT:0, dashId:0, dashX:0, dashY:0, sawA:0, ground:1, groundT:0,
+    empCd:0, missileCd:0, auraCd:0, auraTick:0, pulseCd:0, plateCd:0, dashCd:0, dashT:0, dashId:0, dashX:0, dashY:0, sawA:0, mineCd:0, railCd:0, flameCd:0, strikeCd:0, escortCd:0, escortA:0, flameT:0, flameA:0, still:0, stingCd:0, told:false, ground:1, groundT:0,
     form:'tank', morphTo:'tank', morphT:0, morphCd:0, air:0, camp:{ x:0, y:0, t:0, stage:0, next:0, count:0, dir:null },
     hull:-Math.PI / 2, turret:-Math.PI / 2, bank:0, driven:0, lastTread:0 }; // drawing only
 }
@@ -1687,7 +1713,7 @@ function recalc() {
   p.shellSpeed = BULLET_SPEED * vel.speed; p.shellDmg = vel.dmg * p.pierce.dmg; p.range = Math.min(520, RANGE * (1 + .04 * Math.min(n('velocity'), 6)));
   p.area = area.radius; p.areaDmg = area.dmg; p.greed = F.greed(n('greed')); p.regen = F.regen(n('regen'));
   p.guard = n('plating') ? F.plating(n('plating')).guard : 0; p.xpGain = n('pulse') ? F.pulse(n('pulse')).xp : 1;
-  for (const id of ['emp', 'missile', 'aura']) p[id] = n(id);
+  for (const id of ['emp', 'missile', 'aura', 'mine', 'rail', 'flame', 'strike', 'escort']) p[id] = n(id);
   overclocks = UPGRADES.reduce((sum, u) => sum + mkOf(n(u.id), u.max), 0);
 }
 function grant(id) {
@@ -1703,7 +1729,7 @@ function start() {
   player = newPlayer(); recalc(); player.hp = player.maxHp; revivesLeft = MAX_REVIVES; scrapPart = 0;
   newWorld();
   enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
-  chips = []; orbs = []; missiles = []; pulses = []; rings = []; bombs = []; bolts = []; boss = null; clearHazards();
+  chips = []; orbs = []; missiles = []; pulses = []; rings = []; bombs = []; bolts = []; mines = []; drops = []; beams = []; boss = null; clearHazards();
   time = kills = trauma = runScrap = 0; spawnCd = .4; mutator = coming = null; bag = []; drawn = null; cam.x = 0; cam.y = -HUD.shift / zoom;
   startWave(1);
   setState('play');
@@ -2127,6 +2153,28 @@ function stepCamp(dt) {
   addZone(p.x + p.vx * .3, p.y + p.vy * .3, 72, 1.25, 14 + .05 * p.maxHp / damageScale(wave), '#ffd447'); sfx.play('lob');
   if (c.count % 2) for (let i = 0; i < 2 && enemies.filter(e => e.kind === 'hunter').length < 6; i++) spawnEnemy('hunter');
 }
+// The ambush: the moment you stop, the drones around you shoot straight at you. No line, no marked circle and no warning sound; the only
+// answer is to keep driving. The one furthest from where your gun points goes first. With none in reach, a pursuer is called in.
+const AMBUSH = { wait:1.1, reach:430, v:560, dmg:10 }, DRONES = new Set(['chaser', 'runner', 'gunship', 'sweeper', 'jammer', 'hunter']);
+const clearShot = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y); for (let q = 20; q < d; q += 20) if (rockAt(a.x + (b.x - a.x) * q / d, a.y + (b.y - a.y) * q / d, 6)) return false; return true; };
+function stepAmbush(dt, idle) {
+  const p = player; p.still = idle ? Math.min(3, p.still + dt) : Math.max(0, p.still - dt * 6);
+  if (!idle || p.still < AMBUSH.wait || time < 4) { p.stingCd = 0; return; }
+  if ((p.stingCd -= dt) > 0) return;
+  let pick = null, best = -1;
+  for (const e of enemies) {
+    if (e.dead || e.stun > 0 || !DRONES.has(e.kind) || !inView(e)) continue;
+    const d = Math.hypot(e.x - p.x, e.y - p.y), a = Math.atan2(e.y - p.y, e.x - p.x) - p.aim, back = 1 - Math.cos(a);
+    if (d < 60 || d > AMBUSH.reach || back <= best || !clearShot(e, p)) continue;
+    best = back; pick = e;
+  }
+  if (!pick) { p.stingCd = .8; if (enemies.filter(e => e.kind === 'hunter').length < 3) spawnEnemy('hunter'); return; }
+  const a = Math.atan2(p.y - pick.y, p.x - pick.x), had = orbs.length;
+  addOrb(pick.x + Math.cos(a) * pick.r, pick.y + Math.sin(a) * pick.r, a, AMBUSH.v, 'round', AMBUSH.dmg, 1.4);
+  if (orbs.length > had) { orbs[had].sly = true; sfx.play('burst'); }
+  p.stingCd = Math.max(.75, 2 - .05 * wave);
+}
+const caughtStill = () => player.still >= AMBUSH.wait;
 // The push: a tank left alone rolls on by itself, at under a third of its speed. Your own steering always wins.
 function drift(mx, my) {
   const p = player, c = p.camp; if (c.t < CAMP.push || Math.hypot(mx, my) >= CAMP.drift) { c.dir = null; return [mx, my]; }
@@ -2139,9 +2187,10 @@ function drift(mx, my) {
 function recenter() {
   const p = player; if (!Number.isFinite(p.x + p.y) || Math.abs(p.x) < FAR && Math.abs(p.y) < FAR) return;
   const cx = Math.round(p.x / CHUNK / 2) * 2, cy = Math.round(p.y / CHUNK / 2) * 2, X = cx * CHUNK, Y = cy * CHUNK, move = o => { o.x -= X; o.y -= Y; };
-  for (const list of [[p, cam, p.camp], enemies, bullets, gems, particles, texts, treads, chips, orbs, missiles, pulses, rings, rockets, bombs, zones, lanes, shocks]) list.forEach(move);
+  for (const list of [[p, cam, p.camp], enemies, bullets, gems, particles, texts, treads, chips, orbs, missiles, pulses, rings, rockets, bombs, zones, lanes, shocks, mines, drops, beams]) list.forEach(move);
   for (const o of [...enemies, ...rockets]) { o.tx -= X; o.ty -= Y; }
   for (const z of zones) { z.fx -= X; z.fy -= Y; }
+  for (const b of beams) { b.tx -= X; b.ty -= Y; }
   for (const q of bolts) for (const pt of q.pts) { pt[0] -= X; pt[1] -= Y; }
   originX += cx; originY += cy; chunkData.clear();
   chunkArt = new Map([...chunkArt].map(([key, art]) => { const [x, y] = key.split(','); return [x - cx + ',' + (y - cy), art]; }));
@@ -2151,7 +2200,7 @@ function checkNumbers() {
   const p = player, num = Number.isFinite;
   if (!num(p.x) || !num(p.y)) { p.x = num(cam.x) ? cam.x : 0; p.y = num(cam.y) ? cam.y : 0; }
   if (!num(cam.x) || !num(cam.y)) { cam.x = p.x; cam.y = p.y; }
-  for (const k of ['vx', 'vy', 'xp', 'inv', 'fireCd', 'empCd', 'missileCd', 'auraCd', 'pulseCd', 'plateCd', 'dashCd', 'dashT', 'morphCd', 'morphT', 'air', 'recoil', 'bank', 'hull', 'turret', 'aim', 'driven']) if (!num(p[k])) p[k] = 0;
+  for (const k of ['vx', 'vy', 'xp', 'inv', 'fireCd', 'empCd', 'missileCd', 'auraCd', 'pulseCd', 'plateCd', 'dashCd', 'dashT', 'morphCd', 'morphT', 'air', 'recoil', 'bank', 'hull', 'turret', 'aim', 'driven', 'mineCd', 'railCd', 'flameCd', 'strikeCd', 'escortCd', 'escortA', 'flameT', 'flameA', 'still', 'stingCd']) if (!num(p[k])) p[k] = 0;
   if (!num(p.hp)) p.hp = p.maxHp;
   const c = p.camp; if (!num(c.x + c.y + c.t + c.next)) { c.x = p.x; c.y = p.y; c.t = c.next = c.stage = 0; }
   p.inv = Math.min(p.inv, MAX_INV); if (p.driven > 1e6) { p.driven = 0; p.lastTread = 0; }
@@ -2617,6 +2666,7 @@ function dropGem(x, y, value) {
 function hurtPlayer(dmg, e) {
   const p = player; dmg = Math.max(1, Math.round(dmg * damageScale(wave) * mod('hurt') * (1 - p.guard) * (p.form === 'drone' ? MORPH.hurt : 1)));
   p.hp = Math.max(0, p.hp - dmg); p.inv = IFRAMES;
+  if (e?.sly && !p.told && p.hp > 0) { p.told = true; toast(() => [tx.ambushed, tx.ambushedWhy]); } // explained once a run, and only after the first hit
   if (p.taken.plating && p.plateCd <= 0 && p.hp < p.maxHp * .3) { // Emergency Plating also catches the hit that would have ended the run
     const s = F.plating(p.taken.plating); p.hp = Math.max(1, p.hp); p.inv = s.shield; p.plateCd = s.every;
     ring(p.x, p.y, 90, .5, '#c9a6ff', 7); sfx.play('shield');
@@ -2818,9 +2868,78 @@ function stepSkills(dt) {
   }
   bombs.length = n;
 
+  stepArsenal(dt);
+
   if (p.taken.pulse && (p.pulseCd -= dt) <= 0) {
     const s = F.pulse(p.taken.pulse); p.pulseCd += s.every; ring(p.x, p.y, 240, .7, C.gem, 4);
     for (const g of gems) if (Math.hypot(g.x - p.x, g.y - p.y) < s.radius) g.pulled = true;
+  }
+}
+const FLAME_ARC = .44, RAIL_LEN = 640, MAX_BEAMS = 24;
+const escortAt = (p, i) => { const a = p.escortA + i / Math.min(4, p.escort) * TAU; return [p.x + Math.cos(a) * 54, p.y + Math.sin(a) * 54]; };
+function addBeam(x, y, tx, ty, color, w, dur) { if (beams.length < MAX_BEAMS) beams.push({ x, y, tx, ty, color, w, t:0, dur }); }
+function stepArsenal(dt) {
+  const p = player; let n = 0;
+  // Mines: left behind you, one at a time and never on top of each other, so they reward driving
+  if (p.mine) {
+    const s = F.mine(p.mine); p.mineCd = Math.max(0, p.mineCd - dt);
+    if (p.mineCd <= 0 && mines.length < s.max && mines.every(m => Math.hypot(m.x - p.x, m.y - p.y) > 46)) { p.mineCd = s.every; mines.push({ x:p.x, y:p.y, t:0, dmg:p.damage * s.dmg * p.areaDmg, r:Math.min(190, s.radius * p.area) }); sfx.play('mine'); }
+  }
+  for (const m of mines) {
+    m.t += dt; let gone = m.t > 25;
+    if (!gone && m.t > .35) eachNear(m.x, m.y, e => gone = !e.dead && Math.hypot(e.x - m.x, e.y - m.y) < e.r + 24);
+    if (!gone) { mines[n++] = m; continue; }
+    explode(m.x, m.y, '#ff7ac0', 12, 240, 5); ring(m.x, m.y, m.r, .28, '#ff7ac0', 4); sfx.play('blast'); hitArea(m.x, m.y, m.r, m.dmg, 'blast');
+  }
+  mines.length = n;
+  // Rail cannon: at the toughest target in reach, and through everything on the way
+  if (p.rail && (p.railCd = Math.max(0, p.railCd - dt)) <= 0) {
+    const goal = missileTarget(true);
+    if (goal) {
+      const s = F.rail(p.rail), a = Math.atan2(goal.y - p.y, goal.x - p.x), cos = Math.cos(a), sin = Math.sin(a), on = (o, r) => { const x = o.x - p.x, y = o.y - p.y, along = x * cos + y * sin; return along > -r && along < RAIL_LEN + r && Math.abs(y * cos - x * sin) < r + 9; };
+      p.railCd = s.every; addBeam(p.x + cos * 20, p.y + sin * 20, p.x + cos * RAIL_LEN, p.y + sin * RAIL_LEN, '#7dfff0', 13, .3); sfx.play('beam');
+      for (const e of [...enemies]) if (!e.dead && on(e, e.r)) hitEnemy(e, p.damage * s.dmg, cos, sin, 'blade');
+      for (const m of rockets) if (!m.dead && on(m, 6)) intercept(m);
+    }
+  }
+  // Flamethrower: a short cone at the nearest target
+  p.flameT = Math.max(0, p.flameT - dt);
+  if (p.flame) {
+    const s = F.flame(p.flame), reach = Math.min(230, s.reach * Math.sqrt(p.area)); let near = null, best = reach;
+    for (const e of enemies) { const d = Math.hypot(e.x - p.x, e.y - p.y) - e.r; if (!e.dead && d < best) { best = d; near = e; } }
+    if (near) { p.flameA = Math.atan2(near.y - p.y, near.x - p.x); p.flameT = .15; }
+    p.flameCd = Math.max(0, p.flameCd - dt);
+    if (near && p.flameCd <= 0) {
+      p.flameCd = .15; if (!p.aura) p.auraTick++; sfx.play('flame');
+      for (const e of [...enemies]) {
+        const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1, off = Math.atan2(dy, dx) - p.flameA;
+        if (!e.dead && d - e.r < reach && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < FLAME_ARC + Math.asin(Math.min(1, e.r / d))) hitEnemy(e, p.damage * s.dps * .15, dx / d, dy / d, 'burn');
+      }
+    }
+  }
+  // Airstrike: a line of bombs across the thickest crowd
+  if (p.strike && (p.strikeCd = Math.max(0, p.strikeCd - dt)) <= 0) {
+    const near = enemies.filter(e => !e.dead && Math.hypot(e.x - p.x, e.y - p.y) < 470); let goal = null, most = -1;
+    for (let i = 0; i < near.length; i += Math.max(1, Math.floor(near.length / 16))) { const e = near[i], c = near.reduce((sum, q) => sum + (Math.hypot(q.x - e.x, q.y - e.y) < 120 ? q === boss ? 12 : 1 : 0), 0); if (c > most) { most = c; goal = e; } }
+    if (goal) {
+      const s = F.strike(p.strike), a = Math.random() * TAU; p.strikeCd = s.every; sfx.play('jetpass');
+      for (let i = 0; i < s.bombs; i++) { const k = (i - (s.bombs - 1) / 2) * 44, t = .5 + i * .07; drops.push({ x:goal.x + Math.cos(a) * k, y:goal.y + Math.sin(a) * k, t, t0:t, r:Math.min(170, 60 * p.area), dmg:p.damage * s.dmg * p.areaDmg }); }
+    }
+  }
+  n = 0;
+  for (const b of drops) {
+    if ((b.t -= dt) > 0) { drops[n++] = b; continue; }
+    explode(b.x, b.y, '#6fd3ff', 9, 230, 5); ring(b.x, b.y, b.r, .25, '#bfeaff', 4); sfx.play('blast'); hitArea(b.x, b.y, b.r, b.dmg, 'blast');
+  }
+  drops.length = n;
+  // Escorts: each picks the target nearest to itself, and they take turns
+  if (p.escort) {
+    const s = F.escort(p.escort); p.escortA -= 1.5 * dt; p.escortCd -= dt;
+    if (p.escortCd <= 0) {
+      p.escortCd = .6 / s.count; p.escortN = ((p.escortN || 0) + 1) % s.count;
+      const [x, y] = escortAt(p, p.escortN), e = nearestTo(x, y, 300, []);
+      if (e) { const d = Math.hypot(e.x - x, e.y - y) || 1; addBeam(x, y, e.x, e.y, '#8dffb0', 4, .1); sfx.play('escort'); hitEnemy(e, p.damage * s.dmg, (e.x - x) / d, (e.y - y) / d, 'blade'); }
+    }
   }
 }
 const sawAt = (p, i) => { const a = p.sawA + i / p.saw.count * TAU; return [p.x + Math.cos(a) * 74, p.y + Math.sin(a) * 74]; };
@@ -2835,13 +2954,15 @@ function stepStandoff(e, dt, dx, dy, d, v) {
     if (e.aimT > LOCK / 2) { e.tx = player.x + player.vx * .25; e.ty = player.y + player.vy * .25; }
     if (e.aimT <= 0) {
       const a = Math.atan2(e.ty - e.y, e.tx - e.x); e.cd = rnd(2.8, 4);
-      rockets.push({ x:e.x, y:e.y, a, v:ROCKET_SPEED * shotScale(), tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false }); sfx.play('rocket');
+      rockets.push({ x:e.x, y:e.y, a, v:ROCKET_SPEED * shotScale(), tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false, sly:!!e.sly }); sfx.play('rocket');
     }
     return;
   }
   const radial = d > want + 30 ? 1 : d < want - 45 ? -1 : 0, side = e.seed > Math.PI ? .55 : -.55;
   e.x += (dx * radial - dy * side) * v * dt; e.y += (dy * radial + dx * side) * v * dt;
-  if (e.kind === 'gunship' && (e.cd -= dt) <= 0 && d < want + 90 && rockets.length + enemies.filter(q => q.aimT > 0).length < MAX_ROCKETS) { e.aimT = LOCK; e.tx = player.x; e.ty = player.y; sfx.play('lock'); }
+  if (e.kind === 'gunship' && (e.cd -= dt) <= 0 && d < want + 90 && rockets.length + enemies.filter(q => q.aimT > 0).length < MAX_ROCKETS) {
+    e.tx = player.x; e.ty = player.y; if ((e.sly = caughtStill())) e.aimT = 1e-6; else { e.aimT = LOCK; sfx.play('lock'); } // a stopped tank gets no mark
+  }
 }
 // Sweeper: a straight run through you, then a wide turn for the next one
 function stepSweeper(e, dt, to, d, v) {
@@ -2883,6 +3004,7 @@ function step(dt) {
     });
   } else {
     const steer = moveInput(), [mx, my] = drift(...steer), ease = 1 - Math.exp(-dt * 18), v = p.speed * p.ground * (p.morphT > 0 ? .55 : p.form === 'drone' ? MORPH.speed : 1); rolling = p.camp.dir !== null;
+    stepAmbush(dt, Math.hypot(...steer) < CAMP.drift);
     p.vx += (mx * v - p.vx) * ease; p.vy += (my * v - p.vy) * ease;
   }
   p.x += p.vx * dt; p.y += p.vy * dt;
@@ -3026,6 +3148,8 @@ function stepEffects(dt) {
   for (const t of treads) t.life -= dt * (skin.jet ? 3 : 1);
   for (const q of bolts) q.t += dt;
   bolts = bolts.filter(q => q.t < .16);
+  for (const q of beams) q.t += dt;
+  beams = beams.filter(q => q.t < q.dur);
   for (const q of rings) q.t += dt;
   rings = rings.filter(q => q.t < q.dur);
   while (treads.length && treads[0].life <= 0) treads.shift();
@@ -3259,13 +3383,13 @@ function drawLocks() {
     for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU, d = ROCKET_BLAST * (.66 + .28 * k); ctx.moveTo(x + Math.cos(a) * ROCKET_BLAST, y + Math.sin(a) * ROCKET_BLAST); ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
     ctx.stroke();
   };
-  for (const e of enemies) if (e.aimT > 0) {
+  for (const e of enemies) if (e.aimT > 0 && !e.sly) {
     const locked = e.aimT <= LOCK / 2;
     ctx.strokeStyle = locked ? '#ffd9d4' : '#ff6b5c'; ctx.globalAlpha = .85; ctx.lineWidth = 2; ctx.setLineDash(locked ? [] : [12, 9]);
     ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.tx, e.ty); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
     mark(e.tx, e.ty, e.aimT / LOCK, locked);
   }
-  for (const m of rockets) mark(m.tx, m.ty, 0, true);
+  for (const m of rockets) if (!m.sly) mark(m.tx, m.ty, 0, true);
 }
 function drawJamming() {
   ctx.lineWidth = 1.6;
@@ -3276,6 +3400,36 @@ function drawJamming() {
     ctx.globalAlpha = .4; ctx.beginPath(); for (const q of enemies) if (q.boost && Math.hypot(q.x - e.x, q.y - e.y) < JAM_RADIUS) { ctx.moveTo(e.x, e.y); ctx.lineTo(q.x, q.y); } ctx.stroke();
   }
   ctx.globalAlpha = 1;
+}
+function drawArsenal(p, alive, seen) { // under the machines: mines, airstrike marks and fire
+  for (const m of mines) if (seen(m)) {
+    const on = m.t > .35 && Math.floor(clock * 3 + m.x) % 2; ctx.fillStyle = '#3a1a2c'; ctx.strokeStyle = '#ff7ac0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.rect(m.x - 7, m.y - 7, 14, 14); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(m.x + a * 7, m.y + b * 7); ctx.lineTo(m.x + a * 12, m.y + b * 12); } ctx.stroke(); if (on) { ctx.fillStyle = '#ffd0ea'; ctx.fillRect(m.x - 2.5, m.y - 2.5, 5, 5); }
+  }
+  for (const b of drops) { // blue, so your own strike never looks like an enemy one
+    const k = clamp(b.t / b.t0, 0, 1); ctx.strokeStyle = '#6fd3ff'; ctx.lineWidth = 2; ctx.globalAlpha = .75; ctx.beginPath(); ctx.arc(b.x, b.y, 12 + (b.r - 12) * k, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#bfeaff'; ctx.globalAlpha = 1; ctx.fillRect(b.x - 3, b.y - 3 - 260 * k, 6, 14);
+  }
+  if (alive && p.flame && p.flameT > 0) {
+    const R = Math.min(230, F.flame(p.flame).reach * Math.sqrt(p.area)), t = calm.matches ? 0 : clock * 22;
+    for (const [k, w, col] of [[1, 1, '#ff5a1f'], [.8, .72, '#ff9a2e'], [.52, .45, '#ffe08a']]) {
+      ctx.fillStyle = col; ctx.globalAlpha = .4 * p.flameT / .15; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.flameA) * 16, p.y + Math.sin(p.flameA) * 16);
+      for (let i = -4; i <= 4; i++) { const a = p.flameA + i / 4 * FLAME_ARC * w, d = R * k * (1 - .1 * (i / 4) ** 2) * (.88 + .12 * Math.sin(t + i * 2.3 + k * 9)); ctx.lineTo(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d); }
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawEscorts(p) {
+  for (let i = 0; i < Math.min(4, p.escort); i++) {
+    const [x, y] = escortAt(p, i), a = p.aim, c = Math.cos(a), s = Math.sin(a); ctx.fillStyle = '#17382a'; ctx.strokeStyle = '#8dffb0'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x + c * 10, y + s * 10); ctx.lineTo(x - c * 7 - s * 7, y - s * 7 + c * 7); ctx.lineTo(x - c * 3, y - s * 3); ctx.lineTo(x - c * 7 + s * 7, y - s * 7 - c * 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+}
+function drawBeams() {
+  ctx.lineCap = 'round';
+  for (const b of beams) { const k = 1 - b.t / b.dur; ctx.globalAlpha = k * .55; ctx.strokeStyle = b.color; ctx.lineWidth = b.w * (.4 + .6 * k); ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.tx, b.ty); ctx.stroke(); ctx.globalAlpha = k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = b.w * .3 * k + .5; ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
 }
 function drawBolts() {
   for (const q of bolts) {
@@ -3345,6 +3499,7 @@ function draw() {
   if (alive && skin.jet && player.form === 'tank' && !low) drawJetShadow(player);
   if (alive) drawCamp(player.camp);
   if (boss) drawBossWarning(boss);
+  drawArsenal(player || {}, alive, seen);
   drawHazards(); drawWarnings(); drawLocks(); drawAirShadows(alive);
   if (wave >= 6) drawJamming();
   for (const g of gems) if (seen(g)) stamp(g.value > 1 ? sprites.gemBig : sprites.gem, g.x, g.y + Math.sin(clock * 4 + g.seed) * 2);
@@ -3359,11 +3514,11 @@ function draw() {
   ctx.fillStyle = '#ffd98a'; for (const b of bombs) ctx.fillRect(b.x - 3.5, b.y - 3.5, 7, 7);
   if (boss) drawBoss(boss);
   if (alive && player.saw.count) for (let i = 0; i < player.saw.count; i++) stamp(sprites.saw, ...sawAt(player, i), calm.matches ? 0 : -clock * 14);
-  if (alive) { drawCharging(player); drawPlayer(); }
+  if (alive) { if (player.escort) drawEscorts(player); drawCharging(player); drawPlayer(); }
   drawFalling();
   if (alive && player.inv > .55) { ctx.strokeStyle = '#c9a6ff'; ctx.lineWidth = 3; ctx.globalAlpha = Math.min(1, player.inv); ctx.beginPath(); ctx.arc(player.x, player.y, 40, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
   for (const m of rockets) stamp(sprites.rocket, m.x, m.y, m.a);
-  drawBolts();
+  drawBolts(); drawBeams();
   for (const o of orbs) if (seen(o)) o.type === 'plasma' ? stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3) : stamp(sprites[o.type], o.x, o.y, o.a);
   drawPulses();
   for (const q of rings) {
