@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* The canvas and HUD keep screen directions in every language. Only the words inside them read right to left. */
 canvas,#hud{direction:ltr}
-[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#mut,#rotate,#dash span){direction:rtl}
+[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#mut,#rotate,#dash span,#morph span){direction:rtl}
 :is(#time,#hpText,#final,#adCount,#tally dd){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.25} /* spacing would break joined letters */
 [dir=rtl] #adFill{transform-origin:100% 50%}
@@ -54,7 +54,7 @@ canvas,#hud{direction:ltr}
 #clock{grid-area:1/2;text-align:center;line-height:1.15}
 #wave{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}
 #time{font-size:32px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #0d0f1a}
-/* #tools and #dash are placed by layout() */
+/* #tools, #dash and #morph are placed by layout() */
 #tools{position:absolute;display:flex;gap:6px;width:144px;height:44px;justify-content:flex-end}
 #tools button{flex:none;pointer-events:auto;touch-action:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#151930cc;display:grid;place-items:center}
 #tools svg{width:22px;height:22px}
@@ -98,9 +98,11 @@ canvas,#hud{direction:ltr}
 [data-layout=compact] #dash{width:62px;height:62px;font-size:14px}
 @media (max-width:400px),(max-width:620px) and (orientation:landscape){.wide{display:none}.narrow{display:inline}}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#bossBar{width:min(560px,calc(100% - 24px));margin:2px auto 0;font-size:14px;font-weight:700;text-align:center;color:#ff9be8}
-#bossTrack{position:relative;height:14px;margin-top:3px;border-radius:4px;background:#2b1230;border:1px solid #7a3a74;overflow:hidden}
-#bossFill{position:absolute;inset:0;background:#e83fc0;transform-origin:0 50%;transition:transform .12s linear}
+#bossBar{--c:#ff4fd8;width:min(560px,calc(100% - 24px));margin:2px auto 0;font-size:14px;font-weight:700;text-align:center;color:var(--c);white-space:nowrap}
+#bossTrack{position:relative;height:14px;margin-top:3px;border-radius:4px;background:#1c1830;border:1px solid var(--c);overflow:hidden}
+/* The two marks where the boss changes phase */
+#bossTrack::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(#fff,#fff) 33% 0/3px 100% no-repeat,linear-gradient(#fff,#fff) 66% 0/3px 100% no-repeat;opacity:.85}
+#bossFill{position:absolute;inset:0;background:var(--c);transform-origin:0 50%;transition:transform .12s linear}
 /* Eight armor segments: one plate comes off the hull as each empties */
 #bossTrack::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 2px),#0d0f1a calc(12.5% - 2px) 12.5%)}
 #toast{margin-top:14px;text-align:center;font-weight:800;font-size:22px;line-height:1.3;color:var(--ink);text-shadow:0 0 12px #0d0f1a,0 0 4px #0d0f1a;opacity:0;transition:opacity .35s}
@@ -190,12 +192,15 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
   #ad .inner{padding:14px 20px}#adCount{font-size:40px}
 }
 
+@media (max-width:640px) and (max-height:460px) and (orientation:landscape){ /* the sector label needs the room */
+  #counts{gap:7px}#wave{font-size:12px}[data-layout=compact] #clock{display:block}
+}
 @media (max-width:480px) and (max-height:660px){ /* small phones: keep headings clear of the corner buttons */
   .screen{padding-top:calc(64px + env(safe-area-inset-top))}
   .inner{gap:12px}
   h1{font-size:40px}
   .lead{font-size:15px;line-height:1.35}
-  #foes{gap:6px 16px;font-size:14px}
+  #foes{gap:3px 14px;font-size:13px}#foes svg{width:18px;height:18px}
   .go{min-height:52px;padding:0 22px;font-size:18px}.go.alt{padding:0 14px}
   .row{gap:8px}
   #cards button{min-height:92px;padding-top:10px;padding-bottom:10px}
@@ -259,7 +264,16 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #dash:active{background:#1f4a70cc}
 #dash i{position:absolute;inset:0;background:#0d0f1acc;transform-origin:50% 0}
 #dash span{position:relative}
-body:not([data-state=play]) #dash{display:none}
+body:not([data-state=play]) :is(#dash,#morph){display:none}
+/* Transform: tank to drone and back */
+#morph{position:absolute;width:66px;height:66px;padding:0;border-radius:50%;border:2px solid var(--mint);background:#10281fcc;color:#c8ffe2;font-weight:800;font-size:13px;line-height:1.1;pointer-events:auto;overflow:hidden;touch-action:none}
+#morph:active{background:#1d5a41cc}
+#morph.air{border-color:var(--gold);color:var(--gold)}
+#morph i{position:absolute;inset:0;background:#0d0f1acc;transform-origin:50% 0;transform:scaleY(0)}
+#morph svg{position:relative;display:block;width:24px;height:24px;margin:0 auto 1px}
+#morph span{position:relative}
+[data-layout=compact] #morph{width:56px;height:56px;font-size:12px}
+[data-layout=compact] #morph svg{width:19px;height:19px}
 
 /* AR / EN quick switch. It sits in the title's free top corner, away from the buttons. */
 .lang{direction:ltr;display:flex;align-items:center;min-height:44px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#151930e6;font-size:14px;font-weight:800}
@@ -314,13 +328,14 @@ body[data-panel=customize] :is(#bar,#xp){visibility:visible!important}
 body[data-panel=customize] :is(#vitals,#clock){opacity:.6!important}
 body[data-panel=customize] :is(#notice,#mut){visibility:hidden}
 body[data-panel=customize] :is(#dash,#tools button){display:grid!important;place-items:center;opacity:1!important}
-body[data-panel=customize] #dash i{display:none}
+body[data-panel=customize] #morph{display:block!important;opacity:1!important}
+body[data-panel=customize] :is(#dash,#morph) i{display:none}
 body[data-panel=customize] #tools button{pointer-events:none}
 body[data-panel=customize] #tools{pointer-events:auto;touch-action:none}
-body[data-panel=customize] :is(#tools,#dash){outline:2px dashed var(--gold);outline-offset:4px;cursor:grab}
+body[data-panel=customize] :is(#tools,#dash,#morph){outline:2px dashed var(--gold);outline-offset:4px;cursor:grab}
 body[data-panel=customize] #tools{border-radius:10px}
-body[data-panel=customize] :is(#tools,#dash).drag{outline-style:solid;cursor:grabbing}
-body[data-panel=customize] :is(#tools,#dash).bad{outline-color:var(--red)}
+body[data-panel=customize] :is(#tools,#dash,#morph).drag{outline-style:solid;cursor:grabbing}
+body[data-panel=customize] :is(#tools,#dash,#morph).bad{outline-color:var(--red)}
 
 /* Rotate hint: only information, it never takes a touch */
 #rotate{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:#262c50f2;border:1px solid #6a75b5;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
@@ -364,8 +379,9 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
     </div>
     <div id="clock"><div id="time">00:00</div><div id="wave"></div></div>
   </div>
-  <div id="bossBar" role="progressbar" data-label="bossArmor" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossName" data-t="boss"></span><div id="bossTrack"><div id="bossFill"></div></div></div>
+  <div id="bossBar" role="progressbar" data-label="bossArmor" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossName"></span><div id="bossTrack"><div id="bossFill"></div></div></div>
   <button id="dash" type="button" hidden><i></i><span data-t="dash"></span></button>
+  <button id="morph" type="button" data-label="morph"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
   <div id="mut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></div>
   <div id="toast" role="status"><b></b><span></span><span></span></div>
   <div id="notice" role="status"><b></b><span></span></div>
@@ -392,6 +408,11 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
       <span><svg viewBox="0 0 24 24" style="color:#7f9bff" aria-hidden="true"><path d="M8 7h8v10H8zM2 9l6 1M2 15l6-1M22 9l-6 1M22 15l-6-1M12 7V2"/></svg><b data-t="gunship"></b></span>
       <span><svg viewBox="0 0 24 24" style="color:#ff8a6b" aria-hidden="true"><path d="M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z"/></svg><b data-t="sweeper"></b></span>
       <span><svg viewBox="0 0 24 24" style="color:#eef1ff" aria-hidden="true"><path d="M12 6l6 6-6 6-6-6zM12 2v3M3 19l4-3M21 19l-4-3"/></svg><b data-t="jammer"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#ffb02e" aria-hidden="true"><path d="M5 9h14v11H5zM8 12h8v5H8zM12 12V2M5 12H2v6h3M19 12h3v6h-3"/></svg><b data-t="armor"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#ff6ad5" aria-hidden="true"><path d="M3 3l18 14M21 3L3 17M9.500 7h5v7l-2 2v6h-1v-6l-2-2zM9 21h6"/></svg><b data-t="heli"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#ff5f5f" aria-hidden="true"><path d="M8 13h8v8H8zM12 13V1M10 4h4M2 8h5M17 8h5"/></svg><b data-t="sniper"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#e0a06a" aria-hidden="true"><path d="M4 21h11M6 21l3-9 5 2-3 7M12 8c2-5 7-5 9 1M21 9l-3-1M21 9l1-3"/></svg><b data-t="mortar"></b></span>
+      <span><svg viewBox="0 0 24 24" style="color:#d98bff" aria-hidden="true"><path d="M7 14h10v7H7zM12 14V9M12 1v4M7 3l2 3M17 3l-2 3M9 9h6"/></svg><b data-t="plasma"></b></span>
     </div>
     <div class="row"><button id="play" class="go" type="button" data-t="play"></button><button class="go alt toHangar" type="button" data-t="hangar"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div>
     <p class="hint"><span class="keys" data-t="keysHelp"></span><span class="touch" id="howMove"></span> <span data-t="terrain"></span> <span id="titleBest"></span></p>
@@ -488,7 +509,8 @@ const C = { bg:'#0d0f1a', grid:'#1a1f38', gridBold:'#232a4c', player:'#5dffa8', 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const two = v => String(Math.floor(v)).padStart(2, '0');
+const mmss = s => s < 3600 ? two(s / 60) + ':' + two(s % 60) : Math.floor(s / 3600) + ':' + two(s / 60 % 60) + ':' + two(s % 60);
 
 const store = {
   get(k) { try { return localStorage.getItem('neonHoldout.' + k); } catch { return null; } },
@@ -501,7 +523,7 @@ function readSettings(saved) { // keeps only values this version knows
   const out = { pos:{ portrait:{}, landscape:{} } };
   for (const k in OPTIONS) out[k] = OPTIONS[k].includes(saved[k]) ? saved[k] : OPTIONS[k][0];
   // Dragged positions are fractions of the safe area, kept apart for each orientation
-  for (const o in out.pos) for (const id of ['dash', 'tools']) {
+  for (const o in out.pos) for (const id of ['dash', 'tools', 'morph']) {
     const q = saved.pos?.[o]?.[id];
     if (Array.isArray(q) && q.length === 2 && q.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) out.pos[o][id] = q;
   }
@@ -513,30 +535,58 @@ const saveSettings = () => store.set('settings', JSON.stringify(settings));
 let best = Number(store.get('best')) || 0, bestWave = Number(store.get('bestWave')) || 0;
 
 /* ---------- Tuning ---------- */
-const WAVE_SECONDS = 20, BOSS_EVERY = 10, MAX_GEMS = 280, MAX_CHIPS = 80, MAX_ORBS = 90, MAX_ROCKETS = 10, MAX_SHELLS = 180, MAX_BOMBS = 40, MAX_REVIVES = 2, MAX_PARTICLES = 420, MAX_TEXTS = 48;
+const WAVE_SECONDS = 20, BOSS_EVERY = 10, MAX_GEMS = 280, MAX_CHIPS = 80, MAX_ORBS = 130, MAX_ZONES = 40, MAX_LANES = 14, MAX_RINGS = 60, MAX_ROCKETS = 10, MAX_SHELLS = 180, MAX_BOMBS = 40, MAX_REVIVES = 2, MAX_PARTICLES = 420, MAX_TEXTS = 48;
 const MOST_ENEMIES = matchMedia('(pointer: coarse)').matches ? 200 : 300, FEWEST_ENEMIES = 120;
+// Ceilings for very long play. Nothing reaches them in an ordinary run; they keep every number finite and every save readable.
+const MAX_WAVE = 999999, MAX_TOTAL = 1e12, MAX_TAKEN = 400, MAX_LEVEL = 99999, MAX_INV = 3, FAR = 2 ** 18, MAX_BROKEN = 3000;
 const IFRAMES = 0.5, BULLET_SPEED = 640, RANGE = 400;
 // chaser = scout quad-rotor, runner = interceptor, tank = heavy armored pod
+// ground: drives around rocks. big: health bar and a large explosion. Numbers for each one's attack are next to its code.
 const KINDS = {
   chaser: { color:'#ff3f5e', r:14, hp:20,  speed:104, dmg:10, xp:1, scrap:1, mass:1 },
   runner: { color:'#ff9a2e', r:12, hp:9,   speed:184, dmg:7,  xp:1, scrap:1, mass:.7 },
-  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, scrap:5, mass:5 },
+  tank:   { color:'#b06bff', r:27, hp:130, speed:58,  dmg:25, xp:7, scrap:5, mass:5, ground:true, big:true },
   gunship:{ color:'#7f9bff', r:17, hp:30,  speed:92,  dmg:8,  xp:3, scrap:3, mass:1.6 }, // stays back and fires marked missiles
   sweeper:{ color:'#ff8a6b', r:16, hp:24,  speed:400, dmg:13, xp:3, scrap:2, mass:1.4 }, // strafing passes
-  jammer: { color:'#eef1ff', r:19, hp:75,  speed:66,  dmg:10, xp:5, scrap:12, mass:3 },  // speeds up scouts near it
-  boss:   { color:'#ff4fd8', r:62, hp:360, speed:56,  dmg:30, xp:0, scrap:0, mass:80 }
+  jammer: { color:'#eef1ff', r:19, hp:75,  speed:66,  dmg:10, xp:5, scrap:12, mass:3, big:true },  // speeds up scouts near it
+  armor:  { color:'#ffb02e', r:22, hp:66,  speed:60,  dmg:16, xp:5, scrap:5, mass:4, ground:true, big:true },   // battle tank: its turret leads you
+  heli:   { color:'#ff6ad5', r:19, hp:42,  speed:150, dmg:10, xp:5, scrap:5, mass:2, air:true, big:true },      // dives, then strafes with a burst
+  sniper: { color:'#ff5f5f', r:15, hp:30,  speed:74,  dmg:8,  xp:4, scrap:5, mass:1.8, ground:true },           // laser line, then a rail shot
+  mortar: { color:'#e0a06a', r:18, hp:42,  speed:52,  dmg:10, xp:4, scrap:5, mass:2.6, ground:true, big:true }, // lobs shells at marked circles
+  plasma: { color:'#d98bff', r:19, hp:60,  speed:84,  dmg:12, xp:5, scrap:5, mass:6, ground:true, big:true },   // digs in and fires fans of plasma
+  hunter: { color:'#ffffff', r:11, hp:9,   speed:315, dmg:12, xp:0, scrap:0, mass:.8 }                          // sent after a tank that stays put; worth nothing, so camping never pays
 };
+/* ---------- Bosses ----------
+   One at the end of every sector. They take turns, and the turn carries over between runs, so all four are met before one repeats.
+   keep: the distance it likes. kits: its attacks in each of its three phases; see ATTACKS. */
+const BOSSES = [
+  { id:'carrier',  color:'#58a6ff', r:60, hp:330, speed:78, dmg:26, xp:0, scrap:0, mass:80, keep:235, air:true,    kits:[['drop', 'ring', 'salvo'], ['drop', 'spiral', 'salvo', 'ring'], ['spiral', 'drop', 'ring', 'salvo']] },
+  { id:'colossus', color:'#ff7a3c', r:62, hp:390, speed:58, dmg:30, xp:0, scrap:0, mass:80, keep:60,  plateR:48,   kits:[['charge', 'fan', 'shock'], ['mortars', 'charge', 'shock', 'fan'], ['fan', 'shock', 'charge', 'mortars']] },
+  { id:'raptor',   color:'#ff5566', r:50, hp:310, speed:110, dmg:24, xp:0, scrap:0, mass:80, keep:240, air:true,   kits:[['strafe', 'salvo', 'carpet'], ['carpet', 'strafe', 'fan', 'salvo'], ['strafe', 'drop', 'carpet', 'fan']] },
+  { id:'dread',    color:'#ff4fd8', r:62, hp:360, speed:56, dmg:30, xp:0, scrap:0, mass:80, keep:170, plateR:46,   kits:[['mortars', 'broadside', 'ring'], ['rail', 'mortars', 'charge', 'ring'], ['broadside', 'rail', 'mortars', 'charge']] }
+];
 // Difficulty follows the wave number. Three waves make two tiers, so it climbs at the pace the game was balanced for.
 const tierOf = wave => (wave - 1) * 2 / 3;
 const speedScale = wave => Math.min(1.35, 1 + .012 * (wave - 1));
+// Ten waves make a sector and end with a boss. Four sectors make a loop, and there is always a next one: nothing in the game ever ends a run but losing it.
+const LOOP_SECTORS = BOSSES.length, sectorOf = wave => Math.floor((wave - 1) / BOSS_EVERY) + 1, loopOf = wave => Math.floor((sectorOf(wave) - 1) / LOOP_SECTORS) + 1;
+const tellScale = () => Math.max(.75, 1 - .03 * (sectorOf(wave) - 1)); // warnings get shorter, but never by more than a quarter
+const shotScale = () => Math.min(1.35, 1 + .03 * (sectorOf(wave) - 1)) * mod('shot');
+const veteranChance = wave => Math.min(.3, .05 * Math.max(0, sectorOf(wave) - 2)); // twice the armor and pay, marked with gold corners
 const waveBonus = wave => 4 + 2 * wave;
 const bossBonus = wave => 80 + 12 * wave;
 // Upgrades multiply each other, so past wave 16 enemy HP has to compound as well
-const hpScale = tier => (1 + .2 * tier + .025 * tier * tier) * 1.06 ** Math.max(0, tier - 10);
+// The compounding stops at tier 100 (wave 151). Without that it would pass the largest number there is, and a boss could never be beaten.
+const hpScale = tier => { const t = Math.min(tier, 1e4); return (1 + .2 * t + .025 * t * t) * 1.06 ** clamp(t - 10, 0, 90); };
 const spawnGap = tier => Math.max(.1, .68 * Math.pow(.9, tier));
 const JAM_RADIUS = 175, JAM_BOOST = 1.28;
-const damageScale = wave => 1 + .015 * Math.max(0, wave - 10); // so late armor and repair do not make the tank immortal
+const damageScale = wave => wave < 10 ? .5 + .05 * wave : Math.min(60, 1 + .015 * (wave - 10)); // gentler on the way to the first boss; later it grows, so late armor and repair do not make the tank immortal
 let overclocks = 0; // each one taken in a run raises the XP every later level costs
+const WEAR_AFTER = 75, bossWear = b => 1 + .05 * Math.max(0, b.age - WEAR_AFTER); // a long fight wears the boss down, so no build can get stuck on one
+// Standing still. Leaving the circle of radius R winds the clock back; staying in it brings a warning, then a slow push, then pursuers and strikes.
+const CAMP = { R:115, warn:5, push:7.5, hunt:9.5, drift:.3 };
+// Transform: how long the change takes, time in the air, cooldown once back on the ground, and what the light frame changes
+const MORPH = { tell:.45, air:6, cd:14, speed:1.35, dmg:.8, hurt:1.2 };
 const xpNeeded = lvl => Math.floor((5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2) * (1 + .05 * overclocks));
 
 const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
@@ -604,12 +654,17 @@ const from = (n, a, b) => n ? `${a} → ${b}` : b;
 const I18N = {
   en: {
     title:'Neon Holdout', lead:'Your turret aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade your tank for good.',
-    chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer',
+    chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer', armor:'Battle tank', heli:'Attack helicopter', sniper:'Rail sniper', mortar:'Mortar carrier', plasma:'Plasma turret',
     play:'Play', hangar:'Hangar', settings:'Settings', back:'Back', done:'Done', resume:'Resume', restart:'Restart', paused:'Paused',
-    keysHelp:'Move with WASD or the arrow keys. P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles.',
+    keysHelp:'Move with WASD or the arrow keys. E transforms, P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles. The drone form flies over both.',
     titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
-    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, dash:'Dash',
-    boss:'Dreadnought', bossArmor:'Boss armor', bossWave:n => `Wave ${n}: Dreadnought inbound`, cleared:(n, pay) => `Wave ${n} cleared, +${pay} scrap`,
+    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dash',
+    morph:'Transform', toDrone:'Drone', toTank:'Tank', morphTip:(air, cd) => `Transform into a fast drone for ${air} s, then ${cd} s to recharge`,
+    campWarn:'Keep moving', campWhy:'Your position is marked', hunted:'Pursuers inbound', huntedWhy:'Leave the marked circle',
+    sector:n => 'Sector ' + n, loop:n => `Loop ${n}: every boss returns stronger`, sectorNote:'Faster warnings, more veterans', phase:n => `Phase ${n} of 3`, fresh:(name, tip) => `New: ${name}. ${tip}`,
+    tips:{ armor:'It aims ahead of you.', heli:'It dives before it fires.', sniper:'Step off the laser line.', mortar:'Leave the marked circles.', plasma:'It fires in fans.' },
+    bosses:{ carrier:'Swarm Carrier', colossus:'Siege Colossus', raptor:'Gunship Raptor', dread:'Artillery Dreadnought' },
+    bossArmor:'Boss armor', bossWave:(n, name) => `Wave ${n}: ${name}`, cleared:(n, pay) => `Wave ${n} cleared, +${pay} scrap`,
     pause:'Pause', pausedChoose:'Paused while you choose an upgrade', mute:'Mute sound', unmute:'Unmute sound', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'Level ' + n, choose:'Choose an upgrade', chooseKeys:'with 1, 2 or 3', pips:(l, max) => `Level ${l} of ${max}`,
     mk:n => 'Mk ' + (ROMAN[n] || n + 1), overclock:name => 'Overclock ' + name, overclockTo:mk => `Overclock to ${mk}:`, change:(a, b, unit) => `${a} → ${b} ${unit}`,
@@ -646,7 +701,9 @@ const I18N = {
       kills1k:['1,000 Kills', 'Counted over all runs'],
       kills10k:['10,000 Kills', 'Counted over all runs'],
       overclock:['Overclock Mk.1', 'Take your first Overclock, in a run or in the Hangar'],
-      bosses:['Dreadnought Breaker', 'Destroy 5 Dreadnoughts'],
+      bosses:['Boss Breaker', 'Destroy 5 bosses'],
+      quartet:['Full Set', 'Destroy each of the four bosses'],
+      wave40:['First Loop', 'Clear 40 waves in one run'],
       intercept:['Point Defense', 'Shoot down 100 missiles'],
       mutators:['Under Pressure', 'Outlast 5 wave mutators'],
     },
@@ -659,7 +716,7 @@ const I18N = {
     howMove:(fixed, left) => fixed ? `Move with the joystick at the bottom ${left ? 'left' : 'right'}.` : `Drag on the ${left ? 'left' : 'right'} half of the screen to move.`,
     ownPositions:o => `Using your own positions in ${o}. Choosing a preset replaces them.`, positionsNote:'Positions are saved separately for portrait and landscape.',
     orientAuto:'The game follows your device.', orientTurn:o => `Rotate your device to ${o}. Not every browser lets a game turn the screen for you.`, orientNow:o => `You are in ${o} now.`,
-    dragHelp:o => `Drag Dash or the button group. Positions are saved for ${o}.`, rotate:o => `Rotate your device to ${o}`, landscape:'landscape', portrait:'portrait',
+    dragHelp:o => `Drag Dash, Transform or the button group. Positions are saved for ${o}.`, rotate:o => `Rotate your device to ${o}`, landscape:'landscape', portrait:'portrait',
     ups: {
       damage:['Damage', n => `+${n < 5 ? 25 : 15}% damage from everything`],
       rate:['Fire Rate', n => n < 5 ? '+20% volleys a second' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} fire rate, +10% damage`],
@@ -702,12 +759,17 @@ const I18N = {
   },
   ar: {
     title:'معقل النيون', lead:'برجك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير دبابتك بشكل دائم.',
-    chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش',
+    chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش', armor:'دبابة قتال', heli:'مروحية هجومية', sniper:'قنّاصة ليزرية', mortar:'حاملة هاون', plasma:'برج بلازما',
     play:'العب', hangar:'الهنغار', settings:'الإعدادات', back:'رجوع', done:'تم', resume:'متابعة', restart:'إعادة اللعب', paused:'اللعبة متوقفة',
-    keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المفتاح P للإيقاف المؤقت، والمفتاح M لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ.',
+    keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المفتاح E للتحوّل، والمفتاح P للإيقاف المؤقت، والمفتاح M لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ. شكل المسيّرة يطير فوقها.',
     titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
-    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, dash:'اندفاع',
-    boss:'البارجة المدرّعة', bossArmor:'درع الزعيم', bossWave:n => `الموجة ${n}: البارجة المدرّعة تقترب`, cleared:(n, pay) => `انتهت الموجة ${n}، +${pay} خردة`,
+    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'اندفاع',
+    morph:'تحوّل', toDrone:'مسيّرة', toTank:'دبابة', morphTip:(air, cd) => `تحوّل إلى مسيّرة سريعة لمدة ${air} ث، ثم انتظر ${cd} ث`,
+    campWarn:'واصل الحركة', campWhy:'العدو حدّد موقعك', hunted:'المطارِدات قادمة', huntedWhy:'اخرج من الدائرة المحددة',
+    sector:n => 'القطاع ' + n, loop:n => `الدورة ${n}: يعود كل الزعماء أقوى`, sectorNote:'إنذارات أسرع، وأعداء مخضرمون أكثر', phase:n => `المرحلة ${n} من 3`, fresh:(name, tip) => `جديد: ${name}. ${tip}`,
+    tips:{ armor:'تصوّب أمام مسارك.', heli:'تنخفض قبل أن تطلق.', sniper:'ابتعد عن خط الليزر.', mortar:'اخرج من الدوائر المحددة.', plasma:'يطلق على شكل مروحة.' },
+    bosses:{ carrier:'حاملة الأسراب', colossus:'عملاق الحصار', raptor:'المروحية الحربية', dread:'البارجة المدرّعة' },
+    bossArmor:'درع الزعيم', bossWave:(n, name) => `الموجة ${n}: ${name}`, cleared:(n, pay) => `انتهت الموجة ${n}، +${pay} خردة`,
     pause:'إيقاف مؤقت', pausedChoose:'اللعبة متوقفة حتى تختار ترقية', mute:'كتم الصوت', unmute:'تشغيل الصوت', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'المستوى ' + n, choose:'اختر ترقية', chooseKeys:'بالمفتاح 1 أو 2 أو 3', pips:(l, max) => `المستوى ${l} من ${max}`,
     mk:n => 'طراز ' + (n + 1), overclock:name => 'تعزيز فائق: ' + name, overclockTo:mk => `تعزيز فائق إلى ${mk}:`, change:(a, b, unit) => `${a} ← ${b} ${unit}`,
@@ -744,7 +806,9 @@ const I18N = {
       kills1k:['1,000 إقصاء', 'تُحسب من كل الجولات'],
       kills10k:['10,000 إقصاء', 'تُحسب من كل الجولات'],
       overclock:['التعزيز الفائق الأول', 'خذ أول تعزيز فائق، في جولة أو في الهنغار'],
-      bosses:['محطّم البوارج', 'دمّر 5 بوارج مدرّعة'],
+      bosses:['محطّم الزعماء', 'دمّر 5 زعماء'],
+      quartet:['المجموعة الكاملة', 'دمّر كل واحد من الزعماء الأربعة'],
+      wave40:['الدورة الأولى', 'اجتز 40 موجة في جولة واحدة'],
       intercept:['دفاع نقطي', 'أسقط 100 صاروخ'],
       mutators:['تحت الضغط', 'اصمد أمام 5 تحوّلات للموجات'],
     },
@@ -757,7 +821,7 @@ const I18N = {
     howMove:(fixed, left) => fixed ? `تحرّك بعصا التحكم في الأسفل ${left ? 'يسارًا' : 'يمينًا'}.` : `اسحب على النصف ${left ? 'الأيسر' : 'الأيمن'} من الشاشة للتحرّك.`,
     ownPositions:o => `تُستخدم مواضعك الخاصة في الوضع ${o}. اختيار تخطيط جاهز يستبدلها.`, positionsNote:'تُحفظ المواضع لكل من الوضعين العمودي والأفقي على حدة.',
     orientAuto:'تتبع اللعبة اتجاه جهازك.', orientTurn:o => `أدِر جهازك إلى الوضع ${o}. لا تسمح كل المتصفحات للعبة بتدوير الشاشة.`, orientNow:o => `أنت الآن في الوضع ${o}.`,
-    dragHelp:o => `اسحب زر الاندفاع أو مجموعة الأزرار. تُحفظ المواضع للوضع ${o}.`, rotate:o => `أدِر جهازك إلى الوضع ${o}`, landscape:'الأفقي', portrait:'العمودي',
+    dragHelp:o => `اسحب زر الاندفاع أو زر التحوّل أو مجموعة الأزرار. تُحفظ المواضع للوضع ${o}.`, rotate:o => `أدِر جهازك إلى الوضع ${o}`, landscape:'الأفقي', portrait:'العمودي',
     ups: {
       damage:['الضرر', n => `+${n < 5 ? 25 : 15}% ضرر لكل الأسلحة`],
       rate:['سرعة الإطلاق', n => n < 5 ? '+20% رشقات في الثانية' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} سرعة إطلاق، +10% ضرر`],
@@ -846,7 +910,7 @@ const PARTS = [
 ];
 const PART_MAX = 10;
 // Within a Mk each level costs 1.6x the last; each new Mk starts over at four times the previous one's prices
-const partCost = (part, n) => Math.round(part.cost * 1.6 ** lvOf(n, PART_MAX) * 4 ** mkOf(n, PART_MAX) / 5) * 5;
+const partCost = (part, n) => Math.round(Math.min(1e15, part.cost * 1.6 ** lvOf(n, PART_MAX) * 4 ** mkOf(n, PART_MAX)) / 5) * 5; // past the cap no bank can pay it
 
 // hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern
 const SKINS = [
@@ -872,7 +936,8 @@ const readDone = o => MILESTONES.map(m => m.id).filter(id => Array.isArray(o.don
 
 /* ---------- Milestones ----------
    Counted over every run in `stats`, and each one pays its scrap into the Hangar once. */
-const STATS = ['kills', 'bosses', 'intercepts', 'mutators', 'overclocks', 'cleared']; // cleared: most waves cleared in one run
+// cleared: most waves cleared in one run. met: bosses met so far, which decides whose turn is next. The last four count each boss.
+const STATS = ['kills', 'bosses', 'intercepts', 'mutators', 'overclocks', 'cleared', 'met', ...BOSSES.map(b => b.id)];
 const CHEVRONS = 'M5 9l7-5 7 5M5 15l7-5 7 5M5 21l7-5 7 5', TARGET = 'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z';
 const MILESTONES = [
   { id:'wave10',    pay:150,  goal:10,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
@@ -884,6 +949,8 @@ const MILESTONES = [
   { id:'bosses',    pay:600,  goal:5,     color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
   { id:'wave20',    pay:500,  goal:20,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
   { id:'wave30',    pay:1500, goal:30,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'quartet',   pay:800,  goal:4,     color:'#58a6ff', icon:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', count:() => BOSSES.filter(b => stats[b.id]).length },
+  { id:'wave40',    pay:2500, goal:40,    color:'#5dffa8', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8v4l3 2', count:() => stats.cleared },
   { id:'kills10k',  pay:2000, goal:10000, color:'#ff7583', icon:TARGET, count:() => stats.kills }
 ];
 const savedSkins = readJson('skins'), savedMiles = readJson('milestones');
@@ -891,6 +958,7 @@ let bank = whole(store.get('scrap'), 1e12);
 const parts = readParts(readJson('hangar')), owned = new Set(readOwned(savedSkins)), stats = readStats(savedMiles), done = new Set(readDone(savedMiles));
 let skin = readSkin(savedSkins);
 function catchUp() { // what an older save already proves
+  stats.dread += Math.max(0, stats.bosses - BOSSES.reduce((sum, b) => sum + stats[b.id], 0)); // before version 2 every boss was a Dreadnought
   stats.cleared = Math.max(stats.cleared, bestWave - 1);
   if (PARTS.some(q => mkOf(parts[q.id], PART_MAX))) stats.overclocks = Math.max(1, stats.overclocks);
   checkMilestones();
@@ -917,9 +985,9 @@ function flush() {
 }
 
 /* ---------- Export and import ----------
-   One JSON object holding every key the game stores. parseSave() only reads. Nothing changes until applySave(), and that
+   One JSON object holding every key the game stores. Version 2 only added counters, so version 1 text loads as it is. parseSave() only reads. Nothing changes until applySave(), and that
    replaces the values in memory as well, because the page writes those again when it closes. */
-const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 1, SAVE_LIMIT = 1e5;
+const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 2, SAVE_LIMIT = 1e5;
 const saveText = () => JSON.stringify({ game:SAVE_GAME, version:SAVE_VERSION, saved:new Date().toISOString(), data:{
   best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, hangar:parts, skins:{ owned:[...owned], equipped:skin.id },
   milestones:{ done:[...done], stats }, settings, muted:sfx.muted } });
@@ -993,12 +1061,14 @@ $('adClose').onclick = () => AdManager.finish(false);
    they can all be shot apart or driven around, so there is nowhere to get stuck. */
 const CHUNK = 480, MAX_CHUNK_DATA = 160, MAX_CHUNK_ART = 48;
 let worldSeed = 20260, chunkData = new Map(), chunkArt = new Map(), brokenRocks = new Set();
+let originX = 0, originY = 0; // in chunks: how far recenter() has moved the origin. Always even, because terrain types cover 2 x 2 chunks.
 function hash(x, y, k) {
+  x += originX; y += originY;
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(k, 2147483629) + worldSeed | 0;
   h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35);
   return ((h ^ h >>> 16) >>> 0) / 4294967296;
 }
-function newWorld() { worldSeed = Math.floor(Math.random() * 2 ** 31); chunkData.clear(); chunkArt.clear(); brokenRocks.clear(); }
+function newWorld() { worldSeed = Math.floor(Math.random() * 2 ** 31); originX = originY = 0; chunkData.clear(); chunkArt.clear(); brokenRocks.clear(); }
 function chunkAt(cx, cy) {
   const key = cx + ',' + cy; let c = chunkData.get(key);
   if (c) return c;
@@ -1017,7 +1087,7 @@ function chunkAt(cx, cy) {
     c.road.push([u * u * x + 2 * u * t * qx + t * t * c.node[0], u * u * y + 2 * u * t * qy + t * t * c.node[1]]);
   }
   const clear = (x, y, d) => c.road.every(q => Math.hypot(q[0] - x, q[1] - y) > d);
-  const biome = hash(cx >> 1, cy >> 1, 77), hilly = biome < .42, wooded = biome >= .42 && biome < .8;
+  const biome = hash((cx >> 1) - originX / 2, (cy >> 1) - originY / 2, 77), hilly = biome < .42, wooded = biome >= .42 && biome < .8;
   for (let i = 0, n = hilly ? 2 : R() < .3 ? 1 : 0; i < n; i++) for (let tries = 0; tries < 6; tries++) {
     const r = R(66, 125), x = X + R(0, CHUNK), y = Y + R(0, CHUNK);
     if (!clear(x, y, r + 26) || c.ridges.some(q => Math.hypot(q.x - x, q.y - y) < (q.r + r) * .8)) continue;
@@ -1034,8 +1104,8 @@ function chunkAt(cx, cy) {
   }
   // Rocks keep clear of chunk edges, so a lookup never needs a second chunk, and far enough apart to drive between
   for (let i = 0; i < 3; i++) {
-    const r = R(20, 31), x = X + R(70, CHUNK - 70), y = Y + R(70, CHUNK - 70), id = key + ':' + i;
-    if (R() < .45 || brokenRocks.has(id) || Math.hypot(x, y) < 220 || !clear(x, y, r + 42) || c.rocks.some(q => Math.hypot(q.x - x, q.y - y) < 130)) continue;
+    const r = R(20, 31), x = X + R(70, CHUNK - 70), y = Y + R(70, CHUNK - 70), id = (cx + originX) + ',' + (cy + originY) + ':' + i;
+    if (R() < .45 || brokenRocks.has(id) || Math.hypot(x + originX * CHUNK, y + originY * CHUNK) < 220 || !clear(x, y, r + 42) || c.rocks.some(q => Math.hypot(q.x - x, q.y - y) < 130)) continue;
     c.rocks.push({ id, x, y, r, hp:5, art:i, rot:R(0, TAU), shakeTo:0 });
   }
   chunkData.set(key, c); return c;
@@ -1052,6 +1122,7 @@ function hitRock(q, dmg) {
   if (q.hp <= 0) return;
   q.hp -= dmg; q.shakeTo = clock + .08; explode(q.x + rnd(-8, 8), q.y + rnd(-8, 8), '#8d98c4', 3, 110, 4);
   if (q.hp > 0) return;
+  if (brokenRocks.size >= MAX_BROKEN) brokenRocks.delete(brokenRocks.values().next().value); // the oldest one grows back, far away by now
   brokenRocks.add(q.id); const c = chunkOf(q.x, q.y); c.rocks = c.rocks.filter(o => o !== q);
   explode(q.x, q.y, '#8d98c4', 20, 230, 8); sfx.play('rock'); dropGem(q.x, q.y, 2); dropScrap(q.x, q.y, 1);
 }
@@ -1293,7 +1364,7 @@ function paintHeavy(c, glow) {
   c.fillStyle = '#cfa6ff'; for (const x of [-7, -1.4, 4.2]) c.fillRect(x, -7, 2.6, 14); // reactor vents
 }
 function paintDreadnought(c, glow) {
-  const col = KINDS.boss.color;
+  const col = BOSSES[3].color;
   for (const x of [-34, 34]) for (const y of [-50, 50]) { // four track pods
     glow(col, 10); c.fillStyle = '#1a1220'; c.strokeStyle = '#a03d8c'; c.lineWidth = 2.5;
     c.beginPath(); c.rect(x - 24, y - 11, 48, 22); c.fill(); c.stroke(); glow();
@@ -1305,6 +1376,84 @@ function paintDreadnought(c, glow) {
   glow(col, 10); shape(c, octagon(27), '#2d1c38', col, 2.5);
   c.fillStyle = '#ffb3ee'; for (const x of [-14, -6, 2, 10]) c.fillRect(x, -13, 4, 26); // reactor vents
 }
+function tracks(c, glow, x, y, w, h, edge) { // one track unit with its links
+  glow(edge, 7); c.fillStyle = '#16131c'; c.strokeStyle = edge; c.lineWidth = 1.6; c.beginPath(); c.rect(x, y, w, h); c.fill(); c.stroke(); glow();
+  c.fillStyle = '#4b4552'; for (let i = x + 2; i < x + w - 3; i += 6) c.fillRect(i, y + 1.4, 2.6, h - 2.8);
+}
+function paintArmor(c, glow) { // battle tank hull: wedge front, side skirts
+  const col = KINDS.armor.color; for (const y of [-21, 12]) tracks(c, glow, -23, y, 46, 9, '#b0791f');
+  glow(col, 10); shape(c, mirror([[27, -6], [19, -12], [-22, -12], [-25, -8]]), '#4a3512', col, 2.2); glow();
+  shape(c, mirror([[24, -4], [17, -9], [11, -9], [11, -4]]), '#8a6420'); c.fillStyle = '#1f1607'; for (let x = -21; x < -10; x += 3.6) c.fillRect(x, -8, 2, 16);
+}
+function paintArmorGun(c, glow) {
+  const col = KINDS.armor.color; glow(col, 7); c.fillStyle = '#6b4d18'; c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.rect(8, -2.4, 25, 4.8); c.fill(); c.stroke();
+  c.beginPath(); c.rect(31, -4, 6, 8); c.fill(); c.stroke(); shape(c, mirror([[13, -5], [6, -9.5], [-9, -9.5], [-14, -6]]), '#5a4216', col, 2); glow();
+  c.fillStyle = '#ffd78a'; c.fillRect(-8, -5, 9, 2.4); c.fillStyle = '#1f1607'; c.fillRect(-9, 1, 7, 5);
+}
+function paintHeli(c, glow) { // slim body, stub wings with rocket pods, tail boom. The rotor is drawn live.
+  const col = KINDS.heli.color; glow(col, 8); c.strokeStyle = col; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(-33, 0); c.moveTo(-32, -7); c.lineTo(-32, 7); c.stroke();
+  for (const y of [-15, 15]) { c.fillStyle = '#3a1330'; c.lineWidth = 1.6; c.beginPath(); c.rect(-5, y - 3, 15, 6); c.fill(); c.stroke(); } c.fillStyle = col; c.fillRect(-2, -14, 5, 28);
+  shape(c, mirror([[23, -2.5], [15, -7.5], [-6, -8.5], [-16, -3]]), '#4a1a3e', col, 2.2); glow();
+  shape(c, mirror([[20, -2], [14, -5], [7, -5], [7, -2]]), '#a34a8b'); c.fillStyle = '#1c0a18'; for (const x of [-9, -5, -1]) c.fillRect(x, -5, 2, 10);
+}
+function paintSniper(c, glow) { // narrow half-track with two stabiliser arms
+  const col = KINDS.sniper.color; glow(col, 7); c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-4, -8); c.lineTo(-13, -19); c.moveTo(-4, 8); c.lineTo(-13, 19); c.stroke(); c.fillStyle = col; c.fillRect(-17, -21, 8, 3.4); c.fillRect(-17, 17.6, 8, 3.4);
+  for (const y of [-12, 7]) tracks(c, glow, -14, y, 28, 5, '#a33a3a'); glow(col, 9); shape(c, mirror([[17, -3], [11, -7.5], [-14, -7.5], [-17, -4]]), '#431519', col, 2); glow();
+}
+function paintSniperGun(c, glow) {
+  const col = KINDS.sniper.color; glow(col, 7); c.fillStyle = '#7b2a30'; c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.rect(0, -3.8, 40, 2.4); c.rect(0, 1.4, 40, 2.4); c.fill(); c.stroke(); // two open rails
+  c.fillStyle = '#ffb3a8'; for (const x of [10, 19, 28]) c.fillRect(x, -4.6, 2.6, 9.2); shape(c, mirror([[8, -4.6], [-7, -6], [-10, -3]]), '#5c1f26', col, 1.6); glow();
+}
+function paintMortar(c, glow) {
+  const col = KINDS.mortar.color; for (const y of [-19, 11]) tracks(c, glow, -19, y, 38, 8, '#94643a');
+  glow(col, 9); shape(c, mirror([[20, -8], [15, -11.5], [-18, -11.5], [-21, -8]]), '#3f2a19', col, 2.2); glow();
+  c.fillStyle = '#1a110a'; c.fillRect(-12, -8, 26, 16); // open bed, with the tube standing in it seen from above
+  glow(col, 6); shape(c, octagon(7.5), '#6e4a2c', col, 2); glow(); shape(c, octagon(4), '#0b0705'); c.fillStyle = '#c9905c'; for (const y of [-6.5, -1.5, 3.5]) c.fillRect(-16, y, 7, 3);
+}
+function paintPlasma(c, glow) {
+  const col = KINDS.plasma.color; for (const y of [-19, 12]) tracks(c, glow, -15, y, 30, 7, '#8d52b0');
+  glow(col, 10); shape(c, octagon(17), '#2c1640', col, 2.4); glow(); for (let i = 0; i < 8; i += 2) { const a = i / 8 * TAU; shape(c, [[Math.cos(a - .2) * 14, Math.sin(a - .2) * 14], [Math.cos(a + .2) * 14, Math.sin(a + .2) * 14], [Math.cos(a) * 9, Math.sin(a) * 9]], '#7b4aa0'); }
+}
+function paintPlasmaGun(c, glow) {
+  const col = KINDS.plasma.color; glow(col, 8); shape(c, [[26, -9], [29, -6], [12, -2], [12, 2], [29, 6], [26, 9], [6, 6], [-9, 6], [-9, -6], [6, -6]], '#4d2a6b', col, 1.8); glow(); // forked emitter
+  c.fillStyle = '#f0d4ff'; for (const x of [-6, -1.5, 3]) c.fillRect(x, -4, 2.4, 8);
+}
+function paintHunter(c, glow, burn) { // three-pronged dart, white hot
+  glow('#ffd447', 9); shape(c, [[-7, -3.4], [-18 - burn * 7, 0], [-7, 3.4]], '#fff0b8');
+  glow('#ff5a4d', 11); shape(c, mirror([[17, 0], [4, -3.4], [7, -12], [-9, -8], [-7, -2.6]]), '#5a2230', '#ffffff', 2); glow(); c.fillStyle = '#ffd447'; c.fillRect(-4, -1.4, 13, 2.8);
+}
+function paintDrone(c, glow, _, k = skin) { // the player's own drone form, in the colors of the equipped skin
+  glow(k.trim, 8); c.strokeStyle = k.trim; c.lineWidth = 4; c.beginPath(); for (const [x, y] of [[17, -19], [17, 19], [-17, -19], [-17, 19]]) { c.moveTo(0, 0); c.lineTo(x, y); } c.stroke();
+  for (const x of [-17, 17]) for (const y of [-19, 19]) { c.fillStyle = k.dark; c.strokeStyle = k.trim; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 11, 0, TAU); c.fill(); c.stroke(); }
+  glow(k.trim, 11); shape(c, mirror([[22, -4], [13, -9], [-13, -9], [-20, -4]]), k.hull, k.trim, 2.2); glow(); shape(c, mirror([[18, -3], [11, -6.5], [4, -6.5], [4, -3]]), k.light); c.fillStyle = k.accent; c.fillRect(-15, -1.2, 14, 2.4);
+}
+function paintCarrier(c, glow) { // flying launch deck: four lift fans on the corners, hatches down the middle
+  const col = BOSSES[0].color; glow(col, 9); c.strokeStyle = '#3c6aa8'; c.lineWidth = 9; c.beginPath(); c.moveTo(-44, -44); c.lineTo(44, 44); c.moveTo(44, -44); c.lineTo(-44, 44); c.stroke();
+  for (const x of [-46, 46]) for (const y of [-46, 46]) { c.fillStyle = '#0f1830'; c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 23, 0, TAU); c.fill(); c.stroke(); }
+  glow(col, 16); shape(c, mirror([[66, -12], [40, -34], [-40, -34], [-58, -18]]), '#152341', col, 3.4); c.stroke(); glow();
+  shape(c, mirror([[60, -9], [40, -26], [30, -26], [30, -9]]), '#35588f'); c.fillStyle = '#0a1122'; c.fillRect(-46, -5, 72, 10);
+  for (let i = 0; i < 4; i++) for (const y of [-25, 9]) { c.fillStyle = '#0a1122'; c.fillRect(-44 + i * 17, y, 13, 16); c.fillStyle = '#ffd447'; c.fillRect(-44 + i * 17, y + (y < 0 ? 13.5 : 0), 13, 2.5); } // launch hatches
+}
+function paintColossus(c, glow) { // siege tank on four track units
+  const col = BOSSES[1].color; for (const x of [-62, 6]) for (const y of [-62, 40]) tracks(c, glow, x, y, 58, 22, '#a4501f');
+  glow(col, 16); shape(c, mirror([[70, -20], [54, -40], [-56, -40], [-66, -28]]), '#2b1710', col, 3.6); c.stroke(); glow();
+  shape(c, mirror([[65, -16], [52, -33], [38, -33], [38, -16]]), '#7a3a1c'); c.fillStyle = '#120806'; for (let y = -24; y <= 18; y += 7) c.fillRect(-60, y, 15, 4); c.fillStyle = '#ffb48a'; for (const y of [-37, 33.5]) c.fillRect(-36, y, 62, 3.5);
+}
+function paintColossusGun(c, glow) {
+  const col = BOSSES[1].color; glow(col, 10); c.fillStyle = '#5a2c16'; c.strokeStyle = col; c.lineWidth = 2.4; for (const y of [-14, 5]) { c.beginPath(); c.rect(20, y, 58, 9); c.fill(); c.stroke(); c.beginPath(); c.rect(72, y - 2.5, 12, 14); c.fill(); c.stroke(); }
+  shape(c, mirror([[34, -14], [18, -28], [-22, -28], [-34, -16]]), '#3a1e12', col, 3); glow(); shape(c, mirror([[28, -11], [15, -21], [4, -21], [4, -11]]), '#8a4523'); c.fillStyle = '#ffcfae'; for (const x of [-24, -17, -10]) c.fillRect(x, -10, 4, 20);
+}
+function paintDreadGun(c, glow) { // deck turret with twin barrels
+  const col = BOSSES[3].color; glow(col, 7); c.fillStyle = '#4b2145'; c.strokeStyle = col; c.lineWidth = 1.6; for (const y of [-6.5, 2.5]) { c.beginPath(); c.rect(6, y, 27, 4); c.fill(); c.stroke(); }
+  shape(c, mirror([[13, -7], [5, -11], [-9, -11], [-13, -6]]), '#3a1a38', col, 2); glow(); c.fillStyle = '#ffb3ee'; c.fillRect(-8, -5, 3, 10);
+}
+function paintRaptor(c, glow) { // heavy gunship helicopter: long body, wide stub wings with pods, twin tail. The rotor is drawn live.
+  const col = BOSSES[2].color; glow(col, 9); shape(c, mirror([[-30, -5], [-84, -3.5], [-88, 0]]), '#3d1119', col, 2.4); c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(-80, -20); c.lineTo(-76, 20); c.stroke();
+  shape(c, [[8, -46], [-10, -46], [-14, 0], [-10, 46], [8, 46], [16, 0]], '#4a1620', col, 2.4);
+  for (const y of [-46, -33, 33, 46]) { c.fillStyle = '#240a0f'; c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); c.rect(-15, y - 5, 34, 10); c.fill(); c.stroke(); c.fillStyle = '#ffd9a0'; c.fillRect(15, y - 3, 4, 6); }
+  glow(col, 15); shape(c, mirror([[62, -4], [46, -14], [6, -18], [-28, -15], [-40, -5]]), '#2f0c14', col, 3.2); c.stroke(); glow();
+  shape(c, mirror([[55, -3], [42, -10], [24, -12], [24, -3]]), '#96303f'); c.fillStyle = '#130508'; for (const x of [-26, -18, -10, -2]) c.fillRect(x, -9, 4, 18);
+}
 function paintPlate(c, glow) { // one armor segment, drawn around its own middle
   glow('#ff4fd8', 5); shape(c, [[8, -19], [8, 19], [-8, 13], [-8, -13]], '#6d5a80', '#d7b4e6', 1.8); glow();
   c.fillStyle = '#3f3350'; c.fillRect(-3, -9, 5, 18);
@@ -1313,6 +1462,10 @@ function paintOrb(c, glow) { // plasma: a spiky star, clearly not one of yours
   glow('#ff4fd8', 13); shape(c, Array.from({ length:12 }, (_, i) => { const a = i / 12 * TAU, d = i % 2 ? 7 : 11; return [Math.cos(a) * d, Math.sin(a) * d]; }), '#ff4fd8');
   glow(); shape(c, octagon(5), '#ffe3f8');
 }
+function paintShell(c, glow) { // enemy tank shell: a blunt red slug, nothing like your thin yellow ones
+  glow('#ff4d5e', 11); shape(c, mirror([[11, 0], [6, -5], [-8, -5], [-10, -3]]), '#ff8f7a', '#ff4d5e', 2); glow(); c.fillStyle = '#fff1ea'; c.fillRect(-2, -2, 9, 4);
+}
+function paintRound(c, glow) { glow('#ff6ad5', 9); shape(c, mirror([[9, 0], [3, -3], [-9, -2]]), '#ffe0f5', '#ff6ad5', 1.4); }
 function paintMissile(c, glow) {
   glow('#ff9a2e', 9); shape(c, [[-8, -2.2], [-17, 0], [-8, 2.2]], '#ffcf70');
   glow('#ffb066', 6); shape(c, mirror([[10, 0], [5, -2.8], [-5, -2.8], [-9, -6.5], [-8, -2.5]]), '#f3f6ff', '#ffb066', 1.2);
@@ -1337,11 +1490,15 @@ function buildSprites() {
     rocket: sprite(36, paintRocket), saw: sprite(26, paintSaw), rock: set(6, 40, paintRock),
     chaser: set(6, 36, (c, glow, i) => paintScout(c, glow, i % 3, i > 2)), // 3 rotor angles x 2 LED states
     runner: set(2, 38, paintInterceptor), tank: set(1, 56, paintHeavy),
-    boss: set(1, 100, paintDreadnought), plate: sprite(30, paintPlate), orb: sprite(28, paintOrb), missile: sprite(30, paintMissile), chip: sprite(20, paintChip),
+    armor: set(1, 42, paintArmor), armorGun: set(1, 46, paintArmorGun), heli: set(1, 46, paintHeli), sniper: set(1, 36, paintSniper), sniperGun: set(1, 50, paintSniperGun),
+    mortar: set(1, 38, paintMortar), plasma: set(1, 36, paintPlasma), plasmaGun: set(1, 42, paintPlasmaGun), hunter: set(2, 40, paintHunter), drone: set(1, 48, paintDrone),
+    carrier: set(1, 96, paintCarrier), colossus: set(1, 96, paintColossus), colossusGun: set(1, 100, paintColossusGun), raptor: set(1, 106, paintRaptor), dread: set(1, 100, paintDreadnought), dreadGun: set(1, 44, paintDreadGun),
+    plate: sprite(30, paintPlate), orb: sprite(28, paintOrb), shell: sprite(26, paintShell), round: sprite(24, paintRound), missile: sprite(30, paintMissile), chip: sprite(20, paintChip),
     tracer: sprite(34, paintTracer), flash: sprite(40, paintFlash)
   };
-  for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank', 'gunship', 'sweeper', 'jammer', 'boss']) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
+  for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank', 'gunship', 'sweeper', 'jammer', 'armor', 'heli', 'sniper', 'mortar', 'plasma', 'hunter', 'drone', ...BOSSES.map(b => b.id)]) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
   sprites.shade = whiteout(sprites.hull[0], '#05060c', 1); // an aircraft's shadow on the ground
+  for (const k of ['heli', 'drone', 'carrier', 'raptor']) sprites[k + 'Shade'] = whiteout(sprites[k][0], '#05060c', 1);
   const diamond = r => c => { c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .72, 0); c.lineTo(0, r); c.lineTo(-r * .72, 0); c.closePath(); };
   sprites.gem = glowSprite(6, 9, C.gem, diamond(6), C.gem, 1);
   sprites.gemBig = glowSprite(10, 13, C.gem, diamond(10), '#a9f6ff', 2);
@@ -1456,6 +1613,18 @@ const sfx = (() => {
     intercept:[.05, () => { hiss('highpass', 7200, 3000, .11, .3); clank(rnd(2500, 2900), .13, .07); }], // a sharp crack, nothing like the low thump of a hit
     mutate: [.5, () => { hiss('bandpass', 420, 1500, .7, .4, 1.6, .35); flat('square', 176, .55, .05, .08); }],
     badge:  [.3, () => { clank(760, .5, .11); hiss('bandpass', 2400, 5600, .45, .16, 1.1, .12); }],
+    // New threats, each with its own warning: rotor wash for helicopters, a thin steady tone for a laser and a higher one when it locks
+    heli:   [.25, () => hiss('bandpass', 260, 760, .95, .42, 1.4, .4)],
+    burst:  [.09, () => hiss('bandpass', 1700, 800, .05, .2, 1.2)],
+    laser:  [.2, () => { flat('square', 930, .34, .026, .05); hiss('highpass', 6200, 7600, .34, .05); }],
+    locked: [.12, () => flat('square', 1240, .13, .032, .005)],
+    rail:   [.08, () => { zap(.15, .12); hiss('highpass', 3200, 900, .3, .32); }],
+    cannon: [.08, () => { hiss('lowpass', 1900, 150, .28, .42); clank(330, .16, .05); }],
+    lob:    [.12, () => hiss('bandpass', 280, 1000, .42, .34, 1.3, .05)],
+    slam:   [.3, () => { hiss('lowpass', 900, 60, .85, .85); clank(210, .5, .08); }],
+    phase:  [.5, () => { clank(190, 1.2, .16); hiss('bandpass', 300, 2600, 1, .36, 1.2, .5); }],
+    morph:  [.2, () => { clank(560, .3, .09); hiss('bandpass', 700, 2600, .42, .3, 1.4, .08); }],
+    camp:   [.5, () => { flat('square', 205, .6, .05, .08); hiss('bandpass', 900, 1200, .5, .12, 2, .1); }],
     wave:   [.3, () => flat('triangle', 330, .4, .1, .06)],
     death:  [.5, () => { hiss('lowpass', 2200, 45, 1.7, .9); clank(260, .5, .1); }]
   };
@@ -1476,7 +1645,7 @@ const sfx = (() => {
     },
     engine(level) { // 0 to 1, how hard the tank is driving
       if (!hum || Math.abs(level - humLevel) < .04 && (level || !humLevel)) return;
-      humLevel = level; motor.frequency.value = skin.jet ? 124 : 72; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
+      humLevel = level; motor.frequency.value = player.form === 'drone' ? 158 : skin.jet ? 124 : 72; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
     },
     // Off while the page is hidden. Both are asked for even if the last change is still under way, so the later one wins.
     sleep() { ac?.suspend().catch(() => {}); },
@@ -1496,12 +1665,14 @@ let player, enemies = [], bullets = [], gems = [], particles = [], texts = [], t
 let chips = [], orbs = [], missiles = [], pulses = [], rings = [], boss = null;
 let mutator = null, coming = null, mutatorEnds = 0, extraCd = 0, bag = [], drawn = null; // coming: announced, not here yet
 const mod = key => mutator?.[key] ?? 1;
+let zones = [], lanes = [], shocks = []; // see Enemy attacks
 let rockets = [], bombs = [], bolts = [], revivesLeft = 0, scrapPart = 0, hangarTab = 'parts';
 const cam = { x:0, y:0 };
 
 function newPlayer() {
   return { x:0, y:0, r:14, hp:1, maxHp:0, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0, level:1, xp:0, taken:{},
     empCd:0, missileCd:0, auraCd:0, auraTick:0, pulseCd:0, plateCd:0, dashCd:0, dashT:0, dashId:0, dashX:0, dashY:0, sawA:0, ground:1, groundT:0,
+    form:'tank', morphTo:'tank', morphT:0, morphCd:0, air:0, camp:{ x:0, y:0, t:0, stage:0, next:0, count:0, dir:null },
     hull:-Math.PI / 2, turret:-Math.PI / 2, bank:0, driven:0, lastTread:0 }; // drawing only
 }
 // Every stat is worked out from the Hangar and the upgrade counts, never nudged, so nothing can drift
@@ -1521,7 +1692,7 @@ function recalc() {
 }
 function grant(id) {
   const p = player, reach = p.magnet, had = overclocks;
-  p.taken[id] = (p.taken[id] || 0) + 1; recalc();
+  p.taken[id] = Math.min(MAX_TAKEN, (p.taken[id] || 0) + 1); recalc();
   if (overclocks > had) { stats.overclocks++; checkMilestones(); }
   if (id === 'health') p.hp = Math.min(p.maxHp, p.hp + 30);
   else if (id === 'magnet') p.pulse = { from:reach, t:0 };
@@ -1532,7 +1703,7 @@ function start() {
   player = newPlayer(); recalc(); player.hp = player.maxHp; revivesLeft = MAX_REVIVES; scrapPart = 0;
   newWorld();
   enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
-  chips = []; orbs = []; missiles = []; pulses = []; rings = []; rockets = []; bombs = []; bolts = []; boss = null;
+  chips = []; orbs = []; missiles = []; pulses = []; rings = []; bombs = []; bolts = []; boss = null; clearHazards();
   time = kills = trauma = runScrap = 0; spawnCd = .4; mutator = coming = null; bag = []; drawn = null; cam.x = 0; cam.y = -HUD.shift / zoom;
   startWave(1);
   setState('play');
@@ -1616,10 +1787,10 @@ function revive() {
   if (state !== 'over' || revivesLeft <= 0) return;
   const p = player; revivesLeft--;
   p.hp = Math.ceil(p.maxHp * .6); p.inv = 3; p.flash = p.vx = p.vy = p.dashT = 0;
-  orbs = []; rockets = [];
+  clearHazards(); p.camp = { x:p.x, y:p.y, t:0, stage:0, next:0, count:0, dir:null };
   for (const e of enemies) {
     const d = Math.hypot(e.x - p.x, e.y - p.y);
-    if (e === boss) { if (d < 460) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.x = p.x + Math.cos(a) * 460; e.y = p.y + Math.sin(a) * 460; } e.mode = 'advance'; e.t = 3; }
+    if (e === boss) { if (d < 460) { const a = Math.atan2(e.y - p.y, e.x - p.x); e.x = p.x + Math.cos(a) * 460; e.y = p.y + Math.sin(a) * 460; } e.mode = 'advance'; e.t = 3; e.marks = []; }
     else if (d < 210) { e.dead = true; explode(e.x, e.y, e.k.color, 8, 220, 4); } // cleared, not killed: no pay for it
   }
   enemies = enemies.filter(e => !e.dead);
@@ -1656,6 +1827,7 @@ addEventListener('keydown', e => {
     if (state === 'title' || state === 'over' || state === 'hangar') start(); else if (state === 'paused') resume();
   }
   else if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && state === 'play') { e.preventDefault(); dash(); }
+  else if (e.code === 'KeyE' && state === 'play') morph();
   else if (e.code === 'KeyM') sfx.toggle();
   else if (e.code === 'Escape' && state === 'hangar') setState(hangarFrom);
   else if (e.code === 'KeyP' || e.code === 'Escape') state === 'paused' ? resume() : pause();
@@ -1724,6 +1896,8 @@ $('skins').onclick = e => { const b = e.target.closest('button'); if (b) pickSki
 $('revive').onclick = () => AdManager.showRewarded('extra_life', revive);
 $('dash').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); dash(); });
 $('dash').onclick = e => { if (!e.detail) dash(); }; // keyboard or assistive click
+$('morph').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); morph(); });
+$('morph').onclick = e => { if (!e.detail) morph(); };
 for (const b of document.querySelectorAll('.toSettings')) b.onclick = () => openPanel('settings');
 for (const b of document.querySelectorAll('.resetLayout')) b.onclick = () => { settings.layout = 'default'; settings.pos = { portrait:{}, landscape:{} }; saveSettings(); showSettings(); layout(); };
 $('setDone').onclick = () => openPanel(null);
@@ -1764,7 +1938,7 @@ onPress($('cards'), b => choose([...$('cards').children].indexOf(b)));
 
 /* ---------- HUD layout ---------- */
 // Everything here is in screen pixels. l, t, r and b are the safe-area insets; shift moves the camera so the tank sits in the middle of the clear part.
-const HUD = { l:0, t:0, r:0, b:0, bar:0, shift:0, stick:[0, 0], dash:null, tools:null };
+const HUD = { l:0, t:0, r:0, b:0, bar:0, shift:0, stick:[0, 0], dash:null, tools:null, morph:null };
 let panel = null, drag = null;
 const facing = () => vw > vh ? 'landscape' : 'portrait';
 const overlaps = (a, b, gap = 6) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
@@ -1810,11 +1984,14 @@ function layout() {
   const homeX = left ? vw - HUD.r - 8 - tw : HUD.l + 8, homeY = v.y + v.h / 2 - 22;
   HUD.tools = spot('tools', tw, 44, homeX, homeY, taken);
   HUD.dash = spot('dash', D, D, left ? vw - HUD.r - 18 - D : HUD.l + 18, vh - HUD.b - 24 - D, [...taken, HUD.tools]);
+  const M = small ? 56 : 66, q = HUD.dash; // above Dash, or the nearest free place to that
+  const above = mine.morph ? null : freeSpot(q.x + (q.w - M) / 2, q.y - M - 12, M, M, [...taken, HUD.tools, q]);
+  HUD.morph = above || spot('morph', M, M, 0, 0, [...taken, HUD.tools, q]);
   // On menus the cluster goes home, so a dragged one never covers a menu button. While paused it stays put unless it is in the way.
   let at = HUD.tools;
   if (mine.tools && !panel && state !== 'play' && state !== 'dying')
     if (state !== 'paused' || [...document.querySelectorAll('#paused :is(h2,button)')].some(b => overlaps(at, rectOf(b)))) at = { x:homeX, y:Math.max(homeY, HUD.t + 16) };
-  place($('tools'), at); place($('dash'), HUD.dash);
+  place($('tools'), at); place($('dash'), HUD.dash); place($('morph'), HUD.morph);
 }
 
 // Settings and Customize open on top of whatever screen is showing. The run underneath is paused.
@@ -1866,9 +2043,9 @@ function showSettings() {
   $('custText').textContent = tx.dragHelp(here);
   $('rotate').lastChild.textContent = settings.orient === 'auto' ? '' : tx.rotate(want);
 }
-for (const id of ['tools', 'dash']) {
+for (const id of ['tools', 'dash', 'morph']) {
   const el = $(id), at = e => ({ ...HUD[id], x:e.clientX - vl - drag.ox, y:e.clientY - vt - drag.oy });
-  const others = () => [...reserved(), HUD[id === 'dash' ? 'tools' : 'dash']];
+  const others = () => [...reserved(), ...['tools', 'dash', 'morph'].filter(o => o !== id).map(o => HUD[o])];
   el.addEventListener('pointerdown', e => {
     if (panel !== 'customize' || drag) return;
     e.preventDefault(); drag = { id, pointer:e.pointerId, ox:e.clientX - vl - HUD[id].x, oy:e.clientY - vt - HUD[id].y };
@@ -1916,6 +2093,74 @@ function dash() {
   p.dashX = x; p.dashY = y; p.dashT = .19; p.dashCd = F.dash(n).every; p.dashId++; sfx.play('dash');
   ring(p.x, p.y, DASH_WAVE, .3, '#5fe3ff', 5); // the shockwave: missiles inside it are knocked out all along the dash
 }
+/* ---------- Transform and anti-camping ----------
+   Tank to drone: a short change in which you are slower, six seconds in the air, the same change back, then the cooldown.
+   Neither form and neither change makes you untouchable: the hitbox stays where the machine is, and a drone takes more damage. */
+const flying = () => skin.jet || player.form === 'drone';
+function morph() {
+  const p = player; if (state !== 'play' || p.morphT > 0 || p.form === 'tank' && p.morphCd > 0) return;
+  p.morphTo = p.form === 'tank' ? 'drone' : 'tank'; p.morphT = MORPH.tell; sfx.play('morph'); ring(p.x, p.y, 70, MORPH.tell, skin.trim, 4);
+}
+function stepMorph(dt) {
+  const p = player;
+  if (p.morphT > 0) {
+    if ((p.morphT -= dt) > 0) return;
+    p.morphT = 0; p.form = p.morphTo; p.groundT = 0;
+    if (p.form === 'drone') { p.air = MORPH.air; return; }
+    p.morphCd = MORPH.cd; const q = !skin.jet && rockAt(p.x, p.y, p.r); if (q) hitRock(q, 99); // touching down breaks what is underneath
+    ring(p.x, p.y, 105, .35, skin.trim, 6); hitArea(p.x, p.y, 105, p.damage * 2, 'blast'); sfx.play('boom'); shake(.25);
+  } else if (p.form === 'drone') { if ((p.air -= dt) <= 0) morph(); }
+  else p.morphCd = Math.max(0, p.morphCd - dt);
+}
+function stepCamp(dt) {
+  const p = player, c = p.camp;
+  // The middle of the spot trails you by two seconds, so tight circles count as staying while driving anywhere does not. After the warning it is fixed.
+  if (c.stage < 1) { const k = 1 - Math.exp(-dt / 2); c.x += (p.x - c.x) * k; c.y += (p.y - c.y) * k; }
+  c.t = Math.hypot(p.x - c.x, p.y - c.y) > CAMP.R ? Math.max(0, c.t - dt * 9) : Math.min(14, c.t + dt); // driving off ends it within a couple of seconds
+  if (c.t < 1) c.stage = c.count = 0;
+  if (c.stage < 1 && c.t >= CAMP.warn) { c.stage = 1; sfx.play('camp'); toast(() => [tx.campWarn, tx.campWhy]); }
+  if (c.t >= CAMP.push) p.inv = Math.max(0, p.inv - dt * 2); // shields and grace periods run out three times as fast
+  if (c.t < CAMP.hunt) return;
+  if (c.stage < 2) { c.stage = 2; c.next = 0; sfx.play('camp'); toast(() => [tx.hunted, tx.huntedWhy]); }
+  if ((c.next -= dt) > 0) return;
+  c.next = Math.max(2.2, 4 - .25 * c.count++);
+  addZone(p.x + p.vx * .3, p.y + p.vy * .3, 72, 1.25, 14 + .05 * p.maxHp / damageScale(wave), '#ffd447'); sfx.play('lob');
+  if (c.count % 2) for (let i = 0; i < 2 && enemies.filter(e => e.kind === 'hunter').length < 6; i++) spawnEnemy('hunter');
+}
+// The push: a tank left alone rolls on by itself, at under a third of its speed. Your own steering always wins.
+function drift(mx, my) {
+  const p = player, c = p.camp; if (c.t < CAMP.push || Math.hypot(mx, my) >= CAMP.drift) { c.dir = null; return [mx, my]; }
+  if (c.dir === null) c.dir = p.hull; else if (!flying() && rockAt(p.x + Math.cos(c.dir) * 30, p.y + Math.sin(c.dir) * 30, p.r)) c.dir += .12;
+  return [Math.cos(c.dir) * CAMP.drift, Math.sin(c.dir) * CAMP.drift];
+}
+/* ---------- Long sessions ----------
+   Far from the start of the world, positions lose precision and everything would jitter. So the whole field moves back to the middle, by a whole
+   number of terrain chunks, and nothing on screen changes. */
+function recenter() {
+  const p = player; if (!Number.isFinite(p.x + p.y) || Math.abs(p.x) < FAR && Math.abs(p.y) < FAR) return;
+  const cx = Math.round(p.x / CHUNK / 2) * 2, cy = Math.round(p.y / CHUNK / 2) * 2, X = cx * CHUNK, Y = cy * CHUNK, move = o => { o.x -= X; o.y -= Y; };
+  for (const list of [[p, cam, p.camp], enemies, bullets, gems, particles, texts, treads, chips, orbs, missiles, pulses, rings, rockets, bombs, zones, lanes, shocks]) list.forEach(move);
+  for (const o of [...enemies, ...rockets]) { o.tx -= X; o.ty -= Y; }
+  for (const z of zones) { z.fx -= X; z.fy -= Y; }
+  for (const q of bolts) for (const pt of q.pts) { pt[0] -= X; pt[1] -= Y; }
+  originX += cx; originY += cy; chunkData.clear();
+  chunkArt = new Map([...chunkArt].map(([key, art]) => { const [x, y] = key.split(','); return [x - cx + ',' + (y - cy), art]; }));
+}
+// Once a second: caps the counters and throws out anything that is no longer a number, so one bad value can never spread
+function checkNumbers() {
+  const p = player, num = Number.isFinite;
+  if (!num(p.x) || !num(p.y)) { p.x = num(cam.x) ? cam.x : 0; p.y = num(cam.y) ? cam.y : 0; }
+  if (!num(cam.x) || !num(cam.y)) { cam.x = p.x; cam.y = p.y; }
+  for (const k of ['vx', 'vy', 'xp', 'inv', 'fireCd', 'empCd', 'missileCd', 'auraCd', 'pulseCd', 'plateCd', 'dashCd', 'dashT', 'morphCd', 'morphT', 'air', 'recoil', 'bank', 'hull', 'turret', 'aim', 'driven']) if (!num(p[k])) p[k] = 0;
+  if (!num(p.hp)) p.hp = p.maxHp;
+  const c = p.camp; if (!num(c.x + c.y + c.t + c.next)) { c.x = p.x; c.y = p.y; c.t = c.next = c.stage = 0; }
+  p.inv = Math.min(p.inv, MAX_INV); if (p.driven > 1e6) { p.driven = 0; p.lastTread = 0; }
+  if (!num(bank)) bank = 0; if (!num(runScrap)) runScrap = 0; if (!num(scrapPart)) scrapPart = 0;
+  kills = Math.min(kills, MAX_TOTAL); for (const k of STATS) stats[k] = num(stats[k]) ? Math.min(stats[k], MAX_TOTAL) : 0;
+  const sound = e => num(e.x + e.y + e.hp + e.kx + e.ky); if (enemies.every(sound)) return;
+  const lost = boss && !sound(boss); enemies = enemies.filter(sound); if (lost) { boss = null; clearHazards(); startWave(wave + 1); }
+}
+
 function moveInput() {
   let x = stick.dx, y = stick.dy;
   if (stick.id !== null && Math.hypot(x, y) < .14) x = y = 0;
@@ -1963,7 +2208,7 @@ function showDamage(e, dmg, color, size) {
   if (t && t.life > .6 && t.color === color) { t.amount += dmg; t.str = short(t.amount); return; }
   e.text = floatText(e.x, e.y - e.r, dmg, color, size);
 }
-const ring = (x, y, to, dur, color, width) => rings.push({ x, y, to, t:0, dur, color, width });
+const ring = (x, y, to, dur, color, width) => { if (rings.length >= MAX_RINGS) rings.shift(); rings.push({ x, y, to, t:0, dur, color, width }); };
 const shake = v => { trauma = Math.min(1, trauma + v); };
 // toast() speaks now, over the field. notify() waits its turn: in play it uses the same line, on menus a small card at the top.
 // Both take a function giving [message, small line, smaller line], so a change of language can ask for the words again.
@@ -1998,10 +2243,11 @@ function showMutator() {
 
 /* ---------- Simulation ---------- */
 function addScrap(n) { // Salvage Greed pays fractions, which are carried until they make a whole piece
-  scrapPart += n; const w = Math.floor(scrapPart + 1e-6); scrapPart -= w; runScrap += w; bank += w;
+  scrapPart += n; const w = Math.floor(scrapPart + 1e-6); scrapPart -= w; runScrap = Math.min(MAX_TOTAL, runScrap + w); bank = Math.min(MAX_TOTAL, bank + w);
 }
+const FRESH = { 5:'armor', 8:'heli', 11:'sniper', 12:'mortar', 14:'plasma' }; // the wave that brings each vehicle in
 function startWave(n) {
-  const cleared = n > 1, below = () => cleared ? tx.cleared(n - 1, waveBonus(n - 1)) : '';
+  n = Math.min(n, MAX_WAVE); const cleared = n > 1, below = () => cleared ? tx.cleared(n - 1, waveBonus(n - 1)) : '';
   if (cleared) addScrap(waveBonus(n - 1));
   wave = n; waveT = WAVE_SECONDS; tier = tierOf(n);
   const fresh = n % MUTATOR_EVERY === 0;
@@ -2009,9 +2255,13 @@ function startWave(n) {
   if (fresh) { mutator = coming || drawMutator(); mutatorEnds = n + MUTATOR_WAVES; extraCd = 1; }
   coming = null; showMutator();
   if (cleared) { stats.cleared = Math.max(stats.cleared, n - 1); saveProgress(); checkMilestones(); }
-  if (n % BOSS_EVERY === 0) { spawnBoss(); sfx.play('warn'); } else if (cleared) sfx.play('wave');
-  const m = fresh && mutator, boss = n % BOSS_EVERY === 0;
-  toast(() => !m ? [tx.wave(n), below()] : boss ? [tx.bossWave(n), tx.muts[m.id][1], below()] : [tx.mutWave(n, tx.muts[m.id][0]), tx.muts[m.id][1], below()], m ? 3.4 : 2);
+  const bossId = n % BOSS_EVERY === 0 && (spawnBoss(), boss.id), m = fresh && mutator, s = sectorOf(n), opens = n > 1 && n % BOSS_EVERY === 1, added = FRESH[n];
+  if (bossId) sfx.play('warn'); else if (cleared) sfx.play('wave');
+  if (added) for (let i = n < BOSS_EVERY ? 1 : 0; i < 2; i++) spawnEnemy(added); // one at first, two later
+  const news = () => added ? tx.fresh(tx[added], tx.tips[added]) : opens ? (s - 1) % LOOP_SECTORS === 0 ? tx.loop(loopOf(n)) : tx.sectorNote : '';
+  if (opens || added) { toast(() => [opens ? tx.sector(s) : tx.wave(n), news(), below()], 3.4); return; }
+  if (n === 1) { toast(() => [tx.wave(1), tx.morphTip(MORPH.air, MORPH.cd)], 3.4); return; }
+  toast(() => !m ? [tx.wave(n), below()] : bossId ? [tx.bossWave(n, tx.bosses[bossId]), tx.muts[m.id][1], below()] : [tx.mutWave(n, tx.muts[m.id][0]), tx.muts[m.id][1], below()], m ? 3.4 : 2);
 }
 function drawMutator() { // every one comes up before any repeats, and never the same one twice in a row
   if (!bag.length) { bag = [...MUTATORS].sort(() => Math.random() - .5); if (bag[0] === drawn) bag.push(bag.shift()); }
@@ -2028,10 +2278,13 @@ function dropScrap(x, y, value, spread = 60) {
   const a = Math.random() * TAU;
   chips.push({ x, y, vx:Math.cos(a) * spread, vy:Math.sin(a) * spread, value, wait:.35, v:0, rot:a });
 }
+// kind, first wave, most on the field at once. Everything that shoots also shares one limit.
+const SPECIALISTS = [['armor', 5, 5], ['sweeper', 4, 7], ['gunship', 5, 6], ['jammer', 6, 3], ['heli', 8, 4], ['sniper', 11, 4], ['mortar', 12, 4], ['plasma', 14, 4]];
+const GUNNERS = new Set(['armor', 'gunship', 'heli', 'sniper', 'mortar', 'plasma']);
 function pickKind() {
-  if (wave >= 4 && Math.random() < Math.min(.17, .035 + .009 * wave)) { // specialists, a few at a time
-    const count = {}; for (const e of enemies) count[e.kind] = (count[e.kind] || 0) + 1;
-    const open = [['sweeper', 4, 7], ['gunship', 5, 6], ['jammer', 6, 3]].filter(([k, first, cap]) => wave >= first && (count[k] || 0) < Math.min(cap, 1 + Math.floor((wave - first) / 4)));
+  if (wave >= 3 && Math.random() < Math.min(.19, .035 + .009 * wave)) { // specialists, a few at a time
+    const count = {}; let gunners = 0; for (const e of enemies) { count[e.kind] = (count[e.kind] || 0) + 1; if (GUNNERS.has(e.kind)) gunners++; }
+    const open = SPECIALISTS.filter(([k, first, cap]) => wave >= first && (count[k] || 0) < Math.min(cap, 1 + Math.floor((wave - first) / 4)) && !(GUNNERS.has(k) && gunners >= Math.min(12, 3 + Math.floor(wave / 4))));
     if (open.length) return open[Math.floor(Math.random() * open.length)][0];
   }
   const tank = time < 45 ? 0 : Math.min(.05 + tier * .012, .17);
@@ -2039,59 +2292,269 @@ function pickKind() {
   const r = Math.random();
   return r < tank ? 'tank' : r < tank + runner ? 'runner' : 'chaser';
 }
-function spawnEnemy(kind = pickKind()) {
-  if (enemies.length >= enemyCap) return;
-  const a = Math.random() * TAU, R = spawnRadius(), k = KINDS[kind], hp = k.hp * hpScale(tier);
-  enemies.push({ kind, k, x:player.x + Math.cos(a) * R, y:player.y + Math.sin(a) * R, r:k.r, hp, maxHp:hp,
+function spawnEnemy(kind = pickKind(), x, y) { // a place is given for escorts dropped by a boss
+  const sent = x !== undefined || kind === 'hunter'; if (enemies.length >= enemyCap + (sent ? 24 : 0)) return;
+  const a = Math.random() * TAU, R = spawnRadius(), k = KINDS[kind], vet = kind !== 'hunter' && Math.random() < veteranChance(wave), hp = k.hp * hpScale(tier) * (vet ? 2 : 1);
+  if (x === undefined) { x = player.x + Math.cos(a) * R; y = player.y + Math.sin(a) * R; }
+  enemies.push({ kind, k, x, y, r:k.r, hp, maxHp:hp,
     speed:k.speed * speedScale(wave) * rnd(.92, 1.08), stun:0, burn:0, pulse:null, text:null, rot:Math.random() * TAU, seed:Math.random() * TAU, flash:0, kx:0, ky:0, dead:false,
-    chill:0, sawAt:0, ram:0, boost:false, head:a + Math.PI, run:false, cd:rnd(1, 2.4), aimT:0, tx:0, ty:0 });
+    chill:0, sawAt:0, ram:0, boost:false, head:a + Math.PI, run:false, cd:rnd(1, 2.4), aimT:0, tx:0, ty:0,
+    vet, mode:'', tell:0, tell0:1, tur:a + Math.PI, dir:0, alt:1, t:0, gap:0, kick:0, dug:0, lane:null, life:14 });
 }
 
-function spawnBoss() {
-  const a = Math.random() * TAU, R = spawnRadius() + 40, k = KINDS.boss, hp = Math.round(k.hp * hpScale(tier));
-  boss = { kind:'boss', k, x:player.x + Math.cos(a) * R, y:player.y + Math.sin(a) * R, r:k.r, hp, maxHp:hp, speed:k.speed,
-    rot:a + Math.PI, seed:0, flash:0, kx:0, ky:0, dead:false, stun:0, burn:0, pulse:null, text:null,
-    chill:0, sawAt:0, ram:0, mode:'advance', t:3, turn:0, dir:0, age:0, volleys:0, plates:8 };
+/* ---------- Enemy attacks ----------
+   Three kinds of danger besides missiles, and each one shows where it will land before it does:
+   orbs   fly in a straight line (plasma, tank shells, helicopter rounds).
+   zones  are circles that explode when their time runs out (mortars, carpet bombs, strikes on a tank that stays put).
+   lanes  are straight lines that fire at once along their whole length (sniper and boss rails). One with an owner follows it, tracks you
+          until `lock` seconds are left, and is called off if the owner is destroyed or stunned.
+   shocks are rings running along the ground from a boss slam. The drone form is above them. */
+const ORB_R = { plasma:8, shell:7, round:5 }, SHOCK_R = 270, MAX_TELLS = 6;
+let telling = 0; // enemies warming up a shot right now
+function addOrb(x, y, a, v, type, dmg, life = 5.5) {
+  if (orbs.length >= MAX_ORBS) return;
+  v *= shotScale(); orbs.push({ x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, a, type, dmg, r:ORB_R[type], life });
+}
+function addZone(x, y, r, t, dmg, color, from) { if (zones.length < MAX_ZONES) zones.push({ x, y, r, t, t0:t, dmg, color, fx:from ? from.x : x, fy:from ? from.y : y - 420 }); }
+function addLane(o) { if (lanes.length >= MAX_LANES) return null; const l = { off:0, follow:0, lock:0, fired:0, dead:false, heavy:false, ...o, t0:o.t }; lanes.push(l); return l; }
+const ahead = (from, v) => { // the spot to aim at so a shot at speed v meets you if you keep going
+  const p = player, t = Math.min(.9, Math.hypot(p.x - from.x, p.y - from.y) / (v * shotScale())); return [p.x + p.vx * t * .85, p.y + p.vy * t * .85];
+};
+const angleAhead = (from, v) => { const [x, y] = ahead(from, v); return Math.atan2(y - from.y, x - from.x); };
+const inView = e => Math.abs(e.x - player.x) < vw / zoom / 2 - 14 && Math.abs(e.y - player.y + HUD.shift / zoom) < vh / zoom / 2 - 14; // nothing opens fire from off screen
+const struck = (dmg, from) => { if (player.inv <= 0) hurtPlayer(dmg, from); return state !== 'play'; }; // true when that ended the run
+function fireLane(l) {
+  const p = player, cos = Math.cos(l.a), sin = Math.sin(l.a); l.fired = .18; sfx.play('rail');
+  for (let d = 30; d < l.len; d += 22) { // rocks stop a sniper's shot, and a boss breaks them
+    const q = rockAt(l.x + cos * d, l.y + sin * d, 3); if (!q) continue;
+    hitRock(q, l.heavy ? 9 : 2); if (!l.heavy) { l.len = d; break; }
+  }
+  const along = clamp((p.x - l.x) * cos + (p.y - l.y) * sin, 0, l.len), x = l.x + cos * along, y = l.y + sin * along;
+  sparks(l.x + cos * l.len, l.y + sin * l.len, cos, sin, 5);
+  return Math.hypot(p.x - x, p.y - y) < l.w + p.r * .7 && struck(l.dmg, { x:x - cos * 30, y:y - sin * 30 });
+}
+function stepHazards(dt) { // true when the run ended
+  const p = player;
+  for (const l of lanes) {
+    if (l.fired > 0) { if ((l.fired -= dt) <= 0) l.dead = true; continue; }
+    if (l.owner) { if (l.owner.dead || l.owner.stun > 0) { l.dead = true; continue; } l.x = l.owner.x; l.y = l.owner.y; }
+    const was = l.t; l.t -= dt;
+    if (l.follow && l.t > l.lock) l.a = turnTo(l.a, Math.atan2(p.y - l.y, p.x - l.x) + l.off, 1 - Math.exp(-dt * l.follow));
+    if (l.follow && was > l.lock && l.t <= l.lock) sfx.play('locked');
+    if (l.t <= 0 && fireLane(l)) return true;
+  }
+  lanes = lanes.filter(l => !l.dead);
+  for (const z of zones) {
+    if ((z.t -= dt) > 0) continue;
+    explode(z.x, z.y, z.color, 14, 260, 6); explode(z.x, z.y, '#fff3c9', 5, 150, 4); ring(z.x, z.y, z.r, .3, z.color, 6); sfx.play('blast');
+    const q = rockAt(z.x, z.y, z.r * .5); if (q) hitRock(q, 3);
+    if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.r * .5) { shake(.2); if (struck(z.dmg, z)) return true; }
+  }
+  zones = zones.filter(z => z.t > 0);
+  for (const s of shocks) {
+    s.r += s.v * dt;
+    if (p.form !== 'drone' && Math.abs(Math.hypot(p.x - s.x, p.y - s.y) - s.r) < 15 + p.r * .5 && struck(s.dmg, s)) return true;
+  }
+  shocks = shocks.filter(s => s.r < s.to);
+  return false;
+}
+function clearHazards() { orbs = []; rockets = []; zones = []; lanes = []; shocks = []; }
+
+/* ---------- Enemy vehicles and gunners ----------
+   v is the speed for this step. tell is the warning before a shot: while it runs, the machine commits and stops moving or turning away. */
+const SHELL_V = 300, ROUND_V = 285;
+function keepRange(e, dt, dx, dy, d, v, want, slide = .5) {
+  const radial = d > want + 25 ? 1 : d < want - 45 ? -.8 : 0, side = e.seed > Math.PI ? slide : -slide, mx = dx * radial - dy * side, my = dy * radial + dx * side;
+  e.x += mx * v * dt; e.y += my * v * dt; if (mx || my) e.rot = turnTo(e.rot, Math.atan2(my, mx), 1 - Math.exp(-dt * 4));
+}
+// Before the first boss, gunners take almost twice as long between shots
+function ready(e, dt) { return (e.cd -= dt * Math.min(1, .5 + .05 * wave) ** 1.5) <= 0 && telling < MAX_TELLS && inView(e); }
+function warm(e, seconds) { e.tell = e.tell0 = seconds * tellScale(); telling++; }
+const UNITS = {
+  // Battle tank: stops, swings its turret to where you are heading, holds the line for a moment, then fires along it
+  armor(e, dt, dx, dy, d, v) {
+    if (e.tell > 0) {
+      if ((e.tell -= dt) > .28) e.tur = turnTo(e.tur, angleAhead(e, SHELL_V), 1 - Math.exp(-dt * 9));
+      if (e.tell > 0) return;
+      addOrb(e.x + Math.cos(e.tur) * 30, e.y + Math.sin(e.tur) * 30, e.tur, SHELL_V, 'shell', 12); e.cd = rnd(2.4, 3.6); e.kick = 1; sfx.play('cannon'); return;
+    }
+    keepRange(e, dt, dx, dy, d, v, standoff() * .8, .35); e.tur = turnTo(e.tur, Math.atan2(dy, dx), 1 - Math.exp(-dt * 3));
+    if (ready(e, dt)) { warm(e, .8); sfx.play('lock'); }
+  },
+  // Helicopter: circles high with its shadow far off, comes down (the warning), sprays a burst while it slides past, and climbs again
+  heli(e, dt, dx, dy, d, v) {
+    const to = Math.atan2(dy, dx); e.rot = turnTo(e.rot, to, 1 - Math.exp(-dt * 6));
+    if (e.mode === 'dive') {
+      e.tell -= dt; e.alt = .25 + .75 * clamp(e.tell / e.tell0, 0, 1);
+      if (e.tell <= 0) { e.mode = 'strafe'; e.t = .95; e.gap = 0; }
+    } else if (e.mode === 'strafe') {
+      e.x += Math.cos(e.dir) * v * 1.55 * dt; e.y += Math.sin(e.dir) * v * 1.55 * dt; e.alt = .25;
+      if ((e.gap -= dt) <= 0) { e.gap = .16; addOrb(e.x + Math.cos(to) * 22, e.y + Math.sin(to) * 22, to + rnd(-.05, .05), ROUND_V, 'round', 8); sfx.play('burst'); }
+      if ((e.t -= dt) <= 0) { e.mode = 'cruise'; e.cd = rnd(2.4, 3.8); }
+    } else {
+      e.alt = Math.min(1, e.alt + dt * 1.4);
+      const face = e.rot; keepRange(e, dt, dx, dy, d, v, standoff() * .95, .8); e.rot = face;
+      if (ready(e, dt)) { e.mode = 'dive'; warm(e, .85); e.dir = to + (e.seed > Math.PI ? 1 : -1) * 1.45; sfx.play('heli'); }
+    }
+  },
+  // Rail sniper: a laser follows you, turns white when it stops following, and then the shot lands along it
+  sniper(e, dt, dx, dy, d, v) {
+    if (e.lane) { e.tur = e.lane.a; if (e.lane.dead) { e.lane = null; e.cd = rnd(3, 4.4); } return; }
+    keepRange(e, dt, dx, dy, d, v, standoff() * 1.12, .4); e.tur = turnTo(e.tur, Math.atan2(dy, dx), 1 - Math.exp(-dt * 5));
+    if (ready(e, dt) && lanes.filter(l => l.owner && l.owner !== boss).length < 3) { e.lane = addLane({ owner:e, x:e.x, y:e.y, a:e.tur, len:760, w:7, t:1.3 * tellScale(), lock:.4, follow:7, dmg:20 }); sfx.play('laser'); }
+  },
+  // Mortar carrier: braces, then lobs shells at circles around where you are heading
+  mortar(e, dt, dx, dy, d, v) {
+    if (e.tell > 0) {
+      if ((e.tell -= dt) > 0) return;
+      const n = Math.min(3, Math.ceil(sectorOf(wave) / 2)), [x, y] = ahead(e, 420); e.cd = rnd(3.4, 4.8); e.kick = 1; sfx.play('lob');
+      for (let i = 0; i < n; i++) { const a = rnd(0, TAU), k = i ? rnd(80, 130) : rnd(0, 18); addZone(x + Math.cos(a) * k, y + Math.sin(a) * k, 56, (1.3 + i * .16) * tellScale(), 17, e.k.color, e); }
+      return;
+    }
+    keepRange(e, dt, dx, dy, d, v, standoff() * 1.05, .3);
+    if (ready(e, dt)) warm(e, .5);
+  },
+  // Plasma turret: drives into range and digs in. From then on it holds its ground and fires fans, until you are far away.
+  plasma(e, dt, dx, dy, d, v) {
+    e.tur = turnTo(e.tur, Math.atan2(dy, dx), 1 - Math.exp(-dt * (e.tell > 0 ? 3.5 : 6)));
+    e.dug = clamp(e.dug + (e.mode === 'dug' ? dt : -dt) / .5, 0, 1);
+    if (e.mode !== 'dug') { if (d < standoff() && inView(e)) { e.mode = 'dug'; e.cd = 1; } else { e.x += dx * v * dt; e.y += dy * v * dt; e.rot = turnTo(e.rot, Math.atan2(dy, dx), 1 - Math.exp(-dt * 4)); } return; }
+    if (e.tell > 0) {
+      if ((e.tell -= dt) > 0) return;
+      const n = sectorOf(wave) > 2 ? 5 : 3; for (let i = 0; i < n; i++) addOrb(e.x + Math.cos(e.tur) * 20, e.y + Math.sin(e.tur) * 20, e.tur + (i - (n - 1) / 2) * .24, 165, 'plasma', 13);
+      e.cd = rnd(2.4, 3.4); sfx.play('plasma'); return;
+    }
+    if (d > 540) { e.mode = ''; return; }
+    if (ready(e, dt)) warm(e, .85);
+  }
+};
+function rockSlide(e) { // ground vehicles walk around rocks
+  const q = rockAt(e.x, e.y, e.r * .8); if (!q) return;
+  const rx = e.x - q.x, ry = e.y - q.y, rd = Math.hypot(rx, ry) || 1, R = q.r + e.r * .8; e.x = q.x + rx / rd * R - ry / rd * .5; e.y = q.y + ry / rd * R + rx / rd * .5;
+}
+
+/* ---------- Bosses ----------
+   A boss closes in, picks the next attack from its kit, warns, and strikes. At two thirds and one third of its armor it stops, vents and
+   moves to its next phase with a new kit and shorter rests. It can be damaged at every moment, the phase change included. */
+function spawnBoss(k = BOSSES[stats.met % BOSSES.length]) {
+  const a = Math.random() * TAU, R = spawnRadius() + 40, hp = Math.round(k.hp * hpScale(tier)); stats.met++;
+  boss = { kind:'boss', id:k.id, k, x:player.x + Math.cos(a) * R, y:player.y + Math.sin(a) * R, r:k.r, hp, maxHp:hp, speed:k.speed,
+    rot:a + Math.PI, aim:a + Math.PI, seed:0, flash:0, kx:0, ky:0, dead:false, stun:0, burn:0, pulse:null, text:null, chill:0, sawAt:0, ram:0,
+    mode:'advance', t:2.6, t0:1, atk:'', queue:[], phase:1, dir:0, left:0, gap:0, spin:0, marks:[], side:1, age:0, plates:8 };
   enemies.push(boss);
 }
-// The boss walks in, then alternates two attacks. Both are announced: a marked lane for the charge, glowing vents for the plasma.
-const AIM = 1.05, VENT = .85, CHARGE = .7, CHARGE_SPEED = 640;
+const CHARGE = .7, CHARGE_SPEED = 640, STRAFE_SPEED = 430;
+const muzzle = (b, a, v, type, dmg) => addOrb(b.x + Math.cos(a) * b.r * .92, b.y + Math.sin(a) * b.r * .92, a, v, type, dmg);
+// tell: seconds of warning. prep runs once as the warning starts, aim during it, begin when it ends, and run every step until it returns true.
+const ATTACKS = {
+  ring:{ tell:.9, sound:'charge', begin(b) { b.left = b.phase; b.gap = 0; },
+    run(b, dt) {
+      if ((b.gap -= dt) > 0) return false;
+      const n = Math.min(20, 8 + 2 * sectorOf(wave)), from = Math.random() * TAU; for (let i = 0; i < n; i++) muzzle(b, from + i / n * TAU, 125, 'plasma', 16);
+      sfx.play('plasma'); shake(.2); b.gap = .65; return --b.left <= 0;
+    } },
+  spiral:{ tell:.9, sound:'charge', begin(b) { b.left = 18 + 4 * b.phase; b.gap = 0; b.spin = Math.random() * TAU; b.side = Math.random() < .5 ? 1 : -1; },
+    run(b, dt) {
+      if ((b.gap -= dt) > 0) return false;
+      const arms = b.phase > 2 ? 3 : 2; for (let i = 0; i < arms; i++) muzzle(b, b.spin + i / arms * TAU, 140, 'plasma', 14);
+      b.spin += .31 * b.side; b.gap += .1; sfx.play('plasma'); return --b.left <= 0;
+    } },
+  fan:{ tell:.85, sound:'lock', begin(b) { b.left = 1 + b.phase; b.gap = 0; },
+    run(b, dt) {
+      if ((b.gap -= dt) > 0) return false;
+      const a = b.aim = angleAhead(b, 240); for (let i = -2; i <= 2; i++) muzzle(b, a + i * .2, 240, 'shell', 15);
+      sfx.play('cannon'); shake(.2); b.gap = .55; return --b.left <= 0;
+    } },
+  charge:{ tell:1.05, sound:'charge', prep(b, to) { b.dir = to; },
+    aim(b, dt, to) { if (b.t > b.t0 * .52) b.dir = turnTo(b.dir, to, 1 - Math.exp(-dt * 8)); b.rot = turnTo(b.rot, b.dir, 1 - Math.exp(-dt * 10)); }, // then the lane locks, which is the moment to step out
+    begin(b) { b.left = CHARGE; b.rot = b.dir; sfx.play('blast'); },
+    run(b, dt) {
+      b.x += Math.cos(b.dir) * CHARGE_SPEED * dt; b.y += Math.sin(b.dir) * CHARGE_SPEED * dt; explode(b.x - Math.cos(b.dir) * 55, b.y - Math.sin(b.dir) * 55, b.k.color, 1, 90, 6);
+      for (const [ox, oy] of [[0, 0], [45, 0], [-45, 0], [0, 45], [0, -45]]) { const q = rockAt(b.x + ox, b.y + oy, 26); if (q) hitRock(q, 9); } // rocks do not stop it
+      return (b.left -= dt) <= 0;
+    } },
+  shock:{ tell:1.2, sound:'charge', begin(b) { shocks.push({ x:b.x, y:b.y, r:b.r * .6, to:SHOCK_R, v:430, dmg:22 }); ring(b.x, b.y, SHOCK_R, .6, b.k.color, 9); shake(.7); sfx.play('slam'); b.left = .4; }, run:(b, dt) => (b.left -= dt) <= 0 },
+  mortars:{ tell:.45, sound:'lob',
+    begin(b) {
+      const n = Math.min(9, 1 + 2 * b.phase + Math.floor(sectorOf(wave) / 2)), [x, y] = ahead(b, 420), from = Math.random() * TAU; b.left = 1;
+      for (let i = 0; i < n; i++) { const a = from + i * 2.4, k = i ? 95 + 28 * Math.sqrt(i) + rnd(-10, 10) : 0; addZone(x + Math.cos(a) * k, y + Math.sin(a) * k, 58, (1.25 + i * .13) * tellScale(), 18, b.k.color, b); }
+    }, run:(b, dt) => (b.left -= dt) <= 0 },
+  carpet:{ tell:.5, sound:'heli', // a line of bombs laid along your path
+    begin(b) {
+      const p = player, n = 6 + b.phase, a = Math.hypot(p.vx, p.vy) > 40 ? Math.atan2(p.vy, p.vx) : Math.random() * TAU; b.left = 1.1;
+      for (let i = 0; i < n; i++) addZone(p.x + Math.cos(a) * (i - 1.5) * 84, p.y + Math.sin(a) * (i - 1.5) * 84, 50, (1 + i * .11) * tellScale(), 17, b.k.color, b);
+    }, run:(b, dt) => (b.left -= dt) <= 0 },
+  broadside:{ tell:.35, sound:'laser', // parallel rails across the field, with room to stand between them
+    begin(b) {
+      const p = player, a = Math.random() * TAU, n = b.phase > 1 ? 4 : 3, on = 1 + Math.floor(Math.random() * (n - 2)), slip = rnd(-14, 14), t = 1.4 * tellScale(); b.left = t + .3; // one of the inner ones always runs through you
+      for (let i = 0; i < n; i++) { const off = (i - on) * 155 + slip; addLane({ x:p.x - Math.sin(a) * off - Math.cos(a) * 620, y:p.y + Math.cos(a) * off - Math.sin(a) * 620, a, len:1240, w:16, t, dmg:22, heavy:true }); }
+    }, run:(b, dt) => (b.left -= dt) <= 0 },
+  rail:{ tell:.35, sound:'laser', begin(b) { b.left = b.phase; b.gap = 0; },
+    run(b, dt) {
+      if ((b.gap -= dt) > 0) return false; if (b.left-- <= 0) return true;
+      for (const off of b.phase > 2 ? [-.32, 0, .32] : [0]) addLane({ owner:b, x:b.x, y:b.y, a:b.aim + off, off, len:1000, w:12, t:1.2 * tellScale(), lock:.42, follow:6, dmg:22, heavy:true });
+      sfx.play('laser'); b.gap = b.left ? .85 : 1.35; return false;
+    } },
+  salvo:{ tell:.65, sound:'lock', begin(b) { b.left = 2 + b.phase; b.gap = 0; }, // marked missiles, which your guns can shoot down
+    run(b, dt) {
+      if ((b.gap -= dt) > 0) return false;
+      if (rockets.length < MAX_ROCKETS) {
+        const [px, py] = ahead(b, 300), a = Math.random() * TAU, k = b.left % 2 ? 0 : rnd(60, 120), tx = px + Math.cos(a) * k, ty = py + Math.sin(a) * k, from = b.aim + (b.left % 2 ? 1 : -1) * 1.2;
+        const x = b.x + Math.cos(from) * b.r * .8, y = b.y + Math.sin(from) * b.r * .8;
+        rockets.push({ x, y, a:Math.atan2(ty - y, tx - x), v:290 * shotScale(), tx, ty, left:Math.max(40, Math.hypot(tx - x, ty - y)), dead:false }); sfx.play('rocket');
+      }
+      b.gap = .28; return --b.left <= 0;
+    } },
+  strafe:{ tell:1, sound:'heli', prep(b, to) { b.side = Math.random() < .5 ? 1 : -1; b.dir = to; }, // a pass beside you, guns on you the whole way
+    aim(b, dt, to, d) { if (b.t > b.t0 * .45) b.dir = turnTo(b.dir, to + b.side * Math.asin(Math.min(.9, 135 / Math.max(d, 1))), 1 - Math.exp(-dt * 8)); b.rot = turnTo(b.rot, b.dir, 1 - Math.exp(-dt * 8)); },
+    begin(b) { b.left = 1.15; b.gap = 0; },
+    run(b, dt, to) {
+      b.x += Math.cos(b.dir) * STRAFE_SPEED * dt; b.y += Math.sin(b.dir) * STRAFE_SPEED * dt;
+      if ((b.gap -= dt) <= 0) { b.gap = .13; muzzle(b, to + rnd(-.08, .08), 270, 'round', 11); sfx.play('burst'); }
+      return (b.left -= dt) <= 0;
+    } },
+  drop:{ tell:1.1, sound:'mutate', // hatches open around it, then the escort comes out
+    prep(b) {
+      const list = b.id === 'raptor' ? ['heli', 'heli'] : [...Array(3 + b.phase).fill('chaser'), 'runner', 'runner', ...(b.phase > 1 ? ['gunship'] : [])], from = Math.random() * TAU;
+      b.marks = list.map((kind, i) => { const a = from + i / list.length * TAU; return { kind, x:Math.cos(a) * (b.r + 42), y:Math.sin(a) * (b.r + 42) }; });
+    },
+    begin(b) { for (const m of b.marks) { spawnEnemy(m.kind, b.x + m.x, b.y + m.y); explode(b.x + m.x, b.y + m.y, b.k.color, 6, 140, 4); } b.marks = []; b.left = .3; sfx.play('dash'); },
+    run:(b, dt) => (b.left -= dt) <= 0 }
+};
+function restBoss(b, extra = 0) { b.mode = 'advance'; b.t = [2.1, 1.6, 1.15][b.phase - 1] * tellScale() + extra; }
+function enterPhase(b, n) {
+  b.phase = n; b.mode = 'phase'; b.t = b.t0 = 1.3; b.queue = []; b.marks = []; clearHazards(); // whatever was on its way is called off
+  ring(b.x, b.y, 230, .8, b.k.color, 9); ring(b.x, b.y, 150, .5, '#ffffff', 5); explode(b.x, b.y, b.k.color, 26, 320, 6); shake(.6); sfx.play('phase');
+  const id = b.id; toast(() => [tx.bosses[id], tx.phase(n)]);
+}
 function stepBoss(dt) {
-  const b = boss, dx = player.x - b.x, dy = player.y - b.y, d = Math.hypot(dx, dy) || 1, to = Math.atan2(dy, dx), angry = b.hp < b.maxHp * .4;
-  b.t -= dt; b.age += dt; b.flash = Math.max(0, b.flash - dt);
+  const b = boss, k = b.k, dx = player.x - b.x, dy = player.y - b.y, d = Math.hypot(dx, dy) || 1, to = Math.atan2(dy, dx), left = b.hp / b.maxHp, phase = left > 2 / 3 ? 1 : left > 1 / 3 ? 2 : 3;
+  b.t -= dt; b.age += dt; b.flash = Math.max(0, b.flash - dt); if (b.chill > 0) b.chill -= dt;
+  b.aim = turnTo(b.aim, to, 1 - Math.exp(-dt * 5));
+  if (phase > b.phase) { enterPhase(b, phase); return; }
+  const atk = ATTACKS[b.atk];
   if (b.mode === 'advance') {
     b.rot = turnTo(b.rot, to, 1 - Math.exp(-dt * 2.5));
-    if (b.chill > 0) b.chill -= dt;
-    if (d > 60) { const v = (b.chill > 0 ? 1 - player.cryo.slow / 2 : 1) * b.speed * (angry ? 1.35 : 1) * (d > 520 ? 2.2 : 1) * mod('speed') * dt; b.x += dx / d * v; b.y += dy / d * v; }
+    const radial = d > k.keep + 25 ? 1 : d < k.keep - 60 ? -.6 : 0, side = k.keep > 100 ? .45 * b.side : 0;
+    const v = (b.chill > 0 ? 1 - player.cryo.slow / 2 : 1) * b.speed * (1 + .17 * (b.phase - 1)) * (d > 520 ? 2.2 : 1) * mod('speed') * dt;
+    b.x += (dx / d * radial - dy / d * side) * v; b.y += (dy / d * radial + dx / d * side) * v;
     if (b.t <= 0 && d < 520) {
-      if (b.turn++ % 2) { b.mode = 'vent'; b.t = VENT; b.volleys = angry ? 2 : 1; }
-      else { b.mode = 'aim'; b.t = AIM; b.dir = to; sfx.play('charge'); }
+      if (!b.queue.length) { b.queue = [...k.kits[b.phase - 1]].sort(() => Math.random() - .5); if (b.queue[0] === b.atk) b.queue.push(b.queue.shift()); }
+      b.atk = b.queue.shift(); const next = ATTACKS[b.atk]; b.mode = 'tell'; b.t = b.t0 = next.tell * tellScale(); next.prep?.(b, to); sfx.play(next.sound);
     }
-  } else if (b.mode === 'aim') {
-    if (b.t > .55) b.dir = turnTo(b.dir, to, 1 - Math.exp(-dt * 8)); // then the lane locks, which is the moment to step out
-    b.rot = turnTo(b.rot, b.dir, 1 - Math.exp(-dt * 10));
-    if (b.t <= 0) { b.mode = 'charge'; b.t = CHARGE; b.rot = b.dir; sfx.play('blast'); }
-  } else if (b.mode === 'charge') {
-    b.x += Math.cos(b.dir) * CHARGE_SPEED * dt; b.y += Math.sin(b.dir) * CHARGE_SPEED * dt;
-    explode(b.x - Math.cos(b.dir) * 55, b.y - Math.sin(b.dir) * 55, '#ff9be8', 1, 90, 6);
-    for (const [ox, oy] of [[0, 0], [45, 0], [-45, 0], [0, 45], [0, -45]]) { const q = rockAt(b.x + ox, b.y + oy, 26); if (q) hitRock(q, 9); } // rocks do not stop it
-    if (b.t <= 0) { b.mode = 'advance'; b.t = angry ? 1.3 : 2.2; }
-  } else if (b.t <= 0) {
-    const n = Math.min(18, 8 + 2 * (wave / BOSS_EVERY)), from = Math.random() * TAU;
-    for (let i = 0; i < n && orbs.length < MAX_ORBS; i++) {
-      const a = from + i / n * TAU, v = 125 * mod('shot'); orbs.push({ x:b.x + Math.cos(a) * 58, y:b.y + Math.sin(a) * 58, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:5.5 });
-    }
-    sfx.play('plasma'); shake(.2);
-    if (--b.volleys > 0) b.t = .6; else { b.mode = 'advance'; b.t = angry ? 1.3 : 2.2; }
-  }
+  } else if (b.mode === 'tell') {
+    atk.aim?.(b, dt, to, d);
+    if (b.t <= 0) { b.mode = 'act'; atk.begin(b); }
+  } else if (b.mode === 'act') { if (atk.run(b, dt, to)) restBoss(b); }
+  else if (b.t <= 0) restBoss(b, -.6);
 }
 function bossDown(b) {
-  boss = null; stats.bosses++;
+  boss = null; stats.bosses++; stats[b.id]++; checkMilestones();
   for (let i = 0; i < 5; i++) explode(b.x + rnd(-45, 45), b.y + rnd(-45, 45), i % 2 ? '#ffb547' : b.k.color, 34, 420, 8);
   explode(b.x, b.y, '#ffffff', 30, 300, 6); ring(b.x, b.y, 260, .7, b.k.color, 10); ring(b.x, b.y, 170, .5, '#ffffff', 5);
   shake(1); sfx.play('bossDown');
   for (const o of orbs) explode(o.x, o.y, b.k.color, 4, 90, 4);
-  orbs = []; rockets = [];
+  clearHazards();
   const xp = Math.ceil(xpNeeded(player.level) * 1.5 / 12), bonus = bossBonus(wave);
   for (let i = 0; i < 12; i++) { dropGem(b.x + rnd(-60, 60), b.y + rnd(-60, 60), xp); dropScrap(b.x, b.y, Math.floor(bonus / 12) + (i < bonus % 12 ? 1 : 0), 220); }
   for (const g of gems) g.pulled = true; // the field is swept clean as a reward
@@ -2120,7 +2583,7 @@ function eachNear(x, y, fn) { // stops when fn returns true
 // how: shell | shock | blast | burn. Burn is constant, so it stays silent and adds up into a slower number.
 function hitEnemy(e, dmg, dx, dy, how = 'shell', crit = false) {
   if (e.dead) return;
-  dmg *= mod('dmg'); if (e.chill > 0) dmg *= 1 + player.cryo.extra;
+  dmg *= mod('dmg'); if (e.chill > 0) dmg *= 1 + player.cryo.extra; if (e === boss) dmg *= bossWear(e);
   e.hp -= dmg;
   if (how === 'burn') {
     e.burn += dmg;
@@ -2133,7 +2596,7 @@ function hitEnemy(e, dmg, dx, dy, how = 'shell', crit = false) {
   if (e === boss) {
     const left = Math.ceil(Math.max(0, e.hp) / e.maxHp * 8);
     while (e.plates > left) { // an armor segment breaks away
-      const a = e.rot + PLATE_ORDER[--e.plates] * TAU / 8;
+      const a = e.rot + PLATE_ORDER[--e.plates] * TAU / 8; // on the flyers, panels instead of plates
       explode(e.x + Math.cos(a) * 52, e.y + Math.sin(a) * 52, '#d7b4e6', 16, 260, 7); sfx.play('armor'); shake(.25);
     }
   }
@@ -2141,8 +2604,8 @@ function hitEnemy(e, dmg, dx, dy, how = 'shell', crit = false) {
   e.dead = true; kills++; stats.kills++; checkMilestones();
   if (e === boss) { bossDown(e); return; }
   const worth = mutator?.extra?.kind === e.kind ? mutator.extra : null;
-  dropGem(e.x, e.y, e.k.xp * player.xpGain * (worth?.xp || 1)); dropScrap(e.x, e.y, e.k.scrap * (worth?.scrap || 1));
-  if (e.kind === 'tank' || e.kind === 'jammer') { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); ring(e.x, e.y, 70, .35, e.k.color, 5); shake(.45); sfx.play('boom'); }
+  if (e.k.xp) dropGem(e.x, e.y, e.k.xp * player.xpGain * (worth?.xp || 1) * (e.vet ? 2 : 1)); if (e.k.scrap) dropScrap(e.x, e.y, e.k.scrap * (worth?.scrap || 1) * (e.vet ? 2 : 1));
+  if (e.k.big) { explode(e.x, e.y, e.k.color, 42, 340, 6); explode(e.x, e.y, '#ffffff', 10, 200, 4); ring(e.x, e.y, 70, .35, e.k.color, 5); shake(.45); sfx.play('boom'); }
   else { explode(e.x, e.y, e.k.color, 13, 230, 4); sfx.play('kill'); }
 }
 const PLATE_ORDER = [4, 0, 6, 2, 5, 1, 7, 3];
@@ -2152,7 +2615,7 @@ function dropGem(x, y, value) {
   gems.push({ x, y, value, pulled:false, v:0, seed:Math.random() * TAU });
 }
 function hurtPlayer(dmg, e) {
-  const p = player; dmg = Math.max(1, Math.round(dmg * damageScale(wave) * mod('hurt') * (1 - p.guard)));
+  const p = player; dmg = Math.max(1, Math.round(dmg * damageScale(wave) * mod('hurt') * (1 - p.guard) * (p.form === 'drone' ? MORPH.hurt : 1)));
   p.hp = Math.max(0, p.hp - dmg); p.inv = IFRAMES;
   if (p.taken.plating && p.plateCd <= 0 && p.hp < p.maxHp * .3) { // Emergency Plating also catches the hit that would have ended the run
     const s = F.plating(p.taken.plating); p.hp = Math.max(1, p.hp); p.inv = s.shield; p.plateCd = s.every;
@@ -2216,7 +2679,7 @@ function fire() {
   p.aim = missile ? leadAngle(missile) : Math.atan2(target.y - p.y, target.x - p.x);
   if (p.fireCd > 0) return;
   p.fireCd = Math.max(p.fireCd, -.05) + 1 / p.rate; p.recoil = 1; p.turret = p.aim;
-  const dmg = p.damage * p.shellDmg;
+  const dmg = p.damage * p.shellDmg * (p.form === 'drone' ? MORPH.dmg : 1);
   for (let i = 0; i < p.shots; i++) shell(p.aim + (i - (p.shots - 1) / 2) * Math.min(.13, .7 / p.shots), dmg, true);
   for (let i = 0; i < p.side.guns; i++) shell(p.aim + [Math.PI / 2, -Math.PI / 2, 2.62, -2.62][i], dmg * p.side.dmg, false);
   sfx.play('shoot');
@@ -2299,7 +2762,7 @@ function stepSkills(dt) {
       if (e.dead || e.pulse === q) continue;
       const dx = e.x - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1;
       if (d - e.r * .7 > Math.min(q.r, q.to)) continue;
-      e.pulse = q; if (e !== boss) { e.stun = q.stun; e.aimT = 0; } // the boss is too heavy to stun
+      e.pulse = q; if (e !== boss) { e.stun = q.stun; e.aimT = e.tell = 0; if (e.kind === 'heli') { e.mode = 'cruise'; e.cd = Math.max(e.cd, 1); } } // the boss is too heavy to stun
       hitEnemy(e, q.dmg, dx / d, dy / d, 'shock');
     }
   }
@@ -2372,7 +2835,7 @@ function stepStandoff(e, dt, dx, dy, d, v) {
     if (e.aimT > LOCK / 2) { e.tx = player.x + player.vx * .25; e.ty = player.y + player.vy * .25; }
     if (e.aimT <= 0) {
       const a = Math.atan2(e.ty - e.y, e.tx - e.x); e.cd = rnd(2.8, 4);
-      rockets.push({ x:e.x, y:e.y, a, v:ROCKET_SPEED * mod('shot'), tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false }); sfx.play('rocket');
+      rockets.push({ x:e.x, y:e.y, a, v:ROCKET_SPEED * shotScale(), tx:e.tx, ty:e.ty, left:Math.max(40, Math.hypot(e.tx - e.x, e.ty - e.y)), dead:false }); sfx.play('rocket');
     }
     return;
   }
@@ -2391,7 +2854,8 @@ function stepSweeper(e, dt, to, d, v) {
 }
 
 function step(dt) {
-  time += dt;
+  if (Math.floor(time + dt) > Math.floor(time)) checkNumbers();
+  time += dt; recenter();
   const p = player;
 
   // A boss wave lasts until the boss is down. Its escort starts thin and thickens, so stalling is not a plan.
@@ -2406,7 +2870,8 @@ function step(dt) {
   p.inv = Math.max(0, p.inv - dt); p.flash = Math.max(0, p.flash - dt); p.recoil = Math.max(0, p.recoil - dt * 9);
   p.dashCd = Math.max(0, p.dashCd - dt); p.plateCd = Math.max(0, p.plateCd - dt);
   if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
-  if ((p.groundT -= dt) <= 0) { p.groundT = .12; p.ground = skin.jet ? 1 : groundSpeed(p.x, p.y); } // aircraft ignore the ground
+  if ((p.groundT -= dt) <= 0) { p.groundT = .12; p.ground = flying() ? 1 : groundSpeed(p.x, p.y); } // aircraft ignore the ground
+  stepMorph(dt); let rolling = false;
   if (p.dashT > 0) {
     p.dashT -= dt; p.vx = p.dashX * 900; p.vy = p.dashY * 900; p.inv = Math.max(p.inv, .12);
     explode(p.x, p.y, '#5fe3ff', 1, 60, 6); interceptNear(p.x, p.y, DASH_WAVE);
@@ -2417,11 +2882,13 @@ function step(dt) {
       return false;
     });
   } else {
-    const [mx, my] = moveInput(), ease = 1 - Math.exp(-dt * 18), v = p.speed * p.ground;
+    const steer = moveInput(), [mx, my] = drift(...steer), ease = 1 - Math.exp(-dt * 18), v = p.speed * p.ground * (p.morphT > 0 ? .55 : p.form === 'drone' ? MORPH.speed : 1); rolling = p.camp.dir !== null;
     p.vx += (mx * v - p.vx) * ease; p.vy += (my * v - p.vy) * ease;
   }
   p.x += p.vx * dt; p.y += p.vy * dt;
-  if (!skin.jet) {
+  if (rolling) { p.camp.x += p.vx * dt; p.camp.y += p.vy * dt; } // being pushed is not the same as leaving
+  stepCamp(dt);
+  if (!flying()) {
     const q = rockAt(p.x, p.y, p.r);
     if (q && p.dashT > 0) hitRock(q, 9);
     else if (q) { const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1; p.x = q.x + dx / d * (q.r + p.r); p.y = q.y + dy / d * (q.r + p.r); }
@@ -2429,6 +2896,7 @@ function step(dt) {
 
   // Enemies: chase, spread apart, then touch
   const farOut = spawnRadius() * 1.5, slow = Math.exp(-dt * 7), jammers = wave < 6 ? [] : enemies.filter(e => e.kind === 'jammer' && !(e.stun > 0));
+  telling = 0; for (const e of enemies) if (e.tell > 0) telling++;
   for (const e of enemies) {
     let dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
     if (d > farOut) { // outrun enemies re-enter ahead, so running in a line is not safe
@@ -2444,6 +2912,9 @@ function step(dt) {
     if (e.chill > 0) { e.chill -= dt; v *= 1 - p.cryo.slow; }
     if (e.kind === 'chaser') { e.boost = jammers.some(j => Math.hypot(j.x - e.x, j.y - e.y) < JAM_RADIUS); if (e.boost) v *= JAM_BOOST; }
     e.x += e.kx * dt; e.y += e.ky * dt;
+    const unit = UNITS[e.kind];
+    if (unit) { e.kick = Math.max(0, e.kick - dt * 5); unit(e, dt, dx, dy, d, v); if (e.k.ground) rockSlide(e); e.kx *= slow; e.ky *= slow; e.flash = Math.max(0, e.flash - dt); continue; }
+    if (e.kind === 'hunter' && (e.life -= dt) <= 0) { e.dead = true; explode(e.x, e.y, '#ffd447', 8, 160, 4); continue; } // out of fuel
     if (e.kind === 'sweeper') { stepSweeper(e, dt, Math.atan2(dy, dx), d, v); e.kx *= slow; e.ky *= slow; e.flash = Math.max(0, e.flash - dt); continue; }
     const weave = e.kind === 'runner' && d > 90 ? Math.sin(time * 5 + e.seed) * .55 : 0;
     if (e.kind === 'gunship' || e.kind === 'jammer') stepStandoff(e, dt, dx, dy, d, v);
@@ -2455,6 +2926,7 @@ function step(dt) {
   buildCells();
   for (const e of enemies) if (e !== boss && e.kind !== 'sweeper') eachNear(e.x, e.y, q => { // soft separation: overlaps ease apart, heavier machines give less
     if (q === e) return false;
+    if (!e.k.air !== !q.k.air) return false; // aircraft pass over the rest
     const dx = e.x - q.x, dy = e.y - q.y, min = (e.r + q.r) * .95, dd = dx * dx + dy * dy;
     if (dd >= min * min || dd === 0) return false;
     const d = Math.sqrt(dd), push = (min - d) / d * .5 * q.k.mass / (e.k.mass + q.k.mass);
@@ -2464,7 +2936,7 @@ function step(dt) {
   if (p.inv <= 0) {
     let worst = null;
     eachNear(p.x, p.y, e => {
-      if (!(e.stun > 0) && Math.hypot(e.x - p.x, e.y - p.y) < e.r * .9 + p.r * .85 && (!worst || e.k.dmg > worst.k.dmg)) worst = e;
+      if (!(e.stun > 0) && !(e.kind === 'heli' && e.alt > .6) && Math.hypot(e.x - p.x, e.y - p.y) < e.r * .9 + p.r * .85 && (!worst || e.k.dmg > worst.k.dmg)) worst = e;
       return false;
     });
     if (worst) { hurtPlayer(worst.k.dmg, worst); if (state !== 'play') return; }
@@ -2474,7 +2946,7 @@ function step(dt) {
     o.x += o.vx * dt; o.y += o.vy * dt;
     if ((o.life -= dt) <= 0) continue;
     const cover = rockAt(o.x, o.y, 6); if (cover) { hitRock(cover, 1); continue; }
-    if (p.inv <= 0 && Math.hypot(o.x - p.x, o.y - p.y) < p.r + 8) { hurtPlayer(16, o); if (state !== 'play') return; continue; }
+    if (p.inv <= 0 && Math.hypot(o.x - p.x, o.y - p.y) < p.r + o.r) { hurtPlayer(o.dmg, o); if (state !== 'play') return; continue; }
     orbs[n++] = o;
   }
   orbs.length = n;
@@ -2487,6 +2959,8 @@ function step(dt) {
     popRocket(m); ring(m.x, m.y, ROCKET_BLAST, .28, '#ff8a6b', 5);
     if (d < ROCKET_BLAST + p.r * .6 && p.inv <= 0) { hurtPlayer(15, m); if (state !== 'play') return; }
   }
+
+  if (stepHazards(dt)) return;
 
   // Weapon
   p.fireCd -= dt; fire();
@@ -2544,9 +3018,9 @@ function stepEffects(dt) {
   const p = player, speed = Math.hypot(p.vx, p.vy);
   p.turret = turnTo(p.turret, p.aim, 1 - Math.exp(-dt * 24));
   if (state === 'play' && speed > 12) {
-    const was = p.hull; p.hull = turnTo(p.hull, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * (skin.jet ? 7 : 11))); p.driven += speed * dt;
+    const was = p.hull; p.hull = turnTo(p.hull, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * (flying() ? 7 : 11))); p.driven += speed * dt;
     p.bank += (clamp((p.hull - was) / dt * .16, -.75, .75) - p.bank) * Math.min(1, dt * 9); // aircraft lean into turns
-    if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
+    if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; if (p.form === 'tank') treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
   }
   if (speed <= 12) p.bank *= Math.exp(-dt * 6);
   for (const t of treads) t.life -= dt * (skin.jet ? 3 : 1);
@@ -2568,7 +3042,7 @@ function stepEffects(dt) {
 let cardsAt = 0;
 function levelUp() {
   const p = player;
-  p.xp -= xpNeeded(p.level); p.level++;
+  p.xp = Math.max(0, p.xp - xpNeeded(p.level)); p.level = Math.min(MAX_LEVEL, p.level + 1);
   const pool = [...UPGRADES];
   choices = [];
   while (choices.length < 3) { // weighted draw without repeats; the first card is always a weapon, so no run is left without firepower
@@ -2660,36 +3134,117 @@ function drawPulses() {
   }
   ctx.stroke();
 }
-function drawBossWarning(b) {
-  if (b.mode === 'aim' || b.mode === 'charge') {
-    const len = CHARGE * CHARGE_SPEED + b.r, ready = b.mode === 'aim' ? 1 - b.t / AIM : 1;
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.dir);
-    if (b.mode === 'aim') {
-      ctx.fillStyle = '#ff3f5e1f'; ctx.fillRect(0, -b.r, len, b.r * 2);
-      ctx.fillStyle = '#ff3f5e40'; ctx.fillRect(0, -b.r, len * ready, b.r * 2);
-      ctx.strokeStyle = b.t < .55 ? '#ffffff' : '#ff6b83'; ctx.lineWidth = 3; ctx.strokeRect(0, -b.r, len, b.r * 2);
-      ctx.beginPath(); for (let x = 90; x < len - 20; x += 70) { ctx.moveTo(x, -26); ctx.lineTo(x + 26, 0); ctx.lineTo(x, 26); } ctx.stroke();
+// Spinning blades over a faint disc. With reduced motion they stand still.
+function drawRotor(x, y, R, color, blades = 4) {
+  const a = calm.matches ? .4 : clock * 23; ctx.fillStyle = color; ctx.globalAlpha = .1; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+  ctx.globalAlpha = .65; ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.6, R * .055); ctx.beginPath();
+  for (let i = 0; i < blades; i++) { const q = a + i / blades * TAU; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(q) * R, y + Math.sin(q) * R); } ctx.stroke(); ctx.globalAlpha = 1;
+}
+function drawRotors(x, y, rot, spots, R, color, k = 1) { const cos = Math.cos(rot) * k, sin = Math.sin(rot) * k; for (const [a, b] of spots) drawRotor(x + a * cos - b * sin, y + a * sin + b * cos, R * k, color, 2); }
+// Shadows show how high something is: far away and small means high, close underneath means about to attack
+function drawAirShadows(alive) {
+  const cast = (s, x, y, rot, alt) => { ctx.globalAlpha = .55 - alt * .2; stamp(s, x + 6 + 30 * alt, y + 9 + 44 * alt, rot, 1 - .18 * alt); };
+  for (const e of enemies) if (e.kind === 'heli') cast(sprites.heliShade, e.x, e.y, e.rot, e.alt);
+  if (boss?.k.air) cast(sprites[boss.id + 'Shade'], boss.x, boss.y, boss.rot, boss.mode === 'advance' ? .9 : .55);
+  if (alive && player.form === 'drone') cast(sprites.droneShade, player.x, player.y, player.hull, .5 * (player.morphT > 0 ? player.morphT / MORPH.tell : 1));
+  ctx.globalAlpha = 1;
+}
+const DANGER = '#ff4d5e';
+function drawHazards() {
+  for (const z of zones) { // the inner disc grows until it fills the circle, which is the moment it goes off
+    const k = 1 - clamp(z.t / z.t0, 0, 1), last = z.t < .35;
+    ctx.fillStyle = z.color; ctx.globalAlpha = .13; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.fill(); ctx.globalAlpha = .26; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * k, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = last ? '#ffffff' : z.color; ctx.lineWidth = last ? 4 : 2.5; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; ctx.moveTo(z.x + Math.cos(a) * z.r * .72, z.y + Math.sin(a) * z.r * .72); ctx.lineTo(z.x + Math.cos(a) * z.r * 1.12, z.y + Math.sin(a) * z.r * 1.12); } ctx.stroke();
+  }
+  for (const l of lanes) {
+    const locked = l.t <= (l.follow ? l.lock : .4), k = 1 - clamp(l.t / l.t0, 0, 1); ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.a);
+    if (l.fired > 0) { const f = l.fired / .18; ctx.globalAlpha = f; ctx.fillStyle = '#ff8f7a'; ctx.fillRect(0, -l.w * 1.3, l.len, l.w * 2.6); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -l.w * .5, l.len, l.w); }
+    else {
+      ctx.fillStyle = DANGER; ctx.globalAlpha = locked ? .34 : .16; ctx.fillRect(0, -l.w, l.len, l.w * 2); ctx.globalAlpha = locked ? .95 : .8;
+      if (l.heavy) { ctx.fillStyle = locked ? '#ffffff' : DANGER; ctx.fillRect(0, -l.w, l.len, 2); ctx.fillRect(0, l.w - 2, l.len, 2); ctx.globalAlpha = .4; ctx.fillRect(0, -l.w * k, l.len, l.w * 2 * k); }
+      else { ctx.fillStyle = locked ? '#ffffff' : DANGER; ctx.fillRect(0, locked ? -1.6 : -.9, l.len, locked ? 3.2 : 1.8); }
     }
     ctx.restore();
-  } else if (b.mode === 'vent') {
-    const k = 1 - clamp(b.t / VENT, 0, 1);
-    ctx.strokeStyle = '#ff9be8'; ctx.lineWidth = 4; ctx.globalAlpha = .3 + k * .6;
-    ctx.beginPath(); ctx.arc(b.x, b.y, 130 - k * 62, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
   }
+  for (const s of shocks) { ctx.strokeStyle = '#ffd9a0'; ctx.lineWidth = 16; ctx.globalAlpha = .35; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.globalAlpha = .9; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+function drawFalling() { // shells on their way to a marked circle, over everything else on the ground
+  ctx.fillStyle = '#ffe3b0'; ctx.strokeStyle = '#ff8a3c'; ctx.lineWidth = 2;
+  for (const z of zones) { const k = 1 - clamp(z.t / z.t0, 0, 1), x = z.fx + (z.x - z.fx) * k, y = z.fy + (z.y - z.fy) * k - Math.sin(k * Math.PI) * 120, r = 3.5 + Math.sin(k * Math.PI) * 4; ctx.beginPath(); ctx.rect(x - r, y - r, r * 2, r * 2); ctx.fill(); ctx.stroke(); }
+}
+function drawWarnings() { // what the vehicles are about to do
+  for (const e of enemies) if (e.tell > 0 && !(e.stun > 0)) {
+    const k = 1 - e.tell / e.tell0;
+    if (e.kind === 'armor') {
+      const locked = e.tell < .28; ctx.strokeStyle = locked ? '#ffffff' : DANGER; ctx.globalAlpha = .8; ctx.lineWidth = locked ? 2.6 : 1.8; ctx.setLineDash(locked ? [] : [10, 10]);
+      ctx.beginPath(); ctx.moveTo(e.x + Math.cos(e.tur) * 38, e.y + Math.sin(e.tur) * 38); ctx.lineTo(e.x + Math.cos(e.tur) * 330, e.y + Math.sin(e.tur) * 330); ctx.stroke(); ctx.setLineDash([]);
+    } else if (e.kind === 'heli') { // the path it will slide along
+      ctx.strokeStyle = e.k.color; ctx.globalAlpha = .35 + k * .5; ctx.lineWidth = 2.5; const cos = Math.cos(e.dir), sin = Math.sin(e.dir); ctx.beginPath();
+      for (const d of [40, 90, 140, 190]) { const x = e.x + cos * d, y = e.y + sin * d; ctx.moveTo(x - cos * 9 - sin * 9, y - sin * 9 + cos * 9); ctx.lineTo(x, y); ctx.lineTo(x - cos * 9 + sin * 9, y - sin * 9 - cos * 9); } ctx.stroke();
+    } else { ctx.strokeStyle = e.k.color; ctx.globalAlpha = .4 + k * .6; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6 + (1 - k) * 26, 0, TAU); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+}
+// The circle a tank has been sitting in. It closes as the clock runs, and turns red once pursuers are on their way.
+function drawCamp(c) {
+  if (c.t < CAMP.warn) return;
+  const k = clamp((c.t - CAMP.warn) / (CAMP.hunt - CAMP.warn), 0, 1), hot = k >= 1; ctx.strokeStyle = hot ? DANGER : '#ffd447'; ctx.lineWidth = 3; ctx.globalAlpha = .75; ctx.setLineDash([16, 12]);
+  ctx.beginPath(); ctx.arc(c.x, c.y, CAMP.R, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(c.x, c.y, CAMP.R + 9, -Math.PI / 2, -Math.PI / 2 + k * TAU); ctx.stroke(); ctx.globalAlpha = 1;
+}
+// Your own weapons announce themselves too: a ring closes in before the EMP, and brackets settle on the next missile target
+function drawCharging(p) {
+  if (p.emp && p.empCd < .4) { const k = clamp(p.empCd / .4, 0, 1); ctx.strokeStyle = C.emp; ctx.globalAlpha = .3 + (1 - k) * .5; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(p.x, p.y, 26 + k * 60, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (p.missile && p.missileCd < .35) { const e = missileTarget(true); if (!e) return; const r = e.r + 8 + p.missileCd * 60; ctx.strokeStyle = '#ffb066'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + .5; ctx.moveTo(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r); ctx.arc(e.x, e.y, r, a, a + .57); } ctx.stroke(); }
+}
+function drawBossWarning(b) {
+  const k = b.mode === 'tell' || b.mode === 'phase' ? 1 - clamp(b.t / b.t0, 0, 1) : 0;
+  if (b.mode === 'phase') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5; ctx.globalAlpha = .8; for (const q of [0, .5]) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 20 + ((k * 1.5 + q) % 1) * 90, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; return; }
+  if (b.mode !== 'tell') return;
+  if (b.atk === 'charge') {
+    const len = CHARGE * CHARGE_SPEED + b.r; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.dir);
+    ctx.fillStyle = '#ff3f5e1f'; ctx.fillRect(0, -b.r, len, b.r * 2); ctx.fillStyle = '#ff3f5e40'; ctx.fillRect(0, -b.r, len * k, b.r * 2);
+    ctx.strokeStyle = b.t < b.t0 * .52 ? '#ffffff' : '#ff6b83'; ctx.lineWidth = 3; ctx.strokeRect(0, -b.r, len, b.r * 2);
+    ctx.beginPath(); for (let x = 90; x < len - 20; x += 70) { ctx.moveTo(x, -26); ctx.lineTo(x + 26, 0); ctx.lineTo(x, 26); } ctx.stroke(); ctx.restore();
+  } else if (b.atk === 'strafe') {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.dir); ctx.strokeStyle = b.t < b.t0 * .45 ? '#ffffff' : b.k.color; ctx.lineWidth = 4; ctx.globalAlpha = .4 + k * .5;
+    ctx.beginPath(); for (let x = 80; x < 80 + STRAFE_SPEED * 1.15; x += 60) { ctx.moveTo(x, -20); ctx.lineTo(x + 20, 0); ctx.lineTo(x, 20); } ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1;
+  } else if (b.atk === 'shock') { // everything inside this circle is in reach
+    ctx.fillStyle = '#ff3f5e26'; ctx.beginPath(); ctx.arc(b.x, b.y, SHOCK_R, 0, TAU); ctx.fill(); ctx.fillStyle = '#ff3f5e30'; ctx.beginPath(); ctx.arc(b.x, b.y, SHOCK_R * k, 0, TAU); ctx.fill();
+    ctx.strokeStyle = k > .65 ? '#ffffff' : '#ff6b83'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(b.x, b.y, SHOCK_R, 0, TAU); ctx.stroke();
+  } else if (b.atk === 'fan') { // the cone it will fire into
+    const a = angleAhead(b, 240); ctx.fillStyle = '#ff3f5e'; ctx.globalAlpha = .1 + k * .16; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.arc(b.x, b.y, 380, a - .46, a + .46); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  } else if (b.atk === 'drop') {
+    ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 2.5; ctx.globalAlpha = .4 + k * .6; ctx.beginPath();
+    for (const m of b.marks) { const r = 24 - 9 * k; ctx.rect(b.x + m.x - r, b.y + m.y - r, r * 2, r * 2); } ctx.stroke(); ctx.globalAlpha = 1;
+  } else { ctx.strokeStyle = b.k.color; ctx.lineWidth = 4; ctx.globalAlpha = .3 + k * .6; ctx.beginPath(); ctx.arc(b.x, b.y, 136 - k * 66, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } // vents closing: orbs, shells or missiles follow
 }
 function drawBoss(b) {
-  stamp(b.flash > 0 ? sprites.bossHit : sprites.boss[0], b.x, b.y, b.rot);
-  for (let i = 0; i < b.plates; i++) {
-    const a = b.rot + PLATE_ORDER[i] * TAU / 8;
-    stamp(sprites.plate, b.x + Math.cos(a) * 46, b.y + Math.sin(a) * 46, a);
-  }
+  stamp(b.flash > 0 ? sprites[b.id + 'Hit'] : sprites[b.id][0], b.x, b.y, b.rot);
+  if (b.k.plateR) for (let i = 0; i < b.plates; i++) { const a = b.rot + PLATE_ORDER[i] * TAU / 8; stamp(sprites.plate, b.x + Math.cos(a) * b.k.plateR, b.y + Math.sin(a) * b.k.plateR, a); }
+  if (b.id === 'dread') for (const d of [-31, 38]) stamp(sprites.dreadGun[0], b.x + Math.cos(b.rot) * d, b.y + Math.sin(b.rot) * d, b.aim);
+  if (b.id === 'colossus') stamp(sprites.colossusGun[0], b.x, b.y, b.aim);
+  else if (b.id === 'carrier') drawRotors(b.x, b.y, b.rot, [[-46, -46], [-46, 46], [46, -46], [46, 46]], 21, '#bcdcff');
+  else if (b.id === 'raptor') { drawRotor(b.x, b.y, 92, '#ffd6da', 5); drawRotors(b.x, b.y, b.rot, [[-78, 0]], 17, '#ffd6da'); }
+}
+const TURRETS = { armor:'armorGun', sniper:'sniperGun', plasma:'plasmaGun' };
+function drawEnemy(e) {
+  const back = e.kick > 0 ? e.kick * 4 : 0, lift = e.kind === 'heli' ? 1 + .14 * e.alt : 1;
+  if (e.dug > 0) { ctx.strokeStyle = e.k.color; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = (i + .5) * TAU / 4; ctx.moveTo(e.x + Math.cos(a) * 15, e.y + Math.sin(a) * 15); ctx.lineTo(e.x + Math.cos(a) * (15 + 15 * e.dug), e.y + Math.sin(a) * (15 + 15 * e.dug)); } ctx.stroke(); } // braces
+  stamp(e.flash > 0 ? sprites[e.kind + 'Hit'] : machine(e.kind, e.seed), e.x, e.y, e.rot, lift);
+  const gun = TURRETS[e.kind]; if (gun) stamp(sprites[gun][0], e.x - Math.cos(e.tur) * back, e.y - Math.sin(e.tur) * back, e.tur);
+  if (e.kind === 'heli') drawRotor(e.x, e.y, 31 * lift, '#ffd0f1');
+  if (e.chill > 0) { ctx.strokeStyle = '#a8ecff'; ctx.lineWidth = 2; ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6, e.seed, e.seed + 1.5); ctx.moveTo(e.x + Math.cos(e.seed + Math.PI) * (e.r + 6), e.y + Math.sin(e.seed + Math.PI) * (e.r + 6)); ctx.arc(e.x, e.y, e.r + 6, e.seed + Math.PI, e.seed + Math.PI + 1.5); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (e.vet) { const r = e.r + 9, q = r * .45; ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 2.4; ctx.beginPath(); for (const x of [-1, 1]) for (const y of [-1, 1]) { ctx.moveTo(e.x + x * r, e.y + y * (r - q)); ctx.lineTo(e.x + x * r, e.y + y * r); ctx.lineTo(e.x + x * (r - q), e.y + y * r); } ctx.stroke(); }
+  if (e.k.big && e.hp < e.maxHp) { const y = e.y - e.r - 15; ctx.fillStyle = '#000a'; ctx.fillRect(e.x - 22, y, 44, 5); ctx.fillStyle = e.k.color; ctx.fillRect(e.x - 22, y, 44 * Math.max(0, e.hp / e.maxHp), 5); }
 }
 function drawBossPointer(b, hw, hh) { // where the boss is while it is off screen
   const dx = b.x - cam.x, dy = b.y - cam.y, top = hh - (HUD.bar + 48) / zoom, side = hw - (26 + Math.max(HUD.l, HUD.r)) / zoom;
   if (Math.abs(dx) < hw && Math.abs(dy) < hh) return;
   const k = Math.min(side / Math.abs(dx || 1), (dy < 0 ? top : hh - (24 + HUD.b) / zoom) / Math.abs(dy || 1));
   ctx.save(); ctx.translate(cam.x + dx * k, cam.y + dy * k); ctx.rotate(Math.atan2(dy, dx));
-  shape(ctx, [[16, 0], [-10, -13], [-4, 0], [-10, 13]], '#ff4fd8', '#ffffff', 2); ctx.restore();
+  shape(ctx, [[16, 0], [-10, -13], [-4, 0], [-10, 13]], b.k.color, '#ffffff', 2); ctx.restore();
 }
 function drawJetShadow(p) {
   const q = sprites.shade; ctx.save(); ctx.globalAlpha = .45; ctx.translate(p.x + 20, p.y + 30); ctx.rotate(p.hull); ctx.transform(1, 0, p.bank * .22, 1 - Math.abs(p.bank) * .34, 0, 0);
@@ -2753,7 +3308,12 @@ function drawPlayer() {
   const cos = Math.cos(p.turret), sin = Math.sin(p.turret), kick = p.recoil * p.recoil;
   const part = (name, x, y, rot, frame = 0) => stamp(hit ? sprites[name + 'Hit'] : sprites[name][frame], x, y, rot);
   ctx.globalAlpha = ghost ? .4 : 1;
-  if (skin.jet) { // the airframe narrows and shears as it banks
+  const pop = p.morphT > 0 ? 1 - .3 * Math.sin((1 - p.morphT / MORPH.tell) * Math.PI) : 1, ending = p.form === 'drone' && p.air < 1.2 && p.morphT <= 0;
+  if (p.form === 'drone') { // the ring empties as flight time runs out
+    stamp(hit ? sprites.droneHit : sprites.drone[0], p.x, p.y, p.hull, pop); drawRotors(p.x, p.y, p.hull, [[17, -19], [17, 19], [-17, -19], [-17, 19]], 10, '#e9f2ff', pop);
+    ctx.globalAlpha = ghost ? .4 : 1; ctx.strokeStyle = ending && Math.floor(clock * 8) % 2 ? DANGER : '#ffd447'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 43, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.air / MORPH.air, 0, 1)); ctx.stroke();
+  } else if (p.morphT > 0 && !skin.jet) stamp(hit ? sprites.hullHit : sprites.hull[0], p.x, p.y, p.hull, pop);
+  else if (skin.jet) { // the airframe narrows and shears as it banks
     const s = hit ? sprites.hullHit : sprites.hull[calm.matches ? 0 : Math.floor(clock * 18) % 2], fly = (q, x, y) => {
       ctx.save(); ctx.translate(x, y); ctx.rotate(p.hull); ctx.transform(1, 0, p.bank * .22, 1 - Math.abs(p.bank) * .34, 0, 0);
       ctx.drawImage(q.el, -q.half, -q.half, q.half * 2, q.half * 2); ctx.restore();
@@ -2782,20 +3342,14 @@ function draw() {
   const alive = state !== 'dying' && state !== 'over' && state !== 'hangar';
   if (alive && player.aura) drawAura(player);
   drawRocks(...box);
-  if (alive && skin.jet && !low) drawJetShadow(player);
+  if (alive && skin.jet && player.form === 'tank' && !low) drawJetShadow(player);
+  if (alive) drawCamp(player.camp);
   if (boss) drawBossWarning(boss);
-  if (wave >= 5) drawLocks();
+  drawHazards(); drawWarnings(); drawLocks(); drawAirShadows(alive);
   if (wave >= 6) drawJamming();
   for (const g of gems) if (seen(g)) stamp(g.value > 1 ? sprites.gemBig : sprites.gem, g.x, g.y + Math.sin(clock * 4 + g.seed) * 2);
   for (const c of chips) if (seen(c)) stamp(sprites.chip, c.x, c.y, c.rot);
-  for (const e of enemies) if (e !== boss && seen(e)) {
-    stamp(e.flash > 0 ? sprites[e.kind + 'Hit'] : machine(e.kind, e.seed), e.x, e.y, e.rot);
-    if (e.chill > 0) { ctx.strokeStyle = '#a8ecff'; ctx.lineWidth = 2; ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 6, e.seed, e.seed + 1.5); ctx.moveTo(e.x + Math.cos(e.seed + Math.PI) * (e.r + 6), e.y + Math.sin(e.seed + Math.PI) * (e.r + 6)); ctx.arc(e.x, e.y, e.r + 6, e.seed + Math.PI, e.seed + Math.PI + 1.5); ctx.stroke(); ctx.globalAlpha = 1; }
-    if ((e.kind === 'tank' || e.kind === 'jammer') && e.hp < e.maxHp) {
-      ctx.fillStyle = '#000a'; ctx.fillRect(e.x - 22, e.y - 42, 44, 5);
-      ctx.fillStyle = e.k.color; ctx.fillRect(e.x - 22, e.y - 42, 44 * Math.max(0, e.hp / e.maxHp), 5);
-    }
-  }
+  for (const air of [false, true]) for (const e of enemies) if (e.kind !== 'boss' && !e.dead && !e.k.air === !air && seen(e)) drawEnemy(e); // a boss destroyed in the same instant as the tank is still listed here
   for (const b of bullets) {
     const gone = b.gone; if (b.aimed && gone < MUZZLE - 5) continue; // still inside the barrel
     const k = clamp(1 - (gone - MUZZLE) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
@@ -2805,11 +3359,12 @@ function draw() {
   ctx.fillStyle = '#ffd98a'; for (const b of bombs) ctx.fillRect(b.x - 3.5, b.y - 3.5, 7, 7);
   if (boss) drawBoss(boss);
   if (alive && player.saw.count) for (let i = 0; i < player.saw.count; i++) stamp(sprites.saw, ...sawAt(player, i), calm.matches ? 0 : -clock * 14);
-  if (alive) drawPlayer();
+  if (alive) { drawCharging(player); drawPlayer(); }
+  drawFalling();
   if (alive && player.inv > .55) { ctx.strokeStyle = '#c9a6ff'; ctx.lineWidth = 3; ctx.globalAlpha = Math.min(1, player.inv); ctx.beginPath(); ctx.arc(player.x, player.y, 40, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
   for (const m of rockets) stamp(sprites.rocket, m.x, m.y, m.a);
   drawBolts();
-  for (const o of orbs) if (seen(o)) stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3);
+  for (const o of orbs) if (seen(o)) o.type === 'plasma' ? stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3) : stamp(sprites[o.type], o.x, o.y, o.a);
   drawPulses();
   for (const q of rings) {
     const k = q.t / q.dur; ctx.globalAlpha = 1 - k; ctx.strokeStyle = q.color; ctx.lineWidth = q.width * (1 - k * .7);
@@ -2877,18 +3432,23 @@ function drawTitleField(hw, hh) {
 // The DOM is only touched when a shown value changes
 const shown = {}; let shownXp = 0;
 function put(key, value, fn) { if (shown[key] !== value) { shown[key] = value; fn(value); } }
+const DRONE_ICON = 'M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6', TANK_ICON = 'M5 9h14v11H5zM8 12h8v5H8zM12 12V2';
 function drawHud() {
   // The rotate hint stays on menus and leaves after a few seconds in play
   const turned = settings.orient === 'auto' || settings.orient === facing() || settings.orient === 'portrait' && !touch; // a monitor is landscape anyway
   put('rotate', !turned && !panel && (state === 'title' || state === 'paused' || state === 'play' && performance.now() < hintUntil), v => $('rotate').hidden = !v);
   const p = player; if (!p) return;
   put('time', mmss(time), v => $('time').textContent = v);
-  put('kills', kills, v => $('kills').textContent = v);
-  put('wave', wave, v => $('wave').textContent = tx.wave(v));
-  put('scrap', runScrap, v => $('scrap').textContent = v);
+  put('kills', kills < 1e6 ? kills : short(kills), v => $('kills').textContent = v);
+  put('wave', wave, v => $('wave').textContent = tx.place(sectorOf(v), v));
+  put('scrap', runScrap < 1e6 ? runScrap : short(runScrap), v => $('scrap').textContent = v);
   put('dashOn', !!p.taken.dash, v => $('dash').hidden = !v);
   if (p.taken.dash) put('dash', Math.round(p.dashCd / F.dash(p.taken.dash).every * 50), v => $('dash').firstChild.style.transform = `scaleY(${v / 50})`);
+  const air = p.form === 'drone' || p.morphT > 0 && p.morphTo === 'drone';
+  put('morphForm', air, v => { const b = $('morph'); b.classList.toggle('air', v); b.lastChild.textContent = v ? tx.toTank : tx.toDrone; b.querySelector('path').setAttribute('d', v ? TANK_ICON : DRONE_ICON); });
+  put('morph', Math.round((air ? 0 : p.morphCd / MORPH.cd) * 50), v => $('morph').firstChild.style.transform = `scaleY(${v / 50})`);
   put('bossOn', !!boss, v => $('bossBar').hidden = !v);
+  if (boss) put('bossName', boss.id + boss.phase, () => { $('bossName').textContent = `${tx.bosses[boss.id]} · ${tx.phase(boss.phase)}`; $('bossBar').style.setProperty('--c', boss.k.color); });
   if (boss) put('boss', Math.round(Math.max(0, boss.hp) / boss.maxHp * 1000) / 10, v => { $('bossFill').style.transform = `scaleX(${v / 100})`; $('bossBar').setAttribute('aria-valuenow', Math.round(v)); });
   put('lvl', p.level, v => $('lvl').textContent = v);
   put('hp', Math.ceil(p.hp) + ' / ' + p.maxHp, v => {
@@ -2941,7 +3501,7 @@ function showLanguage() {
   }
   for (const el of document.querySelectorAll('.lang')) { el.setAttribute('aria-label', tx.switchTo); el.title = tx.switchTo; }
   $('titleBest').textContent = best ? tx.titleBest(mmss(best), bestWave) : '';
-  delete shown.wave; sfx.show(); labelPause(); showToast(); showMutator(); showSettings();
+  delete shown.wave; delete shown.bossName; delete shown.morphForm; sfx.show(); labelPause(); showToast(); showMutator(); showSettings();
   if (state === 'hangar') openHangar(); else if (state === 'over') showResult(); else if (state === 'levelup') showCards();
   drawHud(); layout();
 }
