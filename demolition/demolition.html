@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#cfd6da">
+<title>Demolition Yard</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1d2226;--dim:#566069;--card:#f7f6f2;--line:#c3c8ca;--go:#e8590c;--goInk:#fff;
+  --t:env(safe-area-inset-top,0px);--r:env(safe-area-inset-right,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#cfd6da;color:var(--ink);font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1864ab;outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+#top,#bottom{position:fixed;left:calc(var(--l) + 10px);right:calc(var(--r) + 10px);pointer-events:none;display:flex;gap:10px}
+#top>*,#bottom>*{pointer-events:auto}
+#top{top:calc(var(--t) + 10px);flex-wrap:wrap;align-items:stretch;justify-content:space-between}
+.card{background:var(--card);border-radius:10px;box-shadow:0 1px 0 #0003,0 2px 8px #0002}
+#levels{display:flex;padding:4px;gap:2px}
+#levels button{min-height:40px;padding:0 14px;border-radius:7px;font-weight:650}
+#levels [aria-pressed=true]{background:var(--ink);color:#fff}
+#stats{display:flex;align-items:center;gap:18px;padding:6px 16px;flex:0 1 460px;order:0}
+#stats>div:first-child{flex:1;min-width:0}
+.cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--dim);white-space:nowrap}
+.cap b,#score b{font-size:20px;line-height:1.2;color:var(--ink);font-weight:750}
+#score{font-size:14px;color:var(--dim);text-align:right;min-width:62px}#score b{display:block}
+.bar{position:relative;height:10px;margin:3px 0 4px;border-radius:3px;background:#d9dcda;overflow:hidden}
+.bar i{position:absolute;inset:0;background:var(--go);transform-origin:0 50%;transform:scaleX(0)}
+.bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+#acts{display:flex;gap:8px}
+#acts button{height:48px;min-width:48px;padding:0 13px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:650}
+#acts svg{width:22px;height:22px}
+#bottom{bottom:calc(var(--b) + 10px);justify-content:center;align-items:stretch}
+.tool{display:grid;grid-template-columns:30px auto auto;align-items:center;column-gap:10px;min-height:60px;padding:6px 14px 6px 12px;text-align:left}
+.tool svg{width:30px;height:30px}.tool span{font-weight:700;line-height:1.15}
+.tool em{font-style:normal;font-weight:750;font-size:18px;min-width:30px;height:30px;padding:0 7px;border-radius:6px;background:#e4e6e4;display:grid;place-items:center}
+.tool[aria-pressed=true]{background:var(--ink);color:#fff}.tool[aria-pressed=true] em{background:var(--go)}
+.tool.none{color:#7b858d}.tool.none em{background:#e4e6e4!important;color:#7b858d}
+#finish{padding:0 18px;font-weight:700}
+@media (hover:hover){#levels button:not([aria-pressed=true]):hover{background:#e7e8e5}#acts button:hover,#finish:hover,.tool:not([aria-pressed=true]):hover{background:#fff}.go:hover{background:#d04c05}.alt:hover{background:#e7e8e5}}
+#tip{position:fixed;left:16px;right:16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:7px 14px;text-align:center;font-weight:600;font-size:15px;pointer-events:none;background:#1d2226e6;color:#fff;border-radius:8px;text-wrap:balance}
+#tip:empty{display:none}
+
+#sum,#broken{position:fixed;inset:0;display:none;overflow:auto;padding:20px;background:#1d222699}
+body.done #sum,body.broken #broken{display:flex}
+.sheet{margin:auto;width:100%;max-width:420px;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--card);border-radius:14px;box-shadow:0 12px 40px #0005}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+#stars{display:flex;gap:6px;color:#b9bfc1}#stars svg{width:38px;height:38px}#stars .on{color:var(--go);fill:var(--go)}
+dl{display:grid;grid-template-columns:1fr auto;row-gap:5px}dt{color:var(--dim)}dd{font-weight:700;text-align:right;padding-left:16px}
+dl .sum{padding-top:8px;margin-top:4px;border-top:2px solid var(--ink);color:var(--ink);font-weight:750;font-size:20px}
+.sheet:focus{outline:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-height:52px;padding:8px 16px;border-radius:10px;font-weight:700}
+.go{background:var(--go);background:#cf4a04;color:var(--goInk)}.alt{box-shadow:inset 0 0 0 2px var(--line)}
+@media (max-width:899px){#stats{order:3;flex:1 1 100%}}
+@media (max-width:899px) and (max-height:480px) and (min-width:520px){#tip{margin:0;right:auto;max-width:30vw;text-align:left;font-size:14px}#stats{order:0;flex:1 1 200px;padding:4px 12px;gap:12px}#levels button{padding:0 9px}#acts button span{display:none}#acts{gap:6px}#top{flex-wrap:nowrap;gap:8px}.tool{min-height:48px}.tool svg{width:24px;height:24px}.sheet{max-width:600px;padding:18px;gap:10px}#stars svg{width:28px;height:28px}h1{font-size:24px}}
+@media (max-width:559px){#acts button span{display:none}#levels button{padding:0 11px;font-size:15px}#bottom{gap:7px}.tool{flex:1 1 0;min-width:0;grid-template-columns:auto auto;justify-content:space-between;padding:7px 9px;row-gap:3px}.tool span{grid-column:1/-1;order:3;font-size:14px}.tool svg{width:26px;height:26px}.tool em{height:26px;font-size:16px}#finish{padding:0 10px;font-size:14px}}
+@media (min-width:520px) and (max-width:640px) and (max-height:480px){#levels button{padding:0 7px;font-size:14px}#stats{flex-basis:150px;gap:10px;padding:4px 10px}.cap{font-size:12.5px;gap:6px}.cap b,#score b{font-size:17px}#score{min-width:48px;font-size:12.5px}#acts button{min-width:44px;padding:0 9px}.tool{padding:4px 9px;column-gap:7px}.tool span{font-size:15px}#finish{padding:0 10px;font-size:15px}#bottom{gap:7px}}
+@media (max-width:359px){#levels button{padding:0 7px;font-size:14px}#acts{gap:5px}#acts button{min-width:44px;padding:0 9px}#top{gap:8px 5px}#stats{gap:12px;padding:6px 12px}.tool span,#finish{font-size:13px}#finish{padding:0 7px}#bottom{gap:5px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Demolition site. Aim with the pointer, release to fire."></canvas>
+
+<div id="top">
+  <div id="levels" class="card" role="group" aria-label="Structure"></div>
+  <div id="stats" class="card">
+    <div><div class="cap"><span>Destruction</span><b id="pct">0%</b></div><div class="bar"><i id="fill"></i><u style="left:40%"></u><u style="left:65%"></u><u style="left:90%"></u></div></div>
+    <div id="score">Score<b>0</b></div>
+  </div>
+  <div id="acts">
+    <button id="reset" class="card" type="button" aria-label="Reset Level"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 4v4.500h4.500"/></svg><span>Reset Level</span></button>
+    <button id="mute" class="card" type="button" aria-label="Sound"></button>
+  </div>
+</div>
+<div id="tip" role="status"></div>
+<div id="bottom">
+  <button class="tool card" data-tool="bomb" type="button"><svg viewBox="0 0 30 30"><path d="M5 11h15v15H5zM5 16h15M10 11v15M15 11v15M12.500 11V7a4 4 0 0 1 4-4h3M22 3h4M23 7l2.500 2.500"/></svg><span>Bomb</span><em>0</em></button>
+  <button class="tool card" data-tool="quake" type="button"><svg viewBox="0 0 30 30"><path d="M2 15h5l3-9 5 19 4-15 3 5h6"/></svg><span>Quake</span><em>0</em></button>
+  <button class="tool card" data-tool="cut" type="button"><svg viewBox="0 0 30 30"><path d="M15 2v13M4 20h8M18 20h8M12 16l-2 8M18 16l2 8M10 6l5 9 5-9"/></svg><span>Cutter</span><em>0</em></button>
+  <button id="finish" class="card" type="button" hidden>Finish</button>
+</div>
+
+<div id="sum" role="dialog" aria-modal="true" aria-labelledby="sumTitle"><div class="sheet" tabindex="-1">
+  <div id="stars" role="img"></div>
+  <h1 id="sumTitle"></h1>
+  <dl id="sumList"></dl>
+  <div class="row"><button class="alt" id="again" type="button">Try Again</button><button class="go" id="next" type="button">Next Structure</button></div>
+</div></div>
+<div id="broken" role="alert"><div class="sheet"><h1>The physics library didn't load</h1><p>This game downloads Matter.js the first time you open it. Check your connection, then try again.</p><div class="row"><button class="go" type="button" onclick="location.reload()">Try Again</button></div></div></div>
+
+<script>
+// Matter.js 0.20.0 from a CDN. The three copies are the same file, so one integrity hash covers them all.
+(() => {
+  const HASH = 'sha384-ZRKYEXtLBVeqs9z1WxyeKutCqnkqolS/r1EUWuoUpG4ZKbnRAIXnHhHdnNuiB6CL';
+  const COPIES = ['https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js', 'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js', 'https://unpkg.com/matter-js@0.20.0/build/matter.min.js'];
+  const load = i => {
+    if (i === COPIES.length) { document.body.classList.add('broken'); return; }
+    const s = document.createElement('script'); s.src = COPIES[i]; s.integrity = HASH; s.crossOrigin = 'anonymous';
+    s.onload = () => startGame(window.Matter); s.onerror = () => { s.remove(); load(i + 1); }; document.head.append(s);
+  };
+  addEventListener('DOMContentLoaded', () => load(0));
+})();
+
+function startGame(Matter) {
+'use strict';
+const { Engine, Body, Bodies, Composite, Constraint, Events, Vertices } = Matter;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const { min, max, abs, hypot, sin, cos, atan2, sqrt, floor, ceil, round, exp, PI } = Math, TAU = PI * 2;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const num = n => round(n).toLocaleString('en-US');
+const canvas = $('#c'), ctx = canvas.getContext('2d', { alpha:false }), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const kept = { get(k) { try { return localStorage.getItem('demolition.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('demolition.' + k, v); } catch { /* storage blocked: records last for this visit */ } } };
+
+/* ---------- Tuning ---------- */
+const STEP = 1000 / 120, MAX_STEPS = 8;       // fixed physics step in ms; a frame never runs more than MAX_STEPS of them
+const MOVED = 24, TURNED = .35;               // a block counts as displaced past this many units or radians
+const MATERIAL = {                            // hp, density, how far a weld stretches before it snaps, points
+  concrete:{ hp:100, density:.0010, weld:3.4, points:60, fill:'#a7aaa6', dark:'#83878a', lite:'#c4c6c1' },
+  heavy:   { hp:170, density:.0013, weld:4.4, points:80, fill:'#8b918f', dark:'#686f70', lite:'#a9afab' },
+  steel:   { hp:260, density:.0016, weld:6.0, points:90, fill:'#4d6a7d', dark:'#34495a', lite:'#7391a4' },
+  brick:   { hp:58,  density:.0009, weld:2.6, points:40, fill:'#b5654a', dark:'#8d4a34', lite:'#cb8167' },
+  glass:   { hp:12,  density:.0006, weld:2.2, points:25, fill:'#a9d3dc', dark:'#6fa4b0', lite:'#e2f4f6' }
+};
+const BOMB = { reach:170, push:18, damage:150 };
+const QUAKE = { time:2.4, every:.1, side:3.4, lift:2.6, tire:.09, damage:5 };
+const CUT = { snap:70, spread:52, damage:60, kick:3 };
+const STARS = [40, 65, 90];
+
+/* ---------- The three structures. x = 0 is the middle, y = 0 the ground, up is negative. ---------- */
+const LEVELS = {
+  tower:{ name:'Tower', charges:{ bomb:1, quake:1, cut:3 }, view:[-330, 330, -700], build(b) {
+    for (let f = 0; f < 8; f++) { const y = -f * 70;
+      const w = f < 4 ? 32 : 24; for (const x of [-90, 0, 90]) b(x, y - 27, w, 54, f < 3 && x ? 'steel' : f < 5 ? 'heavy' : 'concrete');
+      for (const x of [-45, 45]) if (f || x < 0) b(x, y - 27, 90 - w, 54, f === 0 || f === 4 ? 'brick' : 'glass');
+      for (const x of [-57, 57]) b(x, y - 62, 114, 16, 'concrete'); }
+    b(-45, -580, 70, 40, 'steel'); b(57, -585, 10, 50, 'steel');
+  } },
+  bridge:{ name:'Bridge', charges:{ bomb:2, quake:1, cut:4 }, view:[-500, 500, -520], cliffs:[420, -250], sway:2.2, build(b, cable) {
+    const deck = [], mast = {};
+    for (let i = 0; i < 12; i++) deck.push(b(-385 + i * 70, -240, 70, 20, 'steel'));
+    for (let i = 0; i < 12; i++) b(-385 + i * 70, -257, 58, 14, 'concrete', i === 2 || i === 3 || i === 8 || i === 9 ? (i === 2 || i === 8 ? -8 : 8) : 0);
+    for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) b(s * 210, -23 - i * 46, 50, 46, 'heavy'); for (let i = 0; i < 5; i++) mast[s] = b(s * 210, -272 - i * 44, 24, 44, 'steel'); }
+    for (const s of [-1, 1]) for (const x of [385, 315, 105, 35]) cable(mast[s], 0, -18, deck[round((s * x + 385) / 70)], 0, -10);
+    cable(mast[-1], 0, -18, mast[1], 0, -18);
+  } },
+  bunker:{ name:'Bunker', charges:{ bomb:3, quake:1, cut:4 }, view:[-400, 400, -470], build(b) {
+    for (let f = 0; f < 2; f++) { const y = -f * 102;
+      for (const s of [-1, 1]) { for (const x of [275, 225]) for (const v of [20, 60]) b(s * x, y - v, 50, 40, 'heavy'); b(s * 100, y - 40, 34, 80, 'heavy'); for (const x of [137.5, 178.5]) for (const v of [20, 60]) b(s * x, y - v, 41, 40, 'brick'); }
+      b(0, y - 40, 44, 80, 'steel'); if (f) for (const s of [-1, 1]) b(s * 52, y - 40, 60, 80, 'glass');
+      for (let i = -2; i < 3; i++) b(i * 120, y - 91, 120, 22, 'heavy'); }
+    for (const s of [-1, 1]) for (const v of [20, 60]) b(s * 155, -204 - v, 50, 40, 'heavy'); b(0, -244, 34, 80, 'heavy'); for (const s of [-1, 1]) b(s * 73.500, -244, 112, 80, 'glass');
+    for (let i = -1; i < 2; i++) b(i * 120, -295, 120, 22, 'heavy'); for (const x of [-155, 155]) b(x, -319, 44, 26, 'concrete'); b(0, -324, 96, 36, 'steel');
+  } }
+};
+const ORDER = Object.keys(LEVELS);
+
+/* ---------- Sound, made on the spot ---------- */
+const sfx = (() => {
+  let ac, out, hiss, muted = kept.get('muted') === '1'; const last = {};
+  function unlock() {
+    if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC(); const lid = ac.createDynamicsCompressor(); lid.threshold.value = -14; out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(lid); lid.connect(ac.destination);
+      hiss = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
+  }
+  const env = (node, t, len, vol, rise = .005) => { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(max(vol, .0002), t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + len); node.connect(g); g.connect(out); };
+  function noise(type, f0, f1, len, vol, { at = 0, q = .8, rise } = {}) { const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = hiss; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); s.connect(f); env(f, t, len, vol, rise); s.start(t, rnd(1.5)); s.stop(t + len + .03); }
+  function tone(type, f0, f1, len, vol, at = 0) { const t = ac.currentTime + at, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); env(o, t, len, vol); o.start(t); o.stop(t + len + .03); }
+  const SOUNDS = {
+    explosion() { noise('highpass', 2500, 900, .07, .5); noise('lowpass', 3200, 70, 1.3, 1); tone('sine', 130, 28, .8, .9); for (let i = 0; i < 7; i++) noise('bandpass', rnd(500, 1900), 300, rnd(.05, .12), rnd(.1, .25), { at:rnd(.15, .9), q:2 }); },
+    crunch(v) { for (let i = 0; i < 4; i++) noise('bandpass', rnd(350, 1700), rnd(160, 420), rnd(.05, .15), rnd(.35, .7) * v, { at:i ? rnd(.09) : 0, q:1.6 }); tone('triangle', rnd(85, 120), 42, .12, .4 * v); },
+    glass(v) { for (let i = 0; i < 5; i++) noise('bandpass', rnd(4200, 9000), rnd(3500, 6000), rnd(.03, .1), rnd(.15, .35) * v, { at:i ? rnd(.14) : 0, q:6 }); },
+    rumble() { noise('lowpass', 70, 95, QUAKE.time + .5, 1, { rise:.35, q:3 }); for (let t = 0; t < QUAKE.time; t += rnd(.11, .3)) { noise('lowpass', rnd(90, 210), 50, rnd(.15, .4), rnd(.4, .9), { at:t }); tone('sine', rnd(38, 58), 27, rnd(.2, .4), rnd(.3, .6), t); } },
+    cut() { noise('highpass', 6000, 1800, .16, .4); tone('sawtooth', 1900, 130, .15, .22); noise('bandpass', 1300, 380, .2, .5, { at:.05, q:2 }); },
+    snap(v) { noise('bandpass', rnd(1700, 2600), 700, .06, .4 * v, { q:3 }); tone('square', rnd(240, 330), 90, .05, .12 * v); },
+    click() { noise('bandpass', 1900, 1300, .045, .7, { q:1.2 }); },
+    deny() { tone('square', 150, 115, .1, .12); }
+  };
+  const GAP = { crunch:.055, glass:.07, snap:.045 };
+  return { unlock, muted:() => muted,
+    play(name, vol = 1) { if (!ac || ac.state !== 'running' || muted || vol < .05) return; const now = ac.currentTime; if (now - (last[name] ?? -9) < (GAP[name] || 0)) return; last[name] = now; SOUNDS[name](min(vol, 1)); },
+    toggle() { muted = !muted; kept.set('muted', muted ? '1' : '0'); unlock(); if (out) out.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .02); },
+    sleep() { if (ac && ac.state === 'running') ac.suspend().catch(() => {}); }, wake() { if (ac && ac.state !== 'running') ac.resume().catch(() => {}); } };
+})();
+
+/* ---------- World ---------- */
+const engine = Engine.create({ positionIterations:8, velocityIterations:6, constraintIterations:3 }), world = engine.world;
+let level = 'tower', tool = 'bomb', state = 'aim', blocks = [], joints = [], rubble = [], doomed = [], charges = {}, used = 0;
+let time = 0, lastUse = 0, calmFor = 0, ending = false, quake = null, totalArea = 1, harm = { pct:0, moved:0, gone:0, snapped:0, score:0 };
+let bits = [], rings = [], beams = [], flash = 0, shake = 0;
+
+const speed = b => hypot(b.velocity.x, b.velocity.y);
+function toWorld(b, x, y) { const c = cos(b.angle), s = sin(b.angle); return [b.position.x + x * c - y * s, b.position.y + x * s + y * c]; }
+function toLocal(b, x, y) { const c = cos(b.angle), s = sin(b.angle), dx = x - b.position.x, dy = y - b.position.y; return [dx * c + dy * s, dy * c - dx * s]; }
+
+function buildLevel() {
+  Composite.clear(world, false); engine.pairs.list.length = 0; engine.pairs.table = Object.create(null); if (engine.detector) Matter.Detector.clear(engine.detector);
+  blocks = []; joints = []; rubble = []; doomed = []; bits = []; rings = []; beams = []; flash = shake = 0; quake = null; time = lastUse = calmFor = 0; used = 0; ending = false; state = 'aim';
+  const L = LEVELS[level], fixed = { isStatic:true, friction:.9, restitution:.02 }, statics = [];
+  const solid = (x, y, w, h) => { const b = Bodies.rectangle(x, y, w, h, fixed); b.solid = { w, h }; statics.push(b); return b; };
+  solid(0, 200, 8000, 400); if (L.cliffs) for (const s of [-1, 1]) solid(s * (L.cliffs[0] + 1000), L.cliffs[1] / 2, 2000, -L.cliffs[1]);
+  const add = (x, y, w, h, mat, dx = 0) => { const M = MATERIAL[mat], b = Bodies.rectangle(x + dx, y, w - 1 - abs(dx) * 2, h - 1, { density:M.density, friction:.65, frictionStatic:1.1, restitution:.03, frictionAir:.004, slop:.04 }); b.block = { mat, w:w - 1 - abs(dx) * 2, h:h - 1, area:w * h, hp:M.hp, x0:x + dx, y0:y, seed:blocks.length * 7919 + 13, joints:[], out:false, gone:false }; blocks.push(b); return b; };
+  const cable = (a, ax, ay, b, bx, by) => { const c = Constraint.create({ bodyA:a, pointA:{ x:ax, y:ay }, bodyB:b, pointB:{ x:bx, y:by }, stiffness:.6, damping:.05 }); tie({ a, b, cs:[c], cable:true, rest:c.length, limit:16 }); };
+  function tie(j) { j.max = j.limit; j.broken = false; joints.push(j); for (const b of [j.a, j.b]) if (b.block) b.block.joints.push(j); Composite.add(world, j.cs); }
+  L.build(add, cable);
+  // Every pair of blocks that touch is welded at both ends of the shared edge
+  const box = b => { const s = b.block || b.solid, q = b.block ? .5 : 0; return [b.position.x - s.w / 2 - q, b.position.y - s.h / 2 - q, b.position.x + s.w / 2 + q, b.position.y + s.h / 2 + q]; };
+  const weld = (a, b) => {
+    const A = box(a), B = box(b), ox = min(A[2], B[2]) - max(A[0], B[0]), oy = min(A[3], B[3]) - max(A[1], B[1]); let ends;
+    if (oy > 6 && abs(ox) < 1.6) { const x = (min(A[2], B[2]) + max(A[0], B[0])) / 2, y = max(A[1], B[1]), q = min(oy * .2, 8); ends = [[x, y + q], [x, y + oy - q]]; }
+    else if (ox > 6 && abs(oy) < 1.6) { const y = (min(A[3], B[3]) + max(A[1], B[1])) / 2, x = max(A[0], B[0]), q = min(ox * .2, 8); ends = [[x + q, y], [x + ox - q, y]]; } else return;
+    const cs = ends.map(([x, y]) => Constraint.create({ bodyA:a, pointA:{ x:x - a.position.x, y:y - a.position.y }, bodyB:b, pointB:{ x:x - b.position.x, y:y - b.position.y }, length:0, stiffness:.9, damping:.1 }));
+    const m = b => b.block ? MATERIAL[b.block.mat].weld : 9; tie({ a, b, cs, limit:min(m(a), m(b)) });
+  };
+  for (let i = 0; i < blocks.length; i++) { for (let k = i + 1; k < blocks.length; k++) weld(blocks[i], blocks[k]); for (const s of statics) weld(blocks[i], s); }
+  Composite.add(world, [...statics, ...blocks]); totalArea = blocks.reduce((s, b) => s + b.block.area, 0); charges = { ...L.charges }; tool = 'bomb';
+  aim.on = false; measure(); fit(); hud(); document.body.classList.remove('done'); tip('Aim, then release to fire.', 6);
+}
+function end(c, first) { const b = first ? c.bodyA : c.bodyB, p = first ? c.pointA : c.pointB; return [b.position.x + p.x, b.position.y + p.y]; }
+function jointAt(j) { let x = 0, y = 0; for (const c of j.cs) { const p = end(c, true), q = end(c, false); x += (p[0] + q[0]) / 2; y += (p[1] + q[1]) / 2; } return [x / j.cs.length, y / j.cs.length]; }
+function snap(j, loud = true) { if (j.broken) return; j.broken = true; harm.snapped++; Composite.remove(world, j.cs); if (!loud) return; const [x, y] = jointAt(j); if (j.cable) { sfx.play('snap', 1); const p = end(j.cs[0], true), q = end(j.cs[0], false); for (let i = 0; i <= 14; i++) bit(p[0] + (q[0] - p[0]) * i / 14, p[1] + (q[1] - p[1]) * i / 14, { v:50, size:3, life:.7, color:'#2f3a42' }); } else { sfx.play('snap', .5); for (let i = 0; i < 2; i++) bit(x, y, { v:70, size:3, life:.5, color:'#5b5f5e' }); } }
+function hurt(b, amount) { const k = b.block; if (!k || k.gone || amount <= 0) return; k.hp -= amount; if (k.hp <= 0) { k.gone = true; doomed.push(b); } }
+
+// A destroyed block leaves the structure and falls apart into loose rubble that fits its outline
+function shatter(b) {
+  const k = b.block, M = MATERIAL[k.mat], long = k.w >= k.h, size = long ? k.w : k.h, thin = long ? k.h : k.w, n = clamp(round(size / max(thin, 22)), 2, 4); for (const j of k.joints) snap(j, false); Composite.remove(world, b);
+  const v = { ...b.velocity }, spin = b.angularVelocity, cuts = [[-.5, -.5]]; for (let i = 1; i < n; i++) cuts.push([i / n - .5 + rnd(-.09, .09), i / n - .5 + rnd(-.09, .09)]); cuts.push([.5, .5]);
+  const mid = thin > 30 ? rnd(-.12, .12) : null, at = (u, w) => long ? toWorld(b, u * k.w, w * k.h) : toWorld(b, w * k.w, u * k.h);
+  for (let i = 0; i < n; i++) for (const [w0, w1] of mid === null ? [[-.5, .5]] : [[-.5, mid], [mid, .5]]) {
+    const edge = (c, w) => c[0] + (c[1] - c[0]) * (w + .5), pts = [at(edge(cuts[i], w0), w0), at(edge(cuts[i + 1], w0), w0), at(edge(cuts[i + 1], w1), w1), at(edge(cuts[i], w1), w1)].map(([x, y]) => ({ x, y })), c = Vertices.centre(Vertices.clockwiseSort(pts));
+    const p = Body.create({ position:c, vertices:pts, density:M.density * .8, friction:.7, restitution:.08, frictionAir:.006 }); p.rubble = { mat:k.mat, die:time + rnd(5, 8) }; Body.setVelocity(p, { x:v.x * .8 + rnd(-1.6, 1.6), y:v.y * .8 + rnd(-2.2, .6) }); Body.setAngularVelocity(p, spin + rnd(-.09, .09)); rubble.push(p); Composite.add(world, p);
+  }
+  while (rubble.length > 90) Composite.remove(world, rubble.shift());
+  const heavy = clamp(k.area / 2600, .35, 1); sfx.play(k.mat === 'glass' ? 'glass' : 'crunch', heavy); for (let i = 0; i < 5 + heavy * 6; i++) dust(b.position.x + rnd(-k.w, k.w) / 2, b.position.y + rnd(-k.h, k.h) / 2, k.mat === 'glass' ? .4 : 1); for (let i = 0; i < 7; i++) bit(b.position.x, b.position.y, { v:230, size:rnd(2, 6), life:.9, color:rnd() < .5 ? M.fill : M.dark });
+}
+
+Events.on(engine, 'collisionStart', e => {
+  for (const { bodyA:a, bodyB:b, collision } of e.pairs) {
+    if (!a.block && !b.block && !(a.rubble || b.rubble)) continue; const va = Body.getVelocity(a), vb = Body.getVelocity(b), n = collision.normal, hit = abs((va.x - vb.x) * n.x + (va.y - vb.y) * n.y); if (hit < 2.2) continue;
+    const force = 4 * (hit - 1.6) ** 1.5, share = (me, other) => other.isStatic ? 1 : clamp(other.mass / me.mass, .1, 1.6);
+    if (a.block) hurt(a, force * share(a, b)); if (b.block) hurt(b, force * share(b, a));
+    const m = (a.isStatic ? b.mass : b.isStatic ? a.mass : min(a.mass, b.mass)), loud = clamp((hit - 2) / 11) * clamp(sqrt(m / 2)); if (loud > .12) { sfx.play('crunch', loud * .8); const p = collision.supports[0]; if (p) for (let i = 0; i < 1 + loud * 4; i++) dust(p.x + rnd(-12, 12), p.y, loud * .8); shake = max(shake, loud * .22); }
+  }
+});
+
+/* ---------- Tools ---------- */
+function nearestOn(b, x, y) { const s = b.block, [u, v] = toLocal(b, x, y); return s ? toWorld(b, clamp(u, -s.w / 2, s.w / 2), clamp(v, -s.h / 2, s.h / 2)) : [b.position.x, b.position.y]; }
+const inBlast = (x, y) => blocks.filter(b => { if (b.block.gone) return false; const [u, v] = nearestOn(b, x, y); return hypot(u - x, v - y) < BOMB.reach; });
+function bomb(x, y) {
+  for (const b of [...blocks, ...rubble]) { if (b.block && b.block.gone) continue; const [u, v] = nearestOn(b, x, y), d = hypot(u - x, v - y); if (d >= BOMB.reach) continue;
+    const near = 1 - d / BOMB.reach; let dx = b.position.x - x, dy = b.position.y - y; const q = hypot(dx, dy) || 1; dx /= q; dy /= q;   // impulse fades with distance; heavy blocks get less speed from it
+    const kick = BOMB.push * near ** 1.25 / sqrt(max(b.mass, .5)), vel = b.velocity; Body.setVelocity(b, { x:vel.x + dx * kick, y:vel.y + dy * kick - kick * .12 }); Body.setAngularVelocity(b, b.angularVelocity + rnd(-.012, .012) * kick); if (b.block) hurt(b, BOMB.damage * near ** 1.6); }
+  for (const j of joints) { if (j.broken) continue; const [u, v] = jointAt(j), near = 1 - hypot(u - x, v - y) / BOMB.reach; if (near > .5) snap(j, false); else if (near > 0) j.limit *= 1 - near * 1.1; }
+  rings.push({ x, y, t:0, life:.55, r:BOMB.reach * 1.35 }); flash = 1; shake = 1; sfx.play('explosion');
+  for (let i = 0; i < 26; i++) { const a = rnd(TAU), v = rnd(60, 420); bits.push({ x, y, vx:cos(a) * v, vy:sin(a) * v, t:0, life:rnd(.25, .6), size:rnd(10, 26), color:rnd() < .5 ? '#ffb020' : '#f4661b', fire:true }); } for (let i = 0; i < 22; i++) dust(x + rnd(-60, 60), y + rnd(-50, 50), 1.5); for (let i = 0; i < 22; i++) bit(x, y, { v:520, size:rnd(2, 5), life:1, color:'#3b3a38' });
+}
+function startQuake(x) { quake = { x, t:0, next:0 }; sfx.play('rumble'); }
+function stepQuake(dt) {
+  const q = quake; if ((q.t += dt) > QUAKE.time) { quake = null; return; } const swell = sin(PI * clamp(q.t / QUAKE.time)) ** .5; shake = max(shake, .75 * swell); if (q.t < q.next) return;
+  q.next += QUAKE.every;
+  for (const b of [...blocks, ...rubble]) { if (b.block && b.block.gone) continue; const high = max(0, -b.bounds.max.y), low = exp(-high / 260), near = .3 + .7 * exp(-(((b.position.x - q.x) / 240) ** 2)), v = b.velocity, k = low * near * swell * (LEVELS[level].sway || 1);   // the wave climbs the structure, so its floors are pulled in different directions
+    Body.setVelocity(b, { x:v.x + QUAKE.side * k * sin(q.t * 12 - high / 55) * rnd(.6, 1.3), y:v.y - (rnd() < .4 ? QUAKE.lift * k * rnd(.4, 1.1) : 0) }); if (b.block) hurt(b, QUAKE.damage * k * rnd(.3, 1.7)); }
+  for (const j of joints) if (!j.broken) { const [x, y] = jointAt(j); j.limit *= 1 - QUAKE.tire * swell * (.35 + .65 * exp(y / 200)) * (.4 + .6 * exp(-(((x - q.x) / 260) ** 2))); }   // shaking tires the welds
+  for (let i = 0; i < 5; i++) dust(q.x + rnd(-1, 1) ** 3 * 380, -2, .8);
+}
+function targetJoint(x, y) {
+  let best = null, close = CUT.snap; for (const j of joints) { if (j.broken) continue; let d; if (j.cable) { const p = end(j.cs[0], true), q = end(j.cs[0], false), dx = q[0] - p[0], dy = q[1] - p[1], u = clamp(((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1), .04, .96); d = hypot(p[0] + dx * u - x, p[1] + dy * u - y); if (d < close) { close = d; best = { j, x:p[0] + dx * u, y:p[1] + dy * u }; } } else { const [u, v] = jointAt(j); d = hypot(u - x, v - y); if (d < close) { close = d; best = { j, x:u, y:v }; } } } return best;
+}
+function cut({ j, x, y }) {
+  const dx = j.b.position.x - j.a.position.x, dy = j.b.position.y - j.a.position.y, d = hypot(dx, dy) || 1; snap(j);
+  for (const o of joints) if (!o.broken && !o.cable) { const [u, v] = jointAt(o); if (hypot(u - x, v - y) < CUT.spread) o.limit *= .35; }       // the cut goes, its neighbours are weakened
+  if (!j.cable) for (const [b, s] of [[j.a, -1], [j.b, 1]]) if (!b.isStatic) { hurt(b, CUT.damage); const k = CUT.kick / sqrt(max(b.mass, .6)), v = b.velocity; Body.setVelocity(b, { x:v.x + dx / d * s * k + rnd(-.6, .6), y:v.y + dy / d * s * k }); }
+  beams.push({ x, y, t:0 }); shake = max(shake, .3); sfx.play('cut'); for (let i = 0; i < 26; i++) bit(x, y, { v:360, size:rnd(1.5, 3.5), life:.6, color:rnd() < .5 ? '#ffb020' : '#fff3d0' });
+}
+function use(x, y) {
+  if (state !== 'aim' || ending) return; if (!charges[tool]) return deny('No charges left. Pick another tool.');
+  if (tool === 'bomb') { if (!inBlast(x, y).length) return deny('Nothing in range. Aim closer to the structure.'); bomb(x, y); }
+  else if (tool === 'quake') { if (quake) return deny('Wait for this quake to end.'); startQuake(x); }
+  else { const t = targetJoint(x, y); if (!t) return deny('No joint here. Aim at a marked joint.'); cut(t); }
+  charges[tool]--; used++; lastUse = time; calmFor = 0; tip(''); if (!charges[tool]) { const next = ['bomb', 'quake', 'cut'].find(k => charges[k]); if (next) tool = next; } hud();
+}
+function deny(text) { sfx.play('deny'); tip(text, 2.5); }
+
+/* ---------- Particles ---------- */
+function bit(x, y, { v, size, life, color }) { if (bits.length > 330) return; const a = rnd(TAU), s = rnd(.2, 1) * v; bits.push({ x, y, vx:cos(a) * s, vy:sin(a) * s - v * .25, t:0, life:life * rnd(.6, 1), size, color, spin:rnd(9) }); }
+function dust(x, y, k) { if (bits.length > 300 || k < .1) return; bits.push({ x, y, vx:rnd(-34, 34), vy:rnd(-42, -4), t:0, life:rnd(.9, 2) * sqrt(k), size:rnd(16, 40) * sqrt(k), dust:true }); }
+
+/* ---------- Scoring ---------- */
+function measure() {
+  let area = 0, moved = 0, gone = 0, points = 0; for (const b of blocks) { const k = b.block; if (!k.gone && !k.out && (hypot(b.position.x - k.x0, b.position.y - k.y0) > MOVED || abs(b.angle) > TURNED)) k.out = true; if (k.gone) { gone++; area += k.area; points += MATERIAL[k.mat].points * 1.5; } else if (k.out) { moved++; area += k.area; points += MATERIAL[k.mat].points; } }
+  const snapped = joints.reduce((n, j) => n + j.broken, 0); harm = { pct:min(100, area / totalArea * 100), moved, gone, snapped, score:round(points + snapped * 5) };
+}
+function finish() {
+  if (state !== 'aim' || !used) return; state = 'done'; tip(''); aim.on = false; measure(); const left = charges.bomb + charges.quake + charges.cut, stars = STARS.filter(s => harm.pct >= s).length, bonus = stars > 1 ? left * 250 : 0, total = harm.score + bonus, best = +(kept.get('best.' + level) || 0), record = total > best; if (record) kept.set('best.' + level, String(total));
+  $('#stars').innerHTML = [0, 1, 2].map(i => `<svg class="${i < stars ? 'on' : ''}" viewBox="0 0 24 24"><path d="M12 2.800l2.800 5.900 6.400.8-4.700 4.500 1.200 6.400L12 17.200l-5.700 3.200 1.200-6.400L2.800 9.500l6.400-.8z"/></svg>`).join(''); $('#stars').setAttribute('aria-label', `${stars} of 3 stars`);
+  $('#sumTitle').textContent = [`The ${LEVELS[level].name.toLowerCase()} is still standing`, 'Partly demolished', 'Solid demolition', 'Completely levelled'][stars];
+  const row = (a, b, c = '') => `<dt class="${c}">${a}</dt><dd class="${c}">${b}</dd>`; $('#sumList').innerHTML = row('Destruction', floor(harm.pct) + '%') + row('Blocks destroyed', harm.gone) + row('Blocks displaced', harm.moved) + row('Joints broken', harm.snapped) + row('Tools used', used) + (bonus ? row('Unused tool bonus', '+' + num(bonus)) : '') + row('Score', num(total), 'sum') + row('Best score', record && best ? `${num(total)}, new record` : num(max(best, total)));
+  shownScore = total; hud(); document.body.classList.add('done'); $('#sum .sheet').focus({ preventScroll:true });
+}
+
+/* ---------- One physics step ---------- */
+function step() {
+  const dt = STEP / 1000; time += dt; if (quake) stepQuake(dt); Engine.update(engine, STEP);
+  for (const j of joints) { if (j.broken) continue; let far = 0; for (const c of j.cs) { const p = end(c, true), q = end(c, false), d = hypot(p[0] - q[0], p[1] - q[1]); far = max(far, j.cable ? d - j.rest : d); if (j.cable) c.stiffness = d > j.rest ? .6 : .00001; } if (far > j.limit) snap(j); }   // cables only pull, never push
+  if (doomed.length) { const list = doomed; doomed = []; for (const b of list) shatter(b); }
+  for (const b of blocks) if (!b.block.gone && (abs(b.position.x) > 1500 || b.position.y > 300)) { b.block.gone = true; for (const j of b.block.joints) snap(j, false); Composite.remove(world, b); }
+  if (rubble.length && rubble.some(r => r.rubble.die < time)) rubble = rubble.filter(r => r.rubble.die >= time || (Composite.remove(world, r), false));
+}
+function askFinish() { if (state !== 'aim' || !used || ending) return; ending = true; drop(); tip('Waiting for the dust to settle.'); hud(); }
+function referee(dt) { // the round ends by itself when nothing is left to use or to break, and the dust has settled
+  if (state !== 'aim' || !used) return; const left = charges.bomb + charges.quake + charges.cut; if (left && !ending && harm.pct < 99.5 || quake) { calmFor = 0; return; } const busy = blocks.some(b => !b.block.gone && speed(b) > .45); calmFor = busy ? 0 : calmFor + dt; if (time - lastUse > 1.6 && calmFor > (ending ? .25 : .9) || time - lastUse > 12) finish();
+}
+
+/* ---------- Camera ---------- */
+let W = 1, H = 1, dpr = 1, cam = { k:1, x:0, y:0 }, area = { top:0, bottom:0 }, sky = null, sharp = 2;
+function fit() {
+  W = innerWidth; H = innerHeight; dpr = min(devicePixelRatio || 1, sharp); const w = round(W * dpr), h = round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const t = $('#top').getBoundingClientRect(), b = $('#bottom').getBoundingClientRect(), [x0, x1, y0] = LEVELS[level].view; area = { top:t.bottom + 6, bottom:b.top - 8 };
+  const room = area.bottom - area.top - 34, k = min(W / (x1 - x0), room / -y0), spare = room + y0 * k; cam = { k, x:W / 2, y:area.bottom - 34 - spare * .3 }; $('#tip').style.top = area.top + 4 + 'px'; paintSky();
+}
+const unproject = (x, y) => [(x - cam.x) / cam.k, (y - cam.y) / cam.k];
+function paintSky() {
+  sky = document.createElement('canvas'); sky.width = canvas.width; sky.height = canvas.height; const g = sky.getContext('2d'); g.scale(dpr, dpr); const q = g.createLinearGradient(0, 0, 0, cam.y); q.addColorStop(0, '#b9c6ce'); q.addColorStop(.7, '#dfe1da'); q.addColorStop(1, '#ecdcc4'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  const k = max(cam.k, .5); let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647; for (const [color, tall, wide] of [['#c3cacb', 210, 74], ['#b0b9bc', 130, 58]]) { g.fillStyle = color; for (let x = -20; x < W + 40;) { const w = (wide * (.6 + R())) * k, h = tall * (.35 + R() * .8) * k; g.fillRect(x, cam.y - h, w + 1, h); if (R() < .3) g.fillRect(x + w * .4, cam.y - h - 22 * k, w * .22, 22 * k); x += w; } }
+  // A site crane on the horizon
+  g.strokeStyle = '#98a4a8'; g.lineWidth = 3 * k; g.beginPath(); const x = W * .14, top = cam.y - 330 * k; g.moveTo(x, cam.y); g.lineTo(x, top); g.moveTo(x - 60 * k, top + 26 * k); g.lineTo(x + 190 * k, top + 26 * k); g.moveTo(x - 60 * k, top + 26 * k); g.lineTo(x, top); g.lineTo(x + 190 * k, top + 26 * k); g.moveTo(x + 140 * k, top + 26 * k); g.lineTo(x + 140 * k, top + 95 * k); g.stroke(); g.fillStyle = '#98a4a8'; g.fillRect(x - 66 * k, top + 26 * k, 26 * k, 22 * k);
+}
+
+/* ---------- Drawing ---------- */
+function drawBlock(b) {
+  const k = b.block, M = MATERIAL[k.mat], w = k.w + 1, h = k.h + 1, x = -w / 2, y = -h / 2; ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
+  if (k.mat === 'glass') { ctx.globalAlpha = .78; ctx.fillStyle = M.fill; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1; ctx.fillStyle = M.lite; ctx.beginPath(); ctx.moveTo(x + w * .15, y + h); ctx.lineTo(x + w * .45, y); ctx.lineTo(x + w * .62, y); ctx.lineTo(x + w * .32, y + h); ctx.fill(); ctx.strokeStyle = M.dark; ctx.lineWidth = 2.5; ctx.strokeRect(x + 1.2, y + 1.2, w - 2.4, h - 2.4); }
+  else { ctx.fillStyle = M.fill; ctx.fillRect(x, y, w, h); ctx.fillStyle = M.lite; ctx.fillRect(x, y, w, 3); ctx.fillStyle = M.dark; ctx.fillRect(x, y + h - 3, w, 3);
+    if (k.mat === 'brick') { ctx.fillStyle = '#d8a58f'; for (let r = 0, v = y + 10; v < y + h - 4; v += 10, r++) { ctx.fillRect(x, v, w, 1.4); for (let u = x + (r % 2 ? 11 : 21); u < x + w - 2; u += 20) ctx.fillRect(u, v - 9, 1.4, 9); } }
+    if (k.mat === 'steel') { ctx.strokeStyle = M.lite; ctx.lineWidth = 1.8; ctx.beginPath(); const long = w > h, n = max(2, round((long ? w : h) / 16)); for (let i = 0; i <= n; i++) { const p = i / n, q = i % 2 ? .5 - 4 / (long ? h : w) : -.5 + 4 / (long ? h : w); const u = long ? x + p * w : q * w, v = long ? q * h : y + p * h; i ? ctx.lineTo(u, v) : ctx.moveTo(u, v); } ctx.stroke(); }
+    if (k.mat === 'heavy') { ctx.fillStyle = M.dark; for (const u of [x + 5, x + w - 8]) ctx.fillRect(u, y + 7, 3, h - 14); }
+    ctx.strokeStyle = '#2a2f3166'; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1); }
+  const worn = 1 - k.hp / MATERIAL[k.mat].hp; if (worn > .12) { let s = k.seed; const R = () => (s = s * 16807 % 2147483647) / 2147483647; ctx.strokeStyle = '#23272a'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < ceil(worn * 5); i++) { let u = x + R() * w, v = R() < .5 ? y : y + h; ctx.moveTo(u, v); for (let n = 0; n < 3; n++) { u = clamp(u + (R() - .5) * 20, x, x + w); v = clamp(v + (v > 0 ? -1 : 1) * R() * h * .35, y, y + h); ctx.lineTo(u, v); } } ctx.stroke(); }
+  ctx.restore();
+}
+function drawAim() {
+  if (!aim.on || state !== 'aim') return; const [x, y] = aim.at, ok = !aim.off && charges[tool] > 0, k = 1 / cam.k; ctx.lineWidth = 2.5 * k; ctx.strokeStyle = ok ? '#cf4a04' : '#5d666c'; ctx.fillStyle = ok ? 'rgba(232,89,12,.13)' : 'rgba(60,70,76,.12)';
+  if (tool === 'bomb') { ctx.beginPath(); ctx.arc(x, y, BOMB.reach, 0, TAU); ctx.fill(); ctx.setLineDash([12 * k, 8 * k]); ctx.stroke(); ctx.setLineDash([]); if (ok) { ctx.fillStyle = 'rgba(232,89,12,.3)'; for (const b of inBlast(x, y)) { ctx.beginPath(); b.vertices.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.fill(); } } ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * PI / 2; ctx.moveTo(x + cos(a) * 8 * k, y + sin(a) * 8 * k); ctx.lineTo(x + cos(a) * 22 * k, y + sin(a) * 22 * k); } ctx.stroke(); }
+  if (tool === 'quake') { const y1 = -LEVELS[level].view[2]; const g = ctx.createLinearGradient(0, 0, 0, -y1 * .7); g.addColorStop(0, ok ? 'rgba(232,89,12,.34)' : 'rgba(60,70,76,.25)'); g.addColorStop(1, 'rgba(232,89,12,0)'); ctx.fillStyle = g; ctx.fillRect(x - 260, -y1, 520, y1); ctx.lineWidth = 4 * k; ctx.beginPath(); for (let i = -16; i <= 16; i++) { const v = 5 + (i % 2 ? -1 : 1) * 12 * (1 - abs(i) / 17); i > -16 ? ctx.lineTo(x + i * 16, v) : ctx.moveTo(x + i * 16, v); } ctx.stroke(); }
+  if (tool === 'cut') { const t = ok && targetJoint(x, y); if (t) { ctx.strokeStyle = '#cf4a04'; if (t.j.cable) { const p = end(t.j.cs[0], true), q = end(t.j.cs[0], false); ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } else { ctx.lineWidth = 7 * k; ctx.beginPath(); ctx.moveTo(...end(t.j.cs[0], true)); ctx.lineTo(...end(t.j.cs[1], true)); ctx.stroke(); } ctx.lineWidth = 2.5 * k; ctx.setLineDash([9 * k, 7 * k]); ctx.beginPath(); ctx.moveTo(t.x, t.y - 20 * k); ctx.lineTo(t.x, (area.top - cam.y) / cam.k); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); const r = 16 * k; ctx.moveTo(t.x - r, t.y); ctx.lineTo(t.x, t.y - r); ctx.lineTo(t.x + r, t.y); ctx.lineTo(t.x, t.y + r); ctx.closePath(); ctx.stroke(); } else { ctx.beginPath(); const r = 14 * k; ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke(); } }
+}
+function draw() {
+  const q = calm.matches ? 0 : shake * shake * 13, sx = rnd(-q, q), sy = rnd(-q, q), k = cam.k * dpr; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(sky, 0, 0); ctx.setTransform(k, 0, 0, k, (cam.x + sx) * dpr, (cam.y + sy) * dpr); const x0 = -cam.x / cam.k - 60, w = W / cam.k + 120, deep = (H - cam.y) / cam.k + 60;
+  ctx.fillStyle = '#7d6f5e'; ctx.fillRect(x0, 0, w, deep); ctx.fillStyle = '#93836e'; ctx.fillRect(x0, 0, w, 9); ctx.fillStyle = '#6b5e4f'; for (let x = floor(x0 / 90) * 90; x < x0 + w; x += 90) { ctx.fillRect(x + 20, 26, 26, 5); ctx.fillRect(x + 62, 52, 18, 5); }
+  const C = LEVELS[level].cliffs; if (C) for (const s of [-1, 1]) { const x = s > 0 ? C[0] : x0; const cw = s > 0 ? x0 + w - C[0] : -C[0] - x0; if (cw > 0) { ctx.fillStyle = '#86775f'; ctx.fillRect(x, C[1], cw, -C[1] + 2); ctx.fillStyle = '#6f6250'; for (let v = C[1] + 40; v < 0; v += 46) ctx.fillRect(x, v, cw, 4); ctx.fillStyle = '#4a4f52'; ctx.fillRect(x, C[1], cw, 9); } }
+  ctx.lineCap = 'round'; for (const j of joints) if (j.cable && !j.broken) { const c = j.cs[0], p = end(c, true), e = end(c, false), slack = max(0, j.rest - hypot(p[0] - e[0], p[1] - e[1])); ctx.strokeStyle = '#2f3a42'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(...p); ctx.quadraticCurveTo((p[0] + e[0]) / 2, (p[1] + e[1]) / 2 + sqrt(slack * j.rest) * .8, ...e); ctx.stroke(); }
+  for (const b of blocks) if (!b.block.gone) drawBlock(b);
+  for (const r of rubble) { const M = MATERIAL[r.rubble.mat]; ctx.globalAlpha = clamp(r.rubble.die - time); ctx.fillStyle = M.fill; ctx.strokeStyle = M.dark; ctx.lineWidth = 1.5; ctx.beginPath(); r.vertices.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.closePath(); ctx.fill(); ctx.stroke(); } ctx.globalAlpha = 1;
+  if (tool === 'cut' && state === 'aim' && charges.cut) for (const j of joints) if (!j.broken && !j.cable) { const [x, y] = jointAt(j), r = 4.2; ctx.fillStyle = j.limit < j.max * .7 ? '#ff9b3d' : '#fff'; ctx.strokeStyle = '#1d2226'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  for (const p of bits) { const u = p.t / p.life; if (p.dust) { ctx.globalAlpha = .34 * (1 - u) * min(1, u * 8); ctx.fillStyle = '#c9bfae'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (.5 + u * .9), 0, TAU); ctx.fill(); } else if (p.fire) { ctx.globalAlpha = 1 - u; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1 - u * .6), 0, TAU); ctx.fill(); } else { ctx.globalAlpha = min(1, 2 - u * 2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin * (1 + p.t * 3)); ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore(); } }
+  for (const r of rings) { const u = r.t / r.life, e = 1 - (1 - u) ** 3; ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#fff'; ctx.lineWidth = 16 * (1 - u) + 1; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * e, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#f4661b'; ctx.lineWidth = 5 * (1 - u) + 1; ctx.beginPath(); ctx.arc(r.x, r.y, r.r * e * .93, 0, TAU); ctx.stroke(); }
+  for (const b of beams) { const u = b.t / .32; ctx.globalAlpha = 1 - u; for (const [c, l] of [['#ffb020', 14], ['#fff', 5]]) { ctx.strokeStyle = c; ctx.lineWidth = l * (1 - u); ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x, (-cam.y - 20) / cam.k); ctx.stroke(); } } ctx.globalAlpha = 1; drawAim();
+  if (flash > .02) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = flash * (calm.matches ? .15 : .45); ctx.fillStyle = '#fff6e0'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; }
+}
+function animate(dt) {
+  flash *= exp(-9 * dt); shake = max(0, shake - dt * 1.9); for (const r of rings) r.t += dt; rings = rings.filter(r => r.t < r.life); for (const b of beams) b.t += dt; beams = beams.filter(b => b.t < .32);
+  for (const p of bits) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.dust || p.fire) { const f = exp(-(p.fire ? 4 : 1.3) * dt); p.vx *= f; p.vy *= f; } else { p.vy += 620 * dt; if (p.y > -1 && p.vy > 0) { p.y = -1; p.vy *= -.25; p.vx *= .5; } } } bits = bits.filter(p => p.t < p.life);
+}
+
+/* ---------- HUD ---------- */
+let shownScore = 0, tipLeft = 0; const was = {}; const put = (sel, v) => { if (was[sel] !== v) { was[sel] = v; $(sel).textContent = v; } };
+function hud() {
+  for (const b of $$('.tool')) { const k = b.dataset.tool, n = charges[k]; b.querySelector('em').textContent = n; b.setAttribute('aria-pressed', String(k === tool && n > 0)); b.classList.toggle('none', !n); b.setAttribute('aria-label', `${b.querySelector('span').textContent}, ${n} left`); }
+  for (const b of $$('#levels button')) b.setAttribute('aria-pressed', String(b.dataset.level === level)); const f = $('#finish'), hide = !used || ending || state !== 'aim'; if (f.hidden !== hide) f.hidden = hide; gauges();
+}
+function gauges() { const pct = floor(harm.pct + .001); put('#pct', pct + '%'); put('#score b', num(state === 'done' ? shownScore : harm.score)); const s = `scaleX(${(harm.pct / 100).toFixed(3)})`; if (was.fill !== s) { was.fill = s; $('#fill').style.transform = s; } }
+function tip(text, secs = 0) { put('#tip', text); tipLeft = secs; }
+const ICON = { on:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>', off:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/></svg>' };
+function soundIcon() { const m = $('#mute'); m.innerHTML = sfx.muted() ? ICON.off : ICON.on; m.setAttribute('aria-pressed', String(!sfx.muted())); }
+
+/* ---------- Controls: press or hover to aim, drag to adjust, release to fire, slide onto the bars to cancel ---------- */
+const aim = { on:false, id:null, at:[0, 0], off:false };
+function track(e) { aim.at = unproject(e.clientX, e.clientY); aim.off = e.clientY < area.top || e.clientY > area.bottom || e.clientX < 0 || e.clientX > W; aim.on = true; }
+function drop() { aim.id = null; aim.on = false; }
+canvas.addEventListener('pointerdown', e => { if (state !== 'aim' || ending || aim.id !== null || e.button > 0) return; aim.id = e.pointerId; track(e); try { canvas.setPointerCapture(e.pointerId); } catch { /* already lifted */ } });
+canvas.addEventListener('pointermove', e => { if (state === 'aim' && !ending && (aim.id === e.pointerId || aim.id === null && e.pointerType === 'mouse')) track(e); });
+canvas.addEventListener('pointerup', e => { if (e.pointerId !== aim.id) return; track(e); const [x, y] = aim.at, off = aim.off; aim.id = null; if (e.pointerType !== 'mouse') aim.on = false; if (!off) use(x, y); });
+canvas.addEventListener('pointercancel', e => { if (e.pointerId === aim.id) drop(); });
+canvas.addEventListener('pointerleave', () => { if (aim.id === null) aim.on = false; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+function pick(k) { if (state !== 'aim' || ending) return; if (!charges[k]) return deny('No charges left. Pick another tool.'); tool = k; sfx.play('click'); tip({ bomb:'Everything inside the ring is hit, hardest in the middle.', quake:'Strongest near the ground, around the point you pick.', cut:'Cuts one joint or cable and weakens the joints beside it.' }[k], 3.5); hud(); }
+function go(name) { level = name; sfx.play('click'); buildLevel(); }
+$('#levels').innerHTML = ORDER.map(k => `<button type="button" data-level="${k}">${LEVELS[k].name}</button>`).join('');
+$('#levels').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.level); });
+for (const b of $$('.tool')) b.addEventListener('click', () => pick(b.dataset.tool));
+$('#reset').addEventListener('click', () => go(level)); $('#again').addEventListener('click', () => go(level)); $('#next').addEventListener('click', () => go(ORDER[(ORDER.indexOf(level) + 1) % ORDER.length])); $('#finish').addEventListener('click', askFinish);
+$('#mute').addEventListener('click', () => { sfx.toggle(); soundIcon(); });
+addEventListener('keydown', e => { sfx.unlock(); if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = { Digit1:'bomb', Digit2:'quake', Digit3:'cut' }[e.code]; if (k) pick(k); else if (e.code === 'KeyR') go(level); else if (e.code === 'KeyM') { sfx.toggle(); soundIcon(); } else if (e.code === 'Escape') drop(); });
+for (const t of ['pointerdown', 'pointerup', 'touchend']) addEventListener(t, () => sfx.unlock(), { passive:true, capture:true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { drop(); sfx.sleep(); } else { sfx.wake(); lastT = performance.now(); } });
+addEventListener('resize', fit); addEventListener('orientationchange', fit);
+
+/* ---------- Loop: fixed steps, clamped frame time ---------- */
+let lastT = performance.now(), owed = 0, slow = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const raw = max(0, now - lastT); lastT = now; const ms = min(raw, 100), dt = ms / 1000;
+  if (raw < 250) { slow = clamp(slow + (raw > 30 ? dt : -dt * 2), 0, 9); if (slow > 3 && sharp > 1.25) { sharp = 1.25; slow = 0; fit(); } }   // a device that can't keep up gets a softer picture
+  if (used) { owed += ms; let n = 0; while (owed >= STEP && n < MAX_STEPS) { step(); owed -= STEP; n++; } if (n === MAX_STEPS) owed = 0; measure(); referee(dt); }   // nothing moves before the first tool is used
+  if (tipLeft > 0 && (tipLeft -= dt) <= 0) tip(''); animate(dt); draw(); if (state === 'aim') gauges();
+}
+soundIcon(); buildLevel(); if (window.ResizeObserver) new ResizeObserver(fit).observe($('#top')); requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
+}
+</script>
+</body>
+</html>
