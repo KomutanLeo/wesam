@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* The canvas and HUD keep screen directions in every language. Only the words inside them read right to left. */
 canvas,#hud{direction:ltr}
-[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#mut,#rotate,#dash span,#morph span){direction:rtl}
+[dir=rtl] :is(#counts>span:not(.scrap),#wave,#bossName,#toast,#mut,#rotate,#dash span,#morph span,.rideName){direction:rtl}
 :is(#time,#hpText,#final,#adCount,#tally dd){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.25} /* spacing would break joined letters */
 [dir=rtl] #adFill{transform-origin:100% 50%}
@@ -54,7 +54,7 @@ canvas,#hud{direction:ltr}
 #clock{grid-area:1/2;text-align:center;line-height:1.15}
 #wave{font-size:14px;font-weight:700;color:var(--gold);white-space:nowrap}
 #time{font-size:32px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 16px #0d0f1a}
-/* #tools, #dash and #morph are placed by layout() */
+/* #tools, #dash, #morph and #nova are placed by layout() */
 #tools{position:absolute;display:flex;gap:6px;width:144px;height:44px;justify-content:flex-end}
 #tools button{flex:none;pointer-events:auto;touch-action:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#151930cc;display:grid;place-items:center}
 #tools svg{width:22px;height:22px}
@@ -95,7 +95,7 @@ canvas,#hud{direction:ltr}
 [data-layout=compact] #wave{font-size:12px}
 [data-layout=compact] #tools{gap:0;width:132px}
 [data-layout=compact] #tools button:not(.resume){background:none;border-color:transparent}
-[data-layout=compact] #dash{width:62px;height:62px;font-size:14px}
+[data-layout=compact] #dash{width:62px;height:62px;font-size:13px}
 @media (max-width:400px),(max-width:620px) and (orientation:landscape){.wide{display:none}.narrow{display:inline}}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #bossBar{--c:#ff4fd8;width:min(560px,calc(100% - 24px));margin:2px auto 0;font-size:14px;font-weight:700;text-align:center;color:var(--c);white-space:nowrap}
@@ -228,7 +228,7 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #tabs button{min-height:46px;padding:0 20px;border:0;border-radius:8px;background:none;color:var(--dim);font-weight:700}
 #tabs button[aria-selected=true]{background:#2c3357;color:var(--ink)}
 .mk{display:inline-block;margin-inline-start:7px;padding:0 7px;border-radius:5px;background:var(--c);color:#0d0f1a;font-size:13px;line-height:20px;font-weight:800;vertical-align:2px;white-space:nowrap}
-#skins:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:min(100%,820px)}
+#skins:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,196px));justify-content:center;gap:10px;width:min(100%,820px)}
 #miles:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;width:min(100%,820px)}
 .mile{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:12px;background:var(--panel);border:1px solid var(--line);text-align:start}
 [dir=rtl] .mile{padding:9px 10px 9px 14px}
@@ -255,16 +255,58 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 .skin button.ad{background:#39406b;color:#fff;border:1px solid #6a75b5}
 .skin button:disabled{background:none;color:var(--dim);cursor:default}
 .skin .scrap{color:inherit}
+/* Vehicle picker, above the upgrades and the skins */
+#fleet:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,620px)}
+#fleet button{display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--dim);font-weight:700;font-size:14px;line-height:1.2}
+#fleet button[aria-pressed=true]{border-color:var(--mint);color:var(--ink);background:#20264a}
+#fleet canvas{position:static;width:100%;max-width:104px;height:auto;aspect-ratio:130/96}
+#rideInfo{max-width:36em;color:var(--dim);font-size:14px;line-height:1.35}
+#rideInfo b{color:var(--gold)}
+.part .all{color:var(--dim);font-size:12px;font-weight:600;margin-inline-start:6px}
+.sure{background:#7dfcff!important;color:#04222a!important;font-size:14px!important;line-height:1.2!important}
+/* Coin store and account */
+#store:not([hidden]){display:grid;gap:14px;width:min(100%,620px);justify-items:center}
+#packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.pack{display:grid;gap:6px;justify-items:center;align-content:space-between;padding:14px 8px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.pack svg{width:34px;height:34px;color:#7dfcff}
+.pack strong{font-size:22px;line-height:1.1}
+.pack small{color:var(--dim);font-size:13px;line-height:1.3}
+.pack button{width:100%;min-height:52px;padding:2px 4px;border:0;border-radius:9px;background:#7dfcff;color:#04222a;font-weight:800;line-height:1.2}
+.pack button:disabled{background:#242a48;color:var(--dim);cursor:default}
+.testing{padding:8px 14px;border-radius:10px;border:1px dashed var(--gold);color:var(--gold);font-size:14px;font-weight:600;line-height:1.35}
+#storeNote{min-height:1.4em;font-size:15px;color:var(--ink)}
+.coins{display:inline-flex;align-items:center;gap:5px;color:#7dfcff}
+#bank{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+.account{display:grid;gap:8px;width:100%;max-width:460px;text-align:start}
+.account p{font-size:14px;line-height:1.35;color:var(--dim)}
+.account p b{color:var(--ink)}
+.account button{min-height:48px;padding:4px 12px;border-radius:10px;border:1px solid #6a75b5;background:#262c50;font-weight:700;font-size:15px;line-height:1.2}
+.account button[data-acc=in]{background:#f4f6ff;color:#1b2140;border-color:#f4f6ff}
+.account button:disabled{opacity:.55;cursor:default}
 #cards .pips{justify-content:center;width:100%}
-@media (max-width:480px){#tabs{width:100%}#tabs button{flex:1 1 auto;padding:0 6px;font-size:14px;line-height:1.2}}
+@media (max-width:480px){#fleet:not([hidden]){gap:5px}#fleet button{font-size:12px}#tabs{width:100%}#tabs button{flex:1 1 auto;padding:0 6px;font-size:14px;line-height:1.2}}
 @media (max-width:620px){#cards .pips{justify-content:flex-start}#hangar .inner{gap:12px}#skins:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Dash */
-#dash{position:absolute;width:76px;height:76px;padding:0;border-radius:50%;border:2px solid #5fe3ff;background:#12203ccc;color:#c9f6ff;font-weight:800;pointer-events:auto;overflow:hidden;touch-action:none}
+/* Dodge: always there, with its own charge */
+#dash{position:absolute;width:76px;height:76px;padding:0;border-radius:50%;border:2px solid;background:#12203ccc;color:#c9f6ff;font-weight:800;pointer-events:auto;overflow:hidden;touch-action:none}
 #dash:active{background:#1f4a70cc}
-#dash i{position:absolute;inset:0;background:#0d0f1acc;transform-origin:50% 0}
-#dash span{position:relative}
-body:not([data-state=play]) :is(#dash,#morph){display:none}
+#dash,#nova{--c:#5fe3ff;--p:1;border-color:#ffffff2e;line-height:1.1;font-size:15px}
+#dash span,#nova span{position:relative;display:block}
+/* The ring fills as the charge comes back. Full and glowing means ready; while it fills, the seconds left are shown. */
+#dash i,#nova i{position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1turn),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,#0000 calc(100% - 7px),#000 calc(100% - 6px))}
+#dash:not(.wait),#nova:not(.wait){box-shadow:0 0 16px -3px var(--c)}
+#dash.wait,#nova.wait{color:var(--dim)}
+#dash b,#nova b{position:relative;display:block;min-height:1.1em;font-size:13px;direction:ltr;unicode-bidi:isolate}
+/* Self-Destruct: only there once the upgrade has been taken */
+#nova{--c:#ffb13d;position:absolute;width:64px;height:64px;padding:0;border-radius:50%;border:2px solid #ffffff2e;background:#3a1c10cc;color:#ffe2b0;font-weight:800;font-size:13px;pointer-events:auto;overflow:hidden;touch-action:none}
+#nova:active{background:#7a3a16cc}
+#nova svg{position:relative;display:block;width:24px;height:24px;margin:0 auto}
+[data-layout=compact] #nova{width:56px;height:56px}
+#dash b:empty{display:none}
+.account b{overflow-wrap:anywhere}
+#settings fieldset{min-width:0}
+[data-quality=low] :is(#dash,#nova){box-shadow:none!important}
+body:not([data-state=play]) :is(#dash,#morph,#nova){display:none}
 /* Transform: tank to drone and back */
 #morph{position:absolute;width:66px;height:66px;padding:0;border-radius:50%;border:2px solid var(--mint);background:#10281fcc;color:#c8ffe2;font-weight:800;font-size:13px;line-height:1.1;pointer-events:auto;overflow:hidden;touch-action:none}
 #morph:active{background:#1d5a41cc}
@@ -327,15 +369,15 @@ body[data-panel]:not([data-panel=customize]) #hud *{visibility:hidden!important}
 body[data-panel=customize] :is(#bar,#xp){visibility:visible!important}
 body[data-panel=customize] :is(#vitals,#clock){opacity:.6!important}
 body[data-panel=customize] :is(#notice,#mut){visibility:hidden}
-body[data-panel=customize] :is(#dash,#tools button){display:grid!important;place-items:center;opacity:1!important}
+body[data-panel=customize] :is(#dash,#nova,#tools button){display:grid!important;place-items:center;opacity:1!important}
 body[data-panel=customize] #morph{display:block!important;opacity:1!important}
-body[data-panel=customize] :is(#dash,#morph) i{display:none}
+body[data-panel=customize] :is(#dash,#morph,#nova) i,body[data-panel=customize] #dash b{display:none}
 body[data-panel=customize] #tools button{pointer-events:none}
 body[data-panel=customize] #tools{pointer-events:auto;touch-action:none}
-body[data-panel=customize] :is(#tools,#dash,#morph){outline:2px dashed var(--gold);outline-offset:4px;cursor:grab}
+body[data-panel=customize] :is(#tools,#dash,#morph,#nova){outline:2px dashed var(--gold);outline-offset:4px;cursor:grab}
 body[data-panel=customize] #tools{border-radius:10px}
-body[data-panel=customize] :is(#tools,#dash,#morph).drag{outline-style:solid;cursor:grabbing}
-body[data-panel=customize] :is(#tools,#dash,#morph).bad{outline-color:var(--red)}
+body[data-panel=customize] :is(#tools,#dash,#morph,#nova).drag{outline-style:solid;cursor:grabbing}
+body[data-panel=customize] :is(#tools,#dash,#morph,#nova).bad{outline-color:var(--red)}
 
 /* Rotate hint: only information, it never takes a touch */
 #rotate{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;background:#262c50f2;border:1px solid #6a75b5;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
@@ -380,8 +422,9 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
     <div id="clock"><div id="time">00:00</div><div id="wave"></div></div>
   </div>
   <div id="bossBar" role="progressbar" data-label="bossArmor" aria-valuemin="0" aria-valuemax="100" hidden><span id="bossName"></span><div id="bossTrack"><div id="bossFill"></div></div></div>
-  <button id="dash" type="button" hidden><i></i><span data-t="dash"></span></button>
+  <button id="dash" type="button"><i></i><span data-t="dash"></span><b></b></button>
   <button id="morph" type="button" data-label="morph"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
+  <button id="nova" type="button" data-label="nova" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.500l1.200 2.300 2.300 1.200-2.300 1.200-1.200 2.300-1.200-2.300-2.300-1.200 2.300-1.200zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></svg><b></b></button>
   <div id="mut" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></div>
   <div id="toast" role="status"><b></b><span></span><span></span></div>
   <div id="notice" role="status"><b></b><span></span></div>
@@ -435,10 +478,13 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
   <div class="inner">
     <h2 id="hangarTitle" data-t="hangar"></h2>
     <div id="bank" class="scrap"></div>
-    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button><button type="button" role="tab" data-tab="miles" data-t="tabMiles"></button></div>
+    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button><button type="button" role="tab" data-tab="miles" data-t="tabMiles"></button><button type="button" role="tab" data-tab="store" data-t="tabStore"></button></div>
+    <div id="fleet" role="group" data-label="fleet"></div>
+    <p id="rideInfo"></p>
     <div id="shop"></div>
     <div id="skins"></div>
     <div id="miles"></div>
+    <div id="store"><p id="storeTest" class="testing" data-t="storeTest"></p><p class="hint" data-t="storeHelp"></p><div id="packs"></div><p id="storeNote" role="status"></p><div class="account"></div></div>
     <div class="row"><button id="deploy" class="go" type="button" data-t="play"></button><button id="back" class="go alt" type="button" data-t="back"></button></div>
   </div>
 </section>
@@ -463,7 +509,7 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
       <fieldset><legend data-t="orient"></legend><div class="seg"><label><input type="radio" name="orient" value="auto"><span data-t="opt_auto"></span></label><label><input type="radio" name="orient" value="landscape"><span data-t="opt_landscape"></span></label><label><input type="radio" name="orient" value="portrait"><span data-t="opt_portrait"></span></label></div><p id="orientNote" class="hint" role="status"></p></fieldset>
       <fieldset><legend data-t="sound"></legend><div class="seg"><label><input type="radio" name="sound" value="on"><span data-t="opt_on"></span></label><label><input type="radio" name="sound" value="off"><span data-t="opt_off"></span></label></div></fieldset>
       <fieldset><legend data-t="quality"></legend><div class="seg"><label><input type="radio" name="quality" value="low"><span data-t="opt_low"></span></label><label><input type="radio" name="quality" value="high"><span data-t="opt_high"></span></label><label><input type="radio" name="quality" value="auto"><span data-t="opt_auto"></span></label></div><p id="qualityNote" class="hint" role="status"></p></fieldset>
-      <fieldset><legend data-t="saveData"></legend><div class="pair"><button id="toExport" type="button" data-t="exportSave"></button><button id="toImport" type="button" data-t="importSave"></button></div><p class="hint" data-t="saveHint"></p></fieldset>
+      <fieldset><legend data-t="saveData"></legend><div class="pair"><button id="toExport" type="button" data-t="exportSave"></button><button id="toImport" type="button" data-t="importSave"></button></div><p class="hint" data-t="saveHint"></p><div class="account"></div></fieldset>
     </div>
     <button id="setDone" class="go" type="button" data-t="done"></button>
   </div>
@@ -497,6 +543,89 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
 </section>
 
 <script>
+/* ==================== Google Play bridge ====================
+   The only place the game touches money or accounts. The game calls window.GooglePlayBridge and nothing else, so wiring
+   the Android app later means giving this layer a native side. No game code changes.
+
+   Every call returns a promise and never throws. Results:
+     products(ids)            { status:'ok', products:[{ productId, price }] }      price: the store's own formatted text
+     purchasePack(productId)  { status:'purchased'|'pending'|'cancelled'|'error'|'unavailable', productId, token }
+     finishPurchase(token)    { status:'ok' }                                       consume it, after the coins were saved
+     unfinishedPurchases()    { status:'ok', purchases:[{ productId, token }] }     paid for, but not consumed yet
+     signInWithGoogle()       { status:'ok', user:{ id, name } } or 'cancelled'|'error'|'unavailable'
+     currentUser()            { status:'ok', user } with user null when signed out
+     signOut()                { status:'ok' }
+     saveProgress(text)       { status:'ok' }                                       text: the game's own save, up to 100 KB
+     loadProgress()           { status:'ok', text } with text null when nothing is saved
+     onPurchase(fn)           fn gets purchases that complete later, such as a pending cash payment
+
+   TO CONNECT ANDROID, pick one:
+   A. WebView. Add a JavascriptInterface named NeonAndroid with one method, call(id, method, argsJson). Do the work in
+      Kotlin or Java, then on the UI thread run:  GooglePlayBridge._reply(id, resultJson)
+      For a purchase that completes later:        GooglePlayBridge._purchase(purchaseJson)
+      purchasePack, products, finishPurchase, unfinishedPurchases -> Play Billing (launchBillingFlow, queryProductDetails,
+      consume, queryPurchases). signInWithGoogle -> Credential Manager with Firebase, or Play Games Services.
+      saveProgress, loadProgress -> Firestore, or Play Games saved games.
+   B. Capacitor or Cordova. Call GooglePlayBridge.connect(adapter), where adapter has async methods with the names above.
+
+   BEFORE RELEASE: set ALLOW_MOCK to false, create the three product ids as consumable products in Play Console, and check
+   each purchase token on your own server before the coins count. Anything that runs in this page can be edited by a player. */
+((root) => {
+'use strict';
+const ALLOW_MOCK = true; // browser testing only: purchases cost nothing and sign-in uses no Google account
+const METHODS = ['products', 'purchasePack', 'finishPurchase', 'unfinishedPurchases', 'signInWithGoogle', 'currentUser', 'signOut', 'saveProgress', 'loadProgress'];
+const waiting = new Map(), listeners = []; let adapter = null, count = 0;
+
+/* Mock: everything stays in this browser */
+const KEY = 'neonHoldout.mock.', MOCK_PRICES = { coins_500:'$0.99', coins_1500:'$2.49', coins_5000:'$6.99' }; // samples; real prices come from Play Console
+const read = (k, none) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? none; } catch { return none; } };
+const write = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode */ } };
+const later = v => new Promise(go => setTimeout(go, 350, v));
+const mock = {
+  products: ids => ({ status:'ok', products:ids.map(id => ({ productId:id, price:MOCK_PRICES[id] || '' })) }),
+  purchasePack(productId) {
+    if (!MOCK_PRICES[productId]) return later({ status:'error', productId });
+    const p = { productId, token:'mock-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) };
+    write('open', [...read('open', []), p]); return later({ status:'purchased', ...p });
+  },
+  finishPurchase(token) { write('open', read('open', []).filter(p => p.token !== token)); return { status:'ok' }; },
+  unfinishedPurchases: () => ({ status:'ok', purchases:read('open', []) }),
+  signInWithGoogle() { const user = { id:'mock-player', name:'Test Player' }; write('user', user); return later({ status:'ok', user }); },
+  currentUser: () => ({ status:'ok', user:read('user', null) }),
+  signOut() { write('user', null); return { status:'ok' }; },
+  saveProgress(text) { write('cloud', text); return { status:'ok' }; },
+  loadProgress: () => ({ status:'ok', text:read('cloud', null) })
+};
+
+/* Native */
+const viaWebView = method => (...args) => new Promise(go => {
+  const id = 'r' + ++count; waiting.set(id, go);
+  try { root.NeonAndroid.call(id, method, JSON.stringify(args)); } catch { waiting.delete(id); go({ status:'error' }); }
+});
+// A packaged app must never fall back to free coins, even if ALLOW_MOCK was left on
+const packaged = () => root.location.hostname === 'appassets.androidplatform.net' || !!root.Capacitor?.isNativePlatform?.() || !!root.cordova;
+const mode = () => adapter || root.NeonAndroid ? 'native' : ALLOW_MOCK && !packaged() ? 'mock' : 'none';
+async function run(method, args) {
+  try {
+    const m = mode(); if (m === 'none') return { status:'unavailable' };
+    const act = m === 'mock' ? mock[method] : adapter ? adapter[method]?.bind(adapter) : viaWebView(method);
+    const r = act ? await act(...args) : { status:'unavailable' };
+    return r && typeof r === 'object' && typeof r.status === 'string' ? r : { status:'error' };
+  } catch { return { status:'error' }; }
+}
+const parse = v => { try { return typeof v === 'string' ? JSON.parse(v) : v; } catch { return null; } };
+root.GooglePlayBridge = {
+  get mode() { return mode(); },
+  connect(a) { adapter = a; },
+  onPurchase(fn) { listeners.push(fn); },
+  _reply(id, result) { const go = waiting.get(id); waiting.delete(id); go?.(parse(result) || { status:'error' }); },
+  _purchase(purchase) { const p = parse(purchase); if (p) for (const fn of listeners) fn(p); },
+  ...Object.fromEntries(METHODS.map(m => [m, (...args) => run(m, args)]))
+};
+})(window);
+</script>
+
+<script>
 (() => {
 'use strict';
 
@@ -523,7 +652,7 @@ function readSettings(saved) { // keeps only values this version knows
   const out = { pos:{ portrait:{}, landscape:{} } };
   for (const k in OPTIONS) out[k] = OPTIONS[k].includes(saved[k]) ? saved[k] : OPTIONS[k][0];
   // Dragged positions are fractions of the safe area, kept apart for each orientation
-  for (const o in out.pos) for (const id of ['dash', 'tools', 'morph']) {
+  for (const o in out.pos) for (const id of ['dash', 'tools', 'morph', 'nova']) {
     const q = saved.pos?.[o]?.[id];
     if (Array.isArray(q) && q.length === 2 && q.every(v => Number.isFinite(v) && v >= 0 && v <= 1)) out.pos[o][id] = q;
   }
@@ -586,6 +715,7 @@ const WEAR_AFTER = 75, bossWear = b => 1 + .05 * Math.max(0, b.age - WEAR_AFTER)
 // Standing still. Leaving the circle of radius R winds the clock back; staying in it brings a warning, then a slow push, then pursuers and strikes.
 const CAMP = { R:115, warn:5, push:7.5, hunt:9.5, drift:.3 };
 // Transform: how long the change takes, time in the air, cooldown once back on the ground, and what the light frame changes
+const DODGE = { every:3.6, dmg:1.6 }; // seconds to recharge, ram damage against one hit of the main weapon
 const MORPH = { tell:.45, air:6, cd:14, speed:1.35, dmg:.8, hurt:1.2 };
 const xpNeeded = lvl => Math.floor((5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2) * (1 + .05 * overclocks));
 
@@ -606,6 +736,7 @@ const MUTATORS = [
 
 const label = (el, name, key) => { el.setAttribute('aria-label', name); el.title = key ? tx.key(name, key) : name; };
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`); // names and prices come from outside
 const n1 = v => String(Math.round(v * 10) / 10);
 const pct = v => Math.round(v * 100) + '%';
 const short = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? n1(v / 1e3) + 'k' : v < 1e9 ? n1(v / 1e6) + 'M' : v.toExponential(1);
@@ -645,7 +776,8 @@ const F = {
   regen:  n => .6 * Math.min(n, 4) + .4 * past(n, 4),
   plating:n => ({ guard:Math.min(.5, .05 * n), shield:Math.min(3, 1.4 + .25 * n), every:Math.max(18, 44 - 4 * n) }),
   pulse:  n => ({ every:Math.max(5, 15 - 2 * n), radius:500 + 180 * Math.min(n, 8), xp:1 + .05 * past(n, 3) }),
-  dash:   n => ({ every:Math.max(1.6, 4.6 - .5 * n), dmg:1 + .6 * n }),
+  // cost: part of max HP. Levels only make it cheaper; past the last one the blast grows a little
+  nova:   n => ({ cost:[.5, .35, .2, .1][clamp(n, 1, 4) - 1], dmg:10 * (1 + .08 * past(n, 4)), radius:340, every:18 }),
   velocity:n => ({ speed:Math.min(2.2, 1 + .18 * n), dmg:1 + .06 * n }),
   blast:  n => ({ radius:Math.min(2.2, 1 + .14 * Math.min(n, 4) + .05 * past(n, 4)), dmg:1 + .1 * n }),
   greed:  n => 1 + .2 * Math.min(n, 5) + .1 * past(n, 5)
@@ -658,13 +790,13 @@ const F = {
 const from = (n, a, b) => n ? `${a} → ${b}` : b;
 const I18N = {
   en: {
-    title:'Neon Holdout', lead:'Your turret aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade your tank for good.',
+    title:'Neon Holdout', lead:'Your weapon aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade for good. Choose one of four vehicles in the Hangar.',
     chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer', armor:'Battle tank', heli:'Attack helicopter', sniper:'Rail sniper', mortar:'Mortar carrier', plasma:'Plasma turret',
     play:'Play', hangar:'Hangar', settings:'Settings', back:'Back', done:'Done', resume:'Resume', restart:'Restart', paused:'Paused',
-    keysHelp:'Move with WASD or the arrow keys. E transforms, P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles. The drone form flies over both.',
+    keysHelp:'Move with WASD or the arrow keys. Space dodges, E transforms, Q sets off Self-Destruct, P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles. Aircraft and the drone form fly over both.',
     titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
-    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dash',
-    morph:'Transform', toDrone:'Drone', toTank:'Tank', morphTip:(air, cd) => `Transform into a fast drone for ${air} s, then ${cd} s to recharge`,
+    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dodge', nova:'Self-Destruct (Q)',
+    morph:'Transform', toDrone:'Drone', dodgeTip:'Dodge is always ready to use: it breaks through drones and missiles', morphTip:(air, cd) => `Transform into a fast drone for ${air} s, then ${cd} s to recharge`,
     campWarn:'Keep moving', campWhy:'Your position is marked', hunted:'Pursuers inbound', huntedWhy:'Leave the marked circle', ambushed:'Ambushed', ambushedWhy:'Drones strike when you stop',
     sector:n => 'Sector ' + n, loop:n => `Loop ${n}: every boss returns stronger`, sectorNote:'Faster warnings, more veterans', phase:n => `Phase ${n} of 3`, fresh:(name, tip) => `New: ${name}. ${tip}`,
     tips:{ armor:'It aims ahead of you.', heli:'It dives before it fires.', sniper:'Step off the laser line.', mortar:'Leave the marked circles.', plasma:'It fires in fans.' },
@@ -673,7 +805,20 @@ const I18N = {
     pause:'Pause', pausedChoose:'Paused while you choose an upgrade', mute:'Mute sound', unmute:'Unmute sound', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'Level ' + n, choose:'Choose an upgrade', chooseKeys:'with 1, 2 or 3', pips:(l, max) => `Level ${l} of ${max}`,
     mk:n => 'Mk ' + (ROMAN[n] || n + 1), overclock:name => 'Overclock ' + name, overclockTo:mk => `Overclock to ${mk}:`, change:(a, b, unit) => `${a} → ${b} ${unit}`,
-    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins & Hulls', tabMiles:'Milestones',
+    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins', tabMiles:'Milestones', tabStore:'Coins', fleet:'Vehicle', allVehicles:'All vehicles',
+    vehicles:{
+      tank:['Tank', 'Main cannon.', 'Heavy armor on the ground. Turns into a drone.'],
+      jet:['Jet', 'Twin burst laser.', 'Three quick pulses from two barrels. Flies over rocks and turns into a drone.'],
+      heli:['Helicopter', 'Explosive rockets.', 'A medium-range spread that hits whole groups. The toughest hull. Always in the air.'],
+      shaheen:['Shaheen', 'Guided munitions.', 'Far-reaching shots that chase their target. Lighter hull. Always in the air.'],
+    },
+    coins:n => `${n} coins`, coinWord:'coins', useCoins:n => `Use ${n} coins?`,
+    storeHelp:'Coins pay for upgrades and skins when scrap runs out. One coin covers one scrap.', storeTest:'Test store: no payment is taken and the prices are samples.',
+    sayPack:(n, cost) => `Buy ${n} coins ${cost}`, packBuy:'Buy', packWait:'One moment…', packGot:n => `+${n} coins`, packTest:'Test purchase, nothing was charged',
+    packStates:{ pending:'Payment is pending. The coins arrive once it clears.', cancelled:'Purchase cancelled. Nothing was charged.', error:'The purchase did not go through. Try again.', unavailable:'The store is not available right now.' },
+    signIn:'Sign in with Google', signOut:'Sign out', signedIn:'Signed in as', accWhy:'Sign in to keep your progress when you change devices.', accTest:'Test sign-in: no Google account is used, and the online copy stays in this browser.', accNone:'Sign-in is not available right now.',
+    accStates:{ saved:'Your progress is saved online.', offline:'Could not reach the online save. The game will try again.', failed:'Sign-in did not work. Try again.' },
+    cloudFound:'A different online save was found', cloudWhere:'Choose one in Settings, under Save Data', cloudDiffers:(scrap, w) => `The online save is different: ${scrap} scrap, best wave ${w}. Nothing is replaced until you choose.`, cloudBad:'The online save cannot be read by this version. It stays as it is unless you replace it.', cloudLoad:'Use the online save', cloudKeep:'Keep this device and replace the online save',
     buyPart:(name, cost) => `Upgrade ${name} for ${cost} scrap`, overPart:(name, cost) => `Overclock ${name} for ${cost} scrap`,
     equip:'Equip', equipped:'Equipped', adUnlock:'Watch Ad to Unlock',
     sayEquip:name => 'Equip ' + name, sayEquipped:name => name + ' is equipped', sayAd:name => 'Watch an ad to unlock ' + name, sayBuy:(name, cost) => `Buy ${name} for ${cost} scrap`,
@@ -685,11 +830,11 @@ const I18N = {
     mileGot:name => 'Milestone: ' + name, milePay:n => `+${n} scrap in the Hangar`, mileCount:(a, b) => `${a} of ${b}`, mileDone:'Done',
     quality:'Quality', opt_high:'High', opt_low:'Low', lowered:'Quality lowered to Low', loweredWhy:'The game was running slowly. You can change it in Settings.',
     qualityNote:(q, low) => q === 'high' ? 'Full glow, shadows and particles.' : q === 'low' ? 'Less glow, fewer particles and lower resolution, for slower devices.' : low ? 'Running on Low, because High was slow on this device.' : 'Starts on High and drops to Low if the game stays slow.',
-    saveData:'Save Data', exportSave:'Export Save', importSave:'Import Save', saveHint:'Progress is kept only in this browser. Export a copy before you clear it.', saveBox:'Save text',
+    saveData:'Save Data', exportSave:'Export Save', importSave:'Import Save', saveHint:'Progress is kept in this browser. Export a copy before you clear it.', saveBox:'Save text',
     exportHelp:'This is your whole save: scrap, upgrades, skins, milestones and settings. Copy it or download it as a file.', importHelp:'Paste a save here, or choose the file you downloaded.',
     copy:'Copy', copied:'Copied.', copyFail:'Copying was blocked. The text is selected, so you can copy it yourself.', download:'Download File', downloaded:'Download started. If no file appears, use Copy instead.',
     chooseFile:'Choose File', importDo:'Import', importSure:'Replace My Progress', imported:'Save imported', importedSub:n => `${n} scrap in the Hangar`,
-    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestone${miles === 1 ? '' : 's'}.`, importReplace:(scrap, w) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.`, importRun:'The paused run will end.',
+    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestone${miles === 1 ? '' : 's'}.`, importReplace:(scrap, w, c) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.${c && c[0] !== c[1] ? ` Your coins change from ${c[0]} to ${c[1]}.` : ''}`, importRun:'The paused run will end.',
     importErr:{ empty:'There is nothing to import yet.', broken:'This text is not complete. Copy the whole save and try again.', other:'This is not a Neon Holdout save.', newer:'This save comes from a newer version of the game.', damaged:'This save is damaged, so nothing was changed.', file:'That file could not be read.' },
     muts: {
       swift:['Fast Assault', 'Faster drones and missiles, +60% scrap'],
@@ -699,7 +844,7 @@ const I18N = {
       core:['Unstable Core', '+35% damage dealt, +35% damage taken'],
     },
     miles: {
-      flight:['First Aircraft Transform', 'Unlock any aircraft hull'],
+      flight:['First Aircraft Transform', 'Unlock any aircraft skin that is not free'],
       wave10:['Wave 10 Cleared', 'Clear 10 waves in one run'],
       wave20:['Wave 20 Cleared', 'Clear 20 waves in one run'],
       wave30:['Wave 30 Cleared', 'Clear 30 waves in one run'],
@@ -721,7 +866,7 @@ const I18N = {
     howMove:(fixed, left) => fixed ? `Move with the joystick at the bottom ${left ? 'left' : 'right'}.` : `Drag on the ${left ? 'left' : 'right'} half of the screen to move.`,
     ownPositions:o => `Using your own positions in ${o}. Choosing a preset replaces them.`, positionsNote:'Positions are saved separately for portrait and landscape.',
     orientAuto:'The game follows your device.', orientTurn:o => `Rotate your device to ${o}. Not every browser lets a game turn the screen for you.`, orientNow:o => `You are in ${o} now.`,
-    dragHelp:o => `Drag Dash, Transform or the button group. Positions are saved for ${o}.`, rotate:o => `Rotate your device to ${o}`, landscape:'landscape', portrait:'portrait',
+    dragHelp:o => `Drag any round button or the button group. Positions are saved for ${o}.`, rotate:o => `Rotate your device to ${o}`, landscape:'landscape', portrait:'portrait',
     ups: {
       damage:['Damage', n => `+${n < 5 ? 25 : 15}% damage from everything`],
       rate:['Fire Rate', n => n < 5 ? '+20% volleys a second' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} fire rate, +10% damage`],
@@ -748,12 +893,15 @@ const I18N = {
       regen:['Hull Regen', n => `Repairs ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))} HP a second`],
       plating:['Emergency Plating', n => `${n1(F.plating(n + 1).shield)} s shield at low HP, −${pct(F.plating(n + 1).guard)} damage`],
       pulse:['Magnet Pulse', n => `Pulls in distant gems every ${n1(F.pulse(n + 1).every)} s${n < 3 ? '' : ', +5% XP'}`],
-      dash:['Thruster Dash', n => n ? `Every ${n1(F.dash(n + 1).every)} s, ${pct(F.dash(n + 1).dmg)} ram damage` : 'Adds a dash: Space or the Dash button'],
+      nova:['Self-Destruct', n => n < 4 ? `Blasts nearby aircraft for ${from(n, pct(F.nova(n).cost), pct(F.nova(n + 1).cost))} of max HP${n ? '' : '. Never kills you'}` : '+8% blast damage'],
       velocity:['Ammo Velocity', n => n < 6 ? '+18% shell speed, +6% damage' : '+6% shell damage'],
       blast:['Blast Radius', n => `+${n < 4 ? 14 : 5}% area, +10% area damage`],
       greed:['Salvage Greed', n => `+${n < 5 ? 20 : 10}% scrap from kills`],
     },
-    parts: { armor:['Hull Armor', 'max HP'], cannon:['Main Cannon', 'damage'], engine:['Drive Engine', 'speed'], loader:['Auto-Loader', 'shots a second'], magnet:['Salvage Magnet', 'pickup radius'] },
+    parts: { armor:['Hull Armor', 'max HP'], cannon:['Main Cannon', 'damage'], engine:['Drive Engine', 'speed'], loader:['Auto-Loader', 'shots a second'], magnet:['Salvage Magnet', 'pickup radius'],
+      jcannon:['Jet Cannon', 'damage'], jmorph:['Transform Drive', 's to recharge the drone form'], jturn:['Flight Handling', 'speed, quicker turns'],
+      hrotor:['Rotor', 'speed, quicker turns'], hgun:['Rocket Warheads', 'damage'], hpods:['Rocket Pods', '% load, more rockets a salvo'],
+      sseek:['Targeting', 'range, tighter guidance'], sblast:['Blast Charge', 'damage'], sboost:['Launch Boost', 'speed'] },
     skins: {
       olive:['Starter Olive', 'Standard field paint'],
       desert:['Desert Camo', 'Sand and earth patches'],
@@ -762,19 +910,30 @@ const I18N = {
       obsidian:['Obsidian Gold', 'Black plates, gold inlay'],
       plasma:['Plasma Core', 'Violet with glowing vents'],
       aegis:['Aegis Prism', 'Pale faceted armor'],
+      jungle:['Neon Jungle', 'Neon green with brown patches'],
+      dunes:['Neon Dunes', 'Neon sand and orange patches'],
+      carbon:['Carbon Blue', 'Carbon weave, neon blue blocks'],
+      jet_military:['Military', 'Field green and brown patches'],
+      jet_ghost:['Ghost', 'Pale bands that blur the outline'],
+      jet_radio:['Radioactive', 'Glowing leaks and chevrons'],
+      heli_jungle:['Neon Jungle', 'Neon green with neon brown patches'],
+      heli_night:['Carbon Night', 'Carbon weave, neon blue blocks'],
+      sh_military:['Military', 'Field green and brown patches'],
+      sh_ghost:['Ghost', 'Pale bands that blur the outline'],
+      sh_radio:['Radioactive', 'Glowing leaks and chevrons'],
       falcon:['Falcon Interceptor', 'Light jet, one engine'],
       valkyrie:['Valkyrie Strike Craft', 'Twin engines, forward-swept wings'],
       sovereign:['Sovereign Gunship', 'Wide wings, three engines'],
     }
   },
   ar: {
-    title:'معقل النيون', lead:'برجك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير دبابتك بشكل دائم.',
+    title:'معقل النيون', lead:'سلاحك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير مركبتك بشكل دائم. اختر من الهنغار واحدة من أربع مركبات.',
     chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش', armor:'دبابة قتال', heli:'مروحية هجومية', sniper:'قنّاصة ليزرية', mortar:'حاملة هاون', plasma:'برج بلازما',
     play:'العب', hangar:'الهنغار', settings:'الإعدادات', back:'رجوع', done:'تم', resume:'متابعة', restart:'إعادة اللعب', paused:'اللعبة متوقفة',
-    keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المفتاح E للتحوّل، والمفتاح P للإيقاف المؤقت، والمفتاح M لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ. شكل المسيّرة يطير فوقها.',
+    keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المسافة للمراوغة، وE للتحوّل، وQ للتدمير الذاتي، وP للإيقاف المؤقت، وM لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ. الطائرات وشكل المسيّرة تطير فوقها.',
     titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
-    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'اندفاع',
-    morph:'تحوّل', toDrone:'مسيّرة', toTank:'دبابة', morphTip:(air, cd) => `تحوّل إلى مسيّرة سريعة لمدة ${air} ث، ثم انتظر ${cd} ث`,
+    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'مراوغة', nova:'التدمير الذاتي (Q)',
+    morph:'تحوّل', toDrone:'مسيّرة', dodgeTip:'المراوغة معك دائمًا: تخترق المسيّرات والصواريخ', morphTip:(air, cd) => `تحوّل إلى مسيّرة سريعة لمدة ${air} ث، ثم انتظر ${cd} ث`,
     campWarn:'واصل الحركة', campWhy:'العدو حدّد موقعك', hunted:'المطارِدات قادمة', huntedWhy:'اخرج من الدائرة المحددة', ambushed:'ضربة غدر', ambushedWhy:'المسيّرات تضربك كلما توقفت',
     sector:n => 'القطاع ' + n, loop:n => `الدورة ${n}: يعود كل الزعماء أقوى`, sectorNote:'إنذارات أسرع، وأعداء مخضرمون أكثر', phase:n => `المرحلة ${n} من 3`, fresh:(name, tip) => `جديد: ${name}. ${tip}`,
     tips:{ armor:'تصوّب أمام مسارك.', heli:'تنخفض قبل أن تطلق.', sniper:'ابتعد عن خط الليزر.', mortar:'اخرج من الدوائر المحددة.', plasma:'يطلق على شكل مروحة.' },
@@ -783,7 +942,20 @@ const I18N = {
     pause:'إيقاف مؤقت', pausedChoose:'اللعبة متوقفة حتى تختار ترقية', mute:'كتم الصوت', unmute:'تشغيل الصوت', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'المستوى ' + n, choose:'اختر ترقية', chooseKeys:'بالمفتاح 1 أو 2 أو 3', pips:(l, max) => `المستوى ${l} من ${max}`,
     mk:n => 'طراز ' + (n + 1), overclock:name => 'تعزيز فائق: ' + name, overclockTo:mk => `تعزيز فائق إلى ${mk}:`, change:(a, b, unit) => `${a} ← ${b} ${unit}`,
-    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر والهياكل', tabMiles:'الإنجازات',
+    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر', tabMiles:'الإنجازات', tabStore:'العملات', fleet:'المركبة', allVehicles:'لكل المركبات',
+    vehicles:{
+      tank:['دبابة', 'المدفع الرئيسي.', 'درع ثقيل على الأرض. تتحوّل إلى مسيّرة.'],
+      jet:['نفّاثة', 'ليزر مزدوج متتابع.', 'ثلاث نبضات سريعة من سبطانتين. تطير فوق الصخور وتتحوّل إلى مسيّرة.'],
+      heli:['مروحية', 'صواريخ متفجرة.', 'دفعة متوسطة المدى تصيب مجموعات كاملة. أمتن هيكل. تطير دائمًا.'],
+      shaheen:['شاهين', 'ذخائر موجّهة.', 'طلقات بعيدة المدى تلاحق هدفها. هيكل أخف. تطير دائمًا.'],
+    },
+    coins:n => `${n} عملة`, coinWord:'عملة', useCoins:n => `استخدام ${n} عملة؟`,
+    storeHelp:'تدفع العملات ثمن الترقيات والمظاهر عندما لا تكفي الخردة. كل عملة تساوي قطعة خردة.', storeTest:'متجر تجريبي: لا يُدفع أي مبلغ، والأسعار أمثلة فقط.',
+    sayPack:(n, cost) => `شراء ${n} عملة ${cost}`, packBuy:'شراء', packWait:'لحظة…', packGot:n => `+${n} عملة`, packTest:'شراء تجريبي، ولم يُخصم شيء',
+    packStates:{ pending:'الدفع قيد الانتظار. ستصل العملات عند اكتماله.', cancelled:'أُلغي الشراء ولم يُخصم شيء.', error:'لم يكتمل الشراء. حاول مجددًا.', unavailable:'المتجر غير متاح حاليًا.' },
+    signIn:'تسجيل الدخول عبر Google', signOut:'تسجيل الخروج', signedIn:'أنت مسجّل باسم', accWhy:'سجّل الدخول ليبقى تقدمك معك عند تغيير الجهاز.', accTest:'دخول تجريبي: لا يُستخدم أي حساب Google، والنسخة تبقى في هذا المتصفح.', accNone:'تسجيل الدخول غير متاح حاليًا.',
+    accStates:{ saved:'تقدمك محفوظ على الإنترنت.', offline:'تعذّر الوصول إلى الحفظ على الإنترنت. ستعيد اللعبة المحاولة.', failed:'لم ينجح تسجيل الدخول. حاول مجددًا.' },
+    cloudFound:'وُجد حفظ مختلف على الإنترنت', cloudWhere:'اختر أحدهما من الإعدادات، ضمن بيانات الحفظ', cloudDiffers:(scrap, w) => `الحفظ على الإنترنت مختلف: ${scrap} خردة، أفضل موجة ${w}. لن يُستبدل شيء قبل أن تختار.`, cloudBad:'لا يستطيع هذا الإصدار قراءة الحفظ على الإنترنت. سيبقى كما هو ما لم تستبدله.', cloudLoad:'استخدام الحفظ على الإنترنت', cloudKeep:'إبقاء هذا الجهاز واستبدال الحفظ على الإنترنت',
     buyPart:(name, cost) => `ترقية ${name} مقابل ${cost} خردة`, overPart:(name, cost) => `تعزيز فائق: ${name} مقابل ${cost} خردة`,
     equip:'استخدام', equipped:'قيد الاستخدام', adUnlock:'شاهد إعلانًا لفتحه',
     sayEquip:name => 'استخدام ' + name, sayEquipped:name => name + ' قيد الاستخدام', sayAd:name => 'شاهد إعلانًا لفتح ' + name, sayBuy:(name, cost) => `شراء ${name} مقابل ${cost} خردة`,
@@ -795,11 +967,11 @@ const I18N = {
     mileGot:name => 'إنجاز: ' + name, milePay:n => `+${n} خردة في الهنغار`, mileCount:(a, b) => `${a} من ${b}`, mileDone:'تم',
     quality:'الجودة', opt_high:'عالية', opt_low:'منخفضة', lowered:'خُفّضت الجودة إلى منخفضة', loweredWhy:'كانت اللعبة بطيئة. يمكنك تغييرها من الإعدادات.',
     qualityNote:(q, low) => q === 'high' ? 'توهج وظلال وجسيمات كاملة.' : q === 'low' ? 'توهج أقل وجسيمات أقل ودقة أدنى، للأجهزة الأبطأ.' : low ? 'تعمل بجودة منخفضة لأن العالية كانت بطيئة على هذا الجهاز.' : 'تبدأ بجودة عالية، وتنخفض إذا بقيت اللعبة بطيئة.',
-    saveData:'بيانات الحفظ', exportSave:'تصدير الحفظ', importSave:'استيراد الحفظ', saveHint:'يُحفظ تقدمك في هذا المتصفح فقط. صدّر نسخة قبل أن تمسح بياناته.', saveBox:'نص الحفظ',
+    saveData:'بيانات الحفظ', exportSave:'تصدير الحفظ', importSave:'استيراد الحفظ', saveHint:'يُحفظ تقدمك في هذا المتصفح. صدّر نسخة قبل أن تمسح بياناته.', saveBox:'نص الحفظ',
     exportHelp:'هذا حفظك كاملًا: الخردة والترقيات والمظاهر والإنجازات والإعدادات. انسخه أو نزّله كملف.', importHelp:'الصق نص الحفظ هنا، أو اختر الملف الذي نزّلته.',
     copy:'نسخ', copied:'تم النسخ.', copyFail:'مُنع النسخ التلقائي. النص محدَّد، فيمكنك نسخه بنفسك.', download:'تنزيل ملف', downloaded:'بدأ التنزيل. إذا لم يظهر ملف، فاستخدم النسخ.',
     chooseFile:'اختيار ملف', importDo:'استيراد', importSure:'استبدال تقدمي', imported:'تم استيراد الحفظ', importedSub:n => `${n} خردة في الهنغار`,
-    importFound:(scrap, w, miles) => `وُجد حفظ: ${scrap} خردة، أفضل موجة ${w}، الإنجازات ${miles}.`, importReplace:(scrap, w) => `سيحل محل ما لديك الآن: ${scrap} خردة، أفضل موجة ${w}.`, importRun:'ستنتهي الجولة المتوقفة.',
+    importFound:(scrap, w, miles) => `وُجد حفظ: ${scrap} خردة، أفضل موجة ${w}، الإنجازات ${miles}.`, importReplace:(scrap, w, c) => `سيحل محل ما لديك الآن: ${scrap} خردة، أفضل موجة ${w}.${c && c[0] !== c[1] ? ` وتصبح عملاتك ${c[1]} بدل ${c[0]}.` : ''}`, importRun:'ستنتهي الجولة المتوقفة.',
     importErr:{ empty:'لا يوجد ما يمكن استيراده بعد.', broken:'هذا النص غير مكتمل. انسخ الحفظ كاملًا ثم حاول مجددًا.', other:'هذا ليس حفظًا من لعبة معقل النيون.', newer:'هذا الحفظ من إصدار أحدث من اللعبة.', damaged:'هذا الحفظ تالف، فلم يتغير شيء.', file:'تعذّرت قراءة هذا الملف.' },
     muts: {
       swift:['هجوم خاطف', 'مسيّرات وصواريخ أسرع، +60% خردة'],
@@ -809,7 +981,7 @@ const I18N = {
       core:['نواة غير مستقرة', '+35% لضررك، و+35% للضرر عليك'],
     },
     miles: {
-      flight:['أول تحوّل إلى طائرة', 'افتح أي هيكل طائرة'],
+      flight:['أول تحوّل إلى طائرة', 'افتح أي مظهر طائرة غير مجاني'],
       wave10:['اجتياز الموجة 10', 'اجتز 10 موجات في جولة واحدة'],
       wave20:['اجتياز الموجة 20', 'اجتز 20 موجة في جولة واحدة'],
       wave30:['اجتياز الموجة 30', 'اجتز 30 موجة في جولة واحدة'],
@@ -831,7 +1003,7 @@ const I18N = {
     howMove:(fixed, left) => fixed ? `تحرّك بعصا التحكم في الأسفل ${left ? 'يسارًا' : 'يمينًا'}.` : `اسحب على النصف ${left ? 'الأيسر' : 'الأيمن'} من الشاشة للتحرّك.`,
     ownPositions:o => `تُستخدم مواضعك الخاصة في الوضع ${o}. اختيار تخطيط جاهز يستبدلها.`, positionsNote:'تُحفظ المواضع لكل من الوضعين العمودي والأفقي على حدة.',
     orientAuto:'تتبع اللعبة اتجاه جهازك.', orientTurn:o => `أدِر جهازك إلى الوضع ${o}. لا تسمح كل المتصفحات للعبة بتدوير الشاشة.`, orientNow:o => `أنت الآن في الوضع ${o}.`,
-    dragHelp:o => `اسحب زر الاندفاع أو زر التحوّل أو مجموعة الأزرار. تُحفظ المواضع للوضع ${o}.`, rotate:o => `أدِر جهازك إلى الوضع ${o}`, landscape:'الأفقي', portrait:'العمودي',
+    dragHelp:o => `اسحب أي زر دائري أو مجموعة الأزرار. تُحفظ المواضع للوضع ${o}.`, rotate:o => `أدِر جهازك إلى الوضع ${o}`, landscape:'الأفقي', portrait:'العمودي',
     ups: {
       damage:['الضرر', n => `+${n < 5 ? 25 : 15}% ضرر لكل الأسلحة`],
       rate:['سرعة الإطلاق', n => n < 5 ? '+20% رشقات في الثانية' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} سرعة إطلاق، +10% ضرر`],
@@ -858,12 +1030,15 @@ const I18N = {
       regen:['إصلاح الهيكل', n => `الصحة المستعادة كل ثانية: ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))}`],
       plating:['تدريع الطوارئ', n => `درع لمدة ${n1(F.plating(n + 1).shield)} ث عند انخفاض الصحة، −${pct(F.plating(n + 1).guard)} من الضرر`],
       pulse:['نبضة مغناطيسية', n => `تجذب البلورات البعيدة كل ${n1(F.pulse(n + 1).every)} ث${n < 3 ? '' : '، +5% خبرة'}`],
-      dash:['اندفاع نفّاث', n => n ? `كل ${n1(F.dash(n + 1).every)} ث، بضرر صدم ${pct(F.dash(n + 1).dmg)}` : 'يضيف الاندفاع بمفتاح المسافة أو زر «اندفاع»'],
+      nova:['التدمير الذاتي', n => n < 4 ? (n ? `ثمن الموجة من صحتك القصوى: ${from(n, pct(F.nova(n).cost), pct(F.nova(n + 1).cost))}` : `موجة تدمّر الطائرات القريبة مقابل ${pct(F.nova(1).cost)} من صحتك القصوى، ولا تقتلك`) : '+8% لضرر الموجة'],
       velocity:['سرعة القذائف', n => n < 6 ? '+18% لسرعة القذائف، +6% ضرر' : '+6% لضرر القذائف'],
       blast:['نطاق الانفجار', n => `+${n < 4 ? 14 : 5}% للمساحة، +10% لضرر الانفجار`],
       greed:['جامع الخردة', n => `+${n < 5 ? 20 : 10}% خردة من الإقصاء`],
     },
-    parts: { armor:['درع الهيكل', 'صحة قصوى'], cannon:['المدفع الرئيسي', 'ضرر'], engine:['محرك الدفع', 'سرعة'], loader:['الملقّم الآلي', 'طلقة في الثانية'], magnet:['مغناطيس الخردة', 'نطاق الالتقاط'] },
+    parts: { armor:['درع الهيكل', 'صحة قصوى'], cannon:['المدفع الرئيسي', 'ضرر'], engine:['محرك الدفع', 'سرعة'], loader:['الملقّم الآلي', 'طلقة في الثانية'], magnet:['مغناطيس الخردة', 'نطاق الالتقاط'],
+      jcannon:['مدفع النفّاثة', 'ضرر'], jmorph:['محرك التحوّل', 'ث لشحن شكل المسيّرة'], jturn:['المناورة', 'سرعة، واستجابة أسرع'],
+      hrotor:['المروحة', 'سرعة، واستجابة أسرع'], hgun:['رؤوس الصواريخ', 'ضرر'], hpods:['حاضنات الصواريخ', '% حمولة، وصواريخ أكثر في الدفعة'],
+      sseek:['التوجيه', 'مدى، وتتبّع أدق'], sblast:['شحنة الانفجار', 'ضرر'], sboost:['دفع الإطلاق', 'سرعة'] },
     skins: {
       olive:['زيتوني البداية', 'طلاء ميداني قياسي'],
       desert:['تمويه الصحراء', 'بقع رملية وترابية'],
@@ -872,6 +1047,17 @@ const I18N = {
       obsidian:['السبج الذهبي', 'صفائح سوداء مطعّمة بالذهب'],
       plasma:['نواة البلازما', 'بنفسجي بفتحات متوهجة'],
       aegis:['المنشور الواقي', 'درع فاتح متعدد الأوجه'],
+      jungle:['أدغال النيون', 'أخضر نيون ببقع بنية'],
+      dunes:['كثبان النيون', 'رملي نيون ببقع برتقالية'],
+      carbon:['كربون أزرق', 'نسيج كربوني ومربعات زرقاء'],
+      jet_military:['عسكري', 'بقع خضراء وبنية ميدانية'],
+      jet_ghost:['شبح', 'أشرطة باهتة تموّه الشكل'],
+      jet_radio:['مشع', 'تسرّبات متوهجة وأسهم تحذير'],
+      heli_jungle:['أدغال النيون', 'أخضر نيون ببقع بنية متوهجة'],
+      heli_night:['ليل الكربون', 'نسيج كربوني ومربعات زرقاء'],
+      sh_military:['عسكري', 'بقع خضراء وبنية ميدانية'],
+      sh_ghost:['شبح', 'أشرطة باهتة تموّه الشكل'],
+      sh_radio:['مشع', 'تسرّبات متوهجة وأسهم تحذير'],
       falcon:['معترضة فالكون', 'نفّاثة خفيفة بمحرك واحد'],
       valkyrie:['فالكيري الهجومية', 'محركان وأجنحة مائلة للأمام'],
       sovereign:['سوفرين الحربية', 'أجنحة عريضة وثلاثة محركات'],
@@ -910,7 +1096,7 @@ const UPGRADES = [
   { id:'regen', max:4, weight:.9, color:'#6fffa0', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8.500v7M8.500 12h7' },
   { id:'plating', max:4, weight:.9, color:'#c9a6ff', icon:'M12 2.500l8 3v6.500c0 4.500-3.500 8-8 9.500-4.500-1.500-8-5-8-9.500V5.500zM8 12h8M8 8.500h8' },
   { id:'pulse', max:3, weight:.8, color:'#58d8ff', icon:'M12 10l2 2-2 2-2-2zM7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11.300 11.300 0 0 0 0 16M20 4a11.300 11.300 0 0 1 0 16' },
-  { id:'dash', max:4, weight:.8, color:'#5fe3ff', icon:'M10 5l8 7-8 7M2 8h5M2 12h8M2 16h5' },
+  { id:'nova', max:4, weight:.9, color:'#ffb13d', icon:'M12 8.500l1.200 2.300 2.300 1.200-2.300 1.200-1.200 2.300-1.200-2.300-2.300-1.200 2.300-1.200zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100' },
   { id:'velocity', max:4, weight:.8, color:'#ffef9c', icon:'M9 8h7l5 4-5 4H9zM2 9h4M1 12h5M2 15h4' },
   { id:'blast', max:4, weight:.5, color:'#ff8f5c', icon:'M12 8l1.500 2.500L16 12l-2.500 1.500L12 16l-1.500-2.500L8 12l2.500-1.500zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2' },
   { id:'greed', max:5, weight:.7, color:'#ffd447', icon:SCRAP_ICON }
@@ -920,37 +1106,93 @@ const WEAPONS = new Set(['damage', 'rate', 'multi', 'emp', 'missile', 'aura', 's
 // Upgrades you already have come up more often, so a build can reach its Overclocks. Blast Radius does once something explodes.
 const weightOf = (u, p) => u.weight * (p.taken[u.id] ? 2.6 : 1) * (u.id === 'blast' && (p.taken.missile || p.taken.cluster || p.taken.emp || p.taken.aura || p.taken.mine || p.taken.strike) ? 2 : 1);
 
+/* ---------- Vehicles ----------
+   The registry every other part reads: what a vehicle fires, which Hangar parts it shows, how it moves. Its skins point back to it.
+   power and drive: the parts that set damage and speed. turn: how quickly it answers the stick, plus agile for each drive level.
+   morph: can change into the drone form. The helicopter and the Shaheen fly already. */
+const isFree = k => !k.price && !k.ad;
+const VEHICLES = {
+  tank:    { id:'tank',    gun:'cannon',  power:'cannon',  drive:'engine', parts:['cannon', 'armor', 'loader', 'engine', 'magnet'],  air:false, morph:true,  hp:1,   turn:18, agile:0,  trail:'tracks', hum:72,  icon:'M5 9h14v11H5zM8 12h8v5H8zM12 12V2' },
+  jet:     { id:'jet',     gun:'twin',    power:'jcannon', drive:'jturn',  parts:['jcannon', 'jmorph', 'jturn', 'armor', 'magnet'],  air:true,  morph:true,  hp:.95, turn:11, agile:.8, trail:'tips',   hum:124, icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z' },
+  heli:    { id:'heli',    gun:'rockets', power:'hgun',    drive:'hrotor', parts:['hrotor', 'hgun', 'hpods', 'armor', 'magnet'],     air:true,  morph:false, hp:1.2, turn:9,  agile:.9, trail:null,     hum:96,  icon:'M3 3l18 14M21 3L3 17M9.500 7h5v7l-2 2v6h-1v-6l-2-2zM9 21h6' },
+  shaheen: { id:'shaheen', gun:'guided',  power:'sblast',  drive:'sboost', parts:['sseek', 'sblast', 'sboost', 'armor', 'magnet'],   air:true,  morph:false, hp:.9,  turn:10, agile:.7, trail:'tips',   hum:146, icon:'M12 2l2 8 8 9v2h-8l-2-2-2 2H2v-2l8-9z' }
+};
+
 /* ---------- Hangar: permanent upgrades, skins and hulls ---------- */
+const grow = (base, step, more) => n => base * (n <= 10 ? 1 + step * n : 1 + 10 * step + more * (1 - .93 ** (n - 10)));
+const force = step => n => 10 + step * Math.min(n, 10) + 1.5 * past(n, 10);
+// armor and magnet are shared by the whole fleet; every other part belongs to the vehicle that lists it
 const PARTS = [
-  { id:'armor',  color:'#b06bff', cost:30, stat:n => 100 + 15 * n, icon:UP.health.icon },
+  { id:'armor',  all:true, color:'#b06bff', cost:30, stat:n => 100 + 15 * n, icon:UP.health.icon },
   { id:'cannon', color:'#ff3f5e', cost:40, stat:n => 10 + n + .5 * past(n, 10), icon:UP.damage.icon },
   { id:'engine', color:'#5dffa8', cost:30, stat:n => 205 * (n <= 10 ? 1 + .03 * n : 1.3 + .3 * (1 - .93 ** (n - 10))), icon:UP.speed.icon },
   { id:'loader', color:'#ffe36b', cost:40, stat:n => 2.6 * (n <= 10 ? 1 + .04 * n : 1.4 + .6 * (1 - .93 ** (n - 10))), icon:UP.rate.icon },
-  { id:'magnet', color:'#22e6ff', cost:20, stat:n => 95 * (n <= 10 ? 1 + .1 * n : 2 + 2 * (1 - .95 ** (n - 10))), icon:UP.magnet.icon }
+  { id:'magnet', all:true, color:'#22e6ff', cost:20, stat:n => 95 * (n <= 10 ? 1 + .1 * n : 2 + 2 * (1 - .95 ** (n - 10))), icon:UP.magnet.icon },
+  { id:'jcannon',color:'#8dffd9', cost:40, stat:force(1.7), icon:'M9 3v18M15 3v18M9 3l-2 3M9 3l2 3M15 3l-2 3M15 3l2 3' },
+  { id:'jmorph', color:'#ffd447', cost:35, stat:n => 4 + 10 * .94 ** n, icon:'M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4' },
+  { id:'jturn',  color:'#5dffa8', cost:30, stat:grow(228, .03, .3), icon:UP.speed.icon },
+  { id:'hrotor', color:'#5dffa8', cost:30, stat:grow(205, .032, .3), icon:'M12 12L3 5M12 12l9-7M12 12l-9 7M12 12l9 7M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4' },
+  { id:'hgun',   color:'#ff9a2e', cost:40, stat:force(1), icon:UP.missile.icon },
+  { id:'hpods',  color:'#ffe36b', cost:40, stat:n => 100 + 6 * Math.min(n, 10) + 3 * past(n, 10), icon:'M4 7h16v10H4zM8 7v10M12 7v10M16 7v10M4 12h16' },
+  { id:'sseek',  color:'#7dfcff', cost:35, stat:grow(500, .03, .15), icon:UP.damage.icon },
+  { id:'sblast', color:'#ff7a3c', cost:40, stat:force(1.6), icon:UP.blast.icon },
+  { id:'sboost', color:'#5dffa8', cost:30, stat:grow(220, .03, .3), icon:'M12 2l4 7h-8zM9 9v6M15 9v6M12 9v9M8 20l4-2 4 2' }
 ];
+const PART = Object.fromEntries(PARTS.map(q => [q.id, q]));
 const PART_MAX = 10;
 // Within a Mk each level costs 1.6x the last; each new Mk starts over at four times the previous one's prices
 const partCost = (part, n) => Math.round(Math.min(1e15, part.cost * 1.6 ** lvOf(n, PART_MAX) * 4 ** mkOf(n, PART_MAX)) / 5) * 5; // past the cap no bank can pay it
 
-// hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern
+/* Skins. Only looks: none changes a number.
+   vehicle: whose it is. No price and no ad means free. hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern.
+   camo: [patch colors], and edge: the neon line around each patch. These patterns are drawn by paintCamo(), shape by shape. seed picks the layout. */
 const SKINS = [
-  { id:'olive',    price:0,    hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
-  { id:'desert',   price:400,  hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
-  { id:'cobalt',   price:900,  hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
-  { id:'crimson',  ad:true,    hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
-  { id:'obsidian', price:3000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay' },
-  { id:'plasma',   price:5000, hull:'#2b1356', light:'#5327a0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'vents' },
-  { id:'aegis',    ad:true,    hull:'#5b6a92', light:'#b9c8ee', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'facet' },
-  { id:'falcon',    price:8000,  jet:'falcon',    hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
-  { id:'valkyrie',  ad:true,     jet:'valkyrie',  hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
-  { id:'sovereign', price:20000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4' }
+  { id:'olive',    vehicle:'tank', price:0,    hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
+  { id:'jungle',   vehicle:'tank', price:300,  hull:'#12401f', light:'#2f9a4a', dark:'#0a2010', trim:'#4dff7c', accent:'#b9ffca', pattern:'patches', camo:['#27b04c', '#a35a1f', '#0c2a14'], edge:'#ffa04d', seed:7 },
+  { id:'dunes',    vehicle:'tank', price:450,  hull:'#8a6a35', light:'#e0b766', dark:'#3d2710', trim:'#ffb04a', accent:'#fff0cf', pattern:'patches', camo:['#d9691a', '#d8b36a', '#5b3a17'], edge:'#ffcb70', seed:23 },
+  { id:'carbon',   vehicle:'tank', price:700,  hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:11 },
+  { id:'desert',   vehicle:'tank', price:400,  hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
+  { id:'cobalt',   vehicle:'tank', price:900,  hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
+  { id:'crimson',  vehicle:'tank', ad:true,    hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
+  { id:'obsidian', vehicle:'tank', price:3000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay' },
+  { id:'plasma',   vehicle:'tank', price:5000, hull:'#2b1356', light:'#5327a0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'vents' },
+  { id:'aegis',    vehicle:'tank', ad:true,    hull:'#5b6a92', light:'#b9c8ee', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'facet' },
+  // The free ones here and under the Shaheen are open for testing. Give one a price to put it in the store.
+  { id:'jet_military', vehicle:'jet', price:0, jet:'falcon', hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:5 },
+  { id:'jet_ghost',    vehicle:'jet', price:0, jet:'falcon', hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:9 },
+  { id:'jet_radio',    vehicle:'jet', price:0, jet:'falcon', hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:17 },
+  { id:'falcon',    vehicle:'jet', price:8000,  jet:'falcon',    hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
+  { id:'valkyrie',  vehicle:'jet', ad:true,     jet:'valkyrie',  hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
+  { id:'sovereign', vehicle:'jet', price:20000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4' },
+  { id:'heli_jungle', vehicle:'heli', price:0,   hull:'#0f4a22', light:'#2fae52', dark:'#082312', trim:'#39ff7a', accent:'#c2ffd4', pattern:'patches', camo:['#a8591c', '#26b850', '#7a3f14'], edge:'#ffa04d', seed:13 },
+  { id:'heli_night',  vehicle:'heli', price:600, hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:3 },
+  { id:'sh_military', vehicle:'shaheen', price:0, hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:29 },
+  { id:'sh_ghost',    vehicle:'shaheen', price:0, hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:31 },
+  { id:'sh_radio',    vehicle:'shaheen', price:0, hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:37 }
 ];
+const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
+
+/* ---------- Coins ----------
+   Bought coins are counted apart from scrap and spend the same way: one coin covers one scrap. Scrap goes first, and using any coins
+   takes a second press. The amounts live here, never in what the store sends back. */
+const PACKS = [{ id:'coins_500', coins:500 }, { id:'coins_1500', coins:1500 }, { id:'coins_5000', coins:5000 }];
+const MAX_COINS = 1e9, MAX_ORDERS = 300;
+const COIN_ICON = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.500l4.500 4.500-4.500 4.500L7.500 12z';
 
 const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
 // These take whatever was stored or imported and return only what this version can use
-const readParts = o => Object.fromEntries(PARTS.map(q => [q.id, whole(o[q.id], 9999)]));
-const readOwned = o => ['olive', ...SKINS.map(k => k.id).filter(id => id !== 'olive' && Array.isArray(o.owned) && o.owned.includes(id))];
-const readSkin = o => SKINS.find(k => k.id === o.equipped && owned.has(k.id)) || SKINS[0];
+const readOwned = o => SKINS.filter(k => isFree(k) || Array.isArray(o.owned) && o.owned.includes(k.id)).map(k => k.id);
+// Before version 3 there was one set of parts and the jets were skins of the tank. Whoever flew one keeps its cannon and engine levels on the new jet.
+const readParts = (o, skins) => {
+  const was = !skins.worn && Array.isArray(skins.owned) && skins.owned.some(id => SKIN[id]?.vehicle === 'jet') ? { jcannon:o.cannon, jturn:o.engine } : {};
+  return Object.fromEntries(PARTS.map(q => [q.id, whole(o[q.id] ?? was[q.id], 9999)]));
+};
+const readWorn = o => { // the skin each vehicle wears
+  const last = SKIN[o.equipped], pick = id => (o.worn && typeof o.worn === 'object' ? o.worn[id] : last?.vehicle === id && last.id);
+  return Object.fromEntries(Object.keys(VEHICLES).map(id => { const k = SKIN[pick(id)]; return [id, k?.vehicle === id && owned.has(k.id) ? k.id : SKINS.find(q => q.vehicle === id && isFree(q)).id]; }));
+};
+const readSkin = o => SKIN[worn[Object.hasOwn(VEHICLES, o.vehicle) ? o.vehicle : SKIN[o.equipped]?.vehicle || 'tank']];
+const readOrders = o => Array.isArray(o) ? o.filter(t => typeof t === 'string').slice(-MAX_ORDERS) : [];
 const readStats = o => Object.fromEntries(STATS.map(k => [k, whole(o.stats?.[k], 1e12)]));
 const readDone = o => MILESTONES.map(m => m.id).filter(id => Array.isArray(o.done) && o.done.includes(id));
 
@@ -963,7 +1205,7 @@ const MILESTONES = [
   { id:'wave10',    pay:150,  goal:10,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
   { id:'kills1k',   pay:300,  goal:1000,  color:'#ff7583', icon:TARGET, count:() => stats.kills },
   { id:'overclock', pay:250,  goal:1,     color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z', count:() => stats.overclocks },
-  { id:'flight',    pay:500,  goal:1,     color:'#8fd8ff', icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z', count:() => SKINS.filter(k => k.jet && owned.has(k.id)).length },
+  { id:'flight',    pay:500,  goal:1,     color:'#8fd8ff', icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z', count:() => SKINS.filter(k => VEHICLES[k.vehicle].air && !isFree(k) && owned.has(k.id)).length },
   { id:'intercept', pay:250,  goal:100,   color:'#9ff4ff', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', count:() => stats.intercepts },
   { id:'mutators',  pay:300,  goal:5,     color:'#ff9a2e', icon:'M3 6l6 6-6 6M10 6l6 6-6 6M17 6l4 6-4 6', count:() => stats.mutators },
   { id:'bosses',    pay:600,  goal:5,     color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
@@ -975,8 +1217,10 @@ const MILESTONES = [
 ];
 const savedSkins = readJson('skins'), savedMiles = readJson('milestones');
 let bank = whole(store.get('scrap'), 1e12);
-const parts = readParts(readJson('hangar')), owned = new Set(readOwned(savedSkins)), stats = readStats(savedMiles), done = new Set(readDone(savedMiles));
-let skin = readSkin(savedSkins);
+const parts = readParts(readJson('hangar'), savedSkins), owned = new Set(readOwned(savedSkins)), stats = readStats(savedMiles), done = new Set(readDone(savedMiles));
+const worn = readWorn(savedSkins);
+let skin = readSkin(savedSkins), ride = VEHICLES[skin.vehicle]; // the skin decides the vehicle, so the two can never disagree
+let coins = whole(store.get('coins'), MAX_COINS), orders = readOrders(readJson('orders')); // orders: purchases already paid out, so none is counted twice
 function catchUp() { // what an older save already proves
   stats.dread += Math.max(0, stats.bosses - BOSSES.reduce((sum, b) => sum + stats[b.id], 0)); // before version 2 every boss was a Dreadnought
   stats.cleared = Math.max(stats.cleared, bestWave - 1);
@@ -992,10 +1236,12 @@ function checkMilestones() {
   }
 }
 const stat = id => PARTS.find(q => q.id === id).stat(parts[id]);
+const wardrobe = () => ({ owned:[...owned], equipped:skin.id, vehicle:ride.id, worn });
 function saveProgress() {
   store.set('scrap', bank); store.set('hangar', JSON.stringify(parts));
-  store.set('skins', JSON.stringify({ owned:[...owned], equipped:skin.id }));
+  store.set('skins', JSON.stringify(wardrobe())); store.set('coins', coins); store.set('orders', JSON.stringify(orders));
   store.set('milestones', JSON.stringify({ done:[...done], stats }));
+  syncSoon();
 }
 // Everything a closed tab could lose. A record is written but not taken over yet, so the end of the run can still announce it.
 const topTime = () => Math.max(best, time), topWave = () => time > 0 ? Math.max(bestWave, wave) : bestWave;
@@ -1005,12 +1251,13 @@ function flush() {
 }
 
 /* ---------- Export and import ----------
-   One JSON object holding every key the game stores. Version 2 only added counters, so version 1 text loads as it is. parseSave() only reads. Nothing changes until applySave(), and that
+   One JSON object holding every key the game stores. Version 2 added counters. Version 3 added vehicles, their parts, coins and orders. Older text still loads, and one without coins leaves yours alone. parseSave() only reads. Nothing changes until applySave(), and that
    replaces the values in memory as well, because the page writes those again when it closes. */
-const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 2, SAVE_LIMIT = 1e5;
-const saveText = () => JSON.stringify({ game:SAVE_GAME, version:SAVE_VERSION, saved:new Date().toISOString(), data:{
-  best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, hangar:parts, skins:{ owned:[...owned], equipped:skin.id },
-  milestones:{ done:[...done], stats }, settings, muted:sfx.muted } });
+const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 3, SAVE_LIMIT = 1e5;
+const progress = () => ({
+  best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, coins, orders, hangar:parts, skins:wardrobe(),
+  milestones:{ done:[...done], stats }, settings, muted:sfx.muted });
+const saveText = () => JSON.stringify({ game:SAVE_GAME, version:SAVE_VERSION, saved:new Date().toISOString(), data:progress() });
 function parseSave(text) { // gives { save } or { error }
   text = text.replace(/^\uFEFF/, '').trim();
   if (!text) return { error:'empty' };
@@ -1020,16 +1267,19 @@ function parseSave(text) { // gives { save } or { error }
   if (!plain(o) || o.game !== SAVE_GAME || !num(o.version) || !plain(o.data)) return { error:'other' };
   if (o.version > SAVE_VERSION) return { error:'newer' };
   const d = o.data, nums = (box, keys) => plain(box) && keys.every(k => box[k] === undefined || num(box[k])), names = v => Array.isArray(v) && v.every(q => typeof q === 'string');
-  const sound = num(d.best) && num(d.bestWave) && num(d.scrap) && nums(d.hangar, PARTS.map(q => q.id)) && plain(d.skins) && names(d.skins.owned)
+  const sound = num(d.best) && num(d.bestWave) && num(d.scrap) && nums(d.hangar, PARTS.map(q => q.id)) && plain(d.skins) && names(d.skins.owned) && (d.skins.worn === undefined || plain(d.skins.worn))
+    && (d.coins === undefined || num(d.coins)) && (d.orders === undefined || names(d.orders))
     && plain(d.milestones) && names(d.milestones.done) && nums(d.milestones.stats, STATS) && (d.settings === undefined || plain(d.settings));
   return sound ? { save:d } : { error:'damaged' };
 }
 function applySave(d) {
   best = Math.min(d.best, 1e7); bestWave = whole(d.bestWave, 1e6); bank = whole(d.scrap, 1e12); time = 0; wave = 1;
-  Object.assign(parts, readParts(d.hangar)); Object.assign(stats, readStats(d.milestones));
+  if (d.coins !== undefined) { coins = whole(d.coins, MAX_COINS); orders = [...new Set([...orders, ...readOrders(d.orders)])].slice(-MAX_ORDERS); }
+  Object.assign(parts, readParts(d.hangar, d.skins)); Object.assign(stats, readStats(d.milestones));
   owned.clear(); for (const id of readOwned(d.skins)) owned.add(id);
   done.clear(); for (const id of readDone(d.milestones)) done.add(id);
-  skin = readSkin(d.skins);
+  Object.assign(worn, readWorn(d.skins)); skin = readSkin(d.skins); ride = VEHICLES[skin.vehicle];
+  if (cloud?.save && progressKey(cloud.save) === progressKey(progress())) cloud = null; // that was the online save, so the two agree now
   if (d.settings) Object.assign(settings, readSettings({ ...settings, ...d.settings }));
   if (typeof d.muted === 'boolean' && d.muted !== sfx.muted) sfx.toggle();
   mutator = coming = null; notices.length = 0;
@@ -1256,7 +1506,34 @@ const octagon = r => Array.from({ length:8 }, (_, i) => { const a = (i + .5) / 8
 /* Every machine is drawn top-down with its nose along +x. */
 const LINK = 6, MUZZLE = 40, TREAD_LIFE = 2.4;
 const HULL = mirror([[23, -5], [18, -10.5], [-20, -10.5]]);
-function paintPattern(c, k) { // drawn inside the hull outline only
+/* Camo: angular patches drawn inside one outline, in the skin's own colors with a neon line around them.
+   The layout comes from the skin's seed, so a hull looks the same in the Hangar, in play and after a resize. */
+function paintCamo(c, glow, outline, k) {
+  let s = k.seed * 7919 % 2147483647; const r = () => (s = s * 16807 % 2147483647) / 2147483647, pick = list => list[Math.floor(r() * list.length)];
+  const xs = outline.map(q => q[0]), ys = outline.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const patch = (x, y, R, fill, edge) => { // an uneven six-sided plate, longer than it is wide
+    const pts = Array.from({ length:6 }, (_, i) => { const a = (i + r() * .7) / 6 * TAU, d = R * (.6 + r() * .6); return [x + Math.cos(a) * d * 1.35, y + Math.sin(a) * d]; });
+    shape(c, pts, fill, edge, .8);
+  };
+  c.save(); glow(); shape(c, outline); c.clip();
+  if (k.pattern === 'patches') {
+    const z = clamp((y1 - y0) / 40, .62, 1); let i = 0; // smaller patches on narrow hulls. The colors take turns, so every one of them shows.
+    for (let y = y0; y <= y1 + 3; y += 6 * z) for (let x = x0 + (i % 2) * 3; x <= x1 + 4; x += 8 * z) if (r() < .8) patch(x + r() * 4 * z, y + r() * 3 * z, (2.6 + r() * 2.2) * z, k.camo[i++ % k.camo.length], i % 3 ? null : k.edge);
+  } else if (k.pattern === 'digital') { // carbon weave under square blocks
+    c.strokeStyle = k.light; c.lineWidth = .7; c.beginPath(); for (let x = x0 - 60; x < x1 + 60; x += 3.2) { c.moveTo(x, y0); c.lineTo(x + (y1 - y0), y1); } c.stroke();
+    for (let y = y0; y <= y1; y += 3.6) for (let x = x0; x <= x1; x += 3.6) if (r() < .34) { c.fillStyle = pick(k.camo); c.fillRect(x, y, r() < .4 ? 7.2 : 3.6, 3.6); }
+    c.strokeStyle = k.edge; c.lineWidth = .9; for (let i = 0; i < 6; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0); c.strokeRect(x, y, 7.2, 3.6); }
+  } else if (k.pattern === 'ghost') { // pale bands that fade into each other, broken by hatching
+    for (let x = x0 - 16; x < x1 + 16; x += 13) { c.globalAlpha = .6; const w = 5 + r() * 6, lean = 9 + r() * 6; shape(c, [[x, y0], [x + w, y0], [x + w + lean, y1], [x + lean, y1]], pick(k.camo)); }
+    c.globalAlpha = .75; c.strokeStyle = k.edge; c.lineWidth = .8; c.setLineDash([3, 3]); c.beginPath(); for (let y = y0 + 3; y < y1; y += 5) { c.moveTo(x0, y); c.lineTo(x1, y); } c.stroke(); c.setLineDash([]);
+  } else if (k.pattern === 'radio') { // glowing leaks and warning chevrons on a black hull
+    for (let y = y0; y <= y1; y += 9) for (let x = x0; x <= x1; x += 11) if (r() < .5) patch(x + r() * 7, y + r() * 6, 2.4 + r() * 3, pick(k.camo), k.edge);
+    c.strokeStyle = k.accent; c.lineWidth = 2; for (const x of [-13, -8, -3]) { c.beginPath(); c.moveTo(x, -9); c.lineTo(x + 5, 0); c.lineTo(x, 9); c.stroke(); }
+  }
+  c.restore();
+}
+function paintPattern(c, k, glow) { // drawn inside the hull outline only
+  if (k.camo) { paintCamo(c, glow, HULL, k); shape(c, HULL, null, k.trim, 1.4); return; }
   c.save(); shape(c, HULL); c.clip(); c.fillStyle = k.accent;
   if (k.pattern === 'camo') for (const q of [[[-22, -12], [-12, -11], [-9, -4], [-16, -1], [-22, -5]], [[-6, 3], [3, 1], [8, 7], [2, 12], [-8, 11]], [[9, -11], [19, -9], [16, -3], [10, -5]], [[-20, 5], [-13, 4], [-12, 11], [-21, 11]]]) shape(c, q, k.accent);
   else if (k.pattern === 'stripe') for (const x of [-15, 9]) shape(c, [[x, -12], [x + 4, -12], [x + 9, 12], [x + 5, 12]], k.accent);
@@ -1275,19 +1552,25 @@ function paintHull(c, glow, phase, k = skin) {
   }
   glow(k.trim, 12); shape(c, HULL, k.hull, k.trim, 2); glow();
   shape(c, mirror([[20.5, -4.5], [16.5, -8.5], [12, -8.5], [12, -4.5]]), k.light); // sloped front plate
-  paintPattern(c, k);
+  paintPattern(c, k, glow);
   c.fillStyle = k.dark; for (let x = -18; x < -10; x += 3) c.fillRect(x, -7.5, 1.6, 15); // engine grille
 }
 function paintBarrel(c, glow, _, k = skin) {
+  if (k.vehicle !== 'tank') { // what turns on an aircraft: twin barrels, a rack of four tubes, or a guidance rail
+    glow(k.trim, 7); c.fillStyle = k.light; c.strokeStyle = k.trim; c.lineWidth = 1.3; c.beginPath();
+    if (k.vehicle === 'jet') for (const y of [-6, 6]) c.rect(-2, y - 1.6, 31, 3.2); else if (k.vehicle === 'heli') for (const y of [-3.2, 3.2]) c.rect(4, y - 1.8, 19, 3.6); else { c.rect(-4, -1.8, 25, 3.6); c.rect(12, -4, 5, 8); }
+    c.fill(); c.stroke(); return;
+  }
   glow(k.trim, 9); c.fillStyle = k.light; c.strokeStyle = k.trim; c.lineWidth = 1.5;
   c.beginPath(); c.rect(6, -2.6, 28, 5.2); c.fill(); c.stroke();
   c.fillStyle = k.dark; c.beginPath(); c.rect(33, -4.2, 6.5, 8.4); c.fill(); c.stroke(); // muzzle brake
 }
 function paintTurret(c, glow, _, k = skin) {
-  if (k.jet) { glow(k.trim, 7); shape(c, mirror([[10, -2.500], [5, -5.500], [-9, -5.500], [-12, -3]]), k.dark, k.trim, 1.6); glow(); c.fillStyle = k.light; c.fillRect(-9, -3.4, 12, 1.8); return; } // slim gun mount
+  if (k.vehicle !== 'tank') { glow(k.trim, 7); shape(c, mirror([[8, -2], [4, -4.500], [-5, -4.500], [-8, -2]]), k.dark, k.trim, 1.4); glow(); c.fillStyle = k.light; c.fillRect(-5, -.9, 8, 1.8); return; } // slim gun mount
   glow(k.trim, 10); shape(c, mirror([[12, -4], [7, -8.5], [-8, -8.5], [-13, -4.5]]), k.hull, k.trim, 2); glow();
   shape(c, mirror([[9.5, -3], [5.5, -6.5], [1, -6.5], [1, -3]]), k.light);
-  if (k.pattern !== 'plain' && k.pattern !== 'camo') { c.fillStyle = k.accent; c.fillRect(-11, -1, 20, 2); }
+  if (k.camo) { const top = mirror([[12, -4], [7, -8.5], [-8, -8.5], [-13, -4.5]]); paintCamo(c, glow, top, k); shape(c, top, null, k.trim, 1.6); }
+  else if (k.pattern !== 'plain' && k.pattern !== 'camo') { c.fillStyle = k.accent; c.fillRect(-11, -1, 20, 2); }
   c.fillStyle = k.dark; c.fillRect(-8, -6.5, 6.5, 5); c.fillRect(-10, 3, 9, 2.4); // hatch and stowage rail
 }
 // Aircraft hulls, nose along +x. Half outlines; mirror() makes them whole.
@@ -1300,11 +1583,38 @@ function paintJet(c, glow, burn, k = skin) {
   const j = JETS[k.jet];
   for (const [x, y, w] of j.jets) { glow('#9fe4ff', 9); shape(c, [[x, y - w], [x - 11 - burn * 7, y], [x, y + w]], '#dff6ff'); }
   glow(k.trim, 11); shape(c, mirror(j.body), k.hull, k.trim, 2); glow();
-  shape(c, mirror(j.panel), k.light);
+  if (k.camo) { paintCamo(c, glow, mirror(j.body), k); shape(c, mirror(j.body), null, k.trim, 1.6); }
+  else shape(c, mirror(j.panel), k.light);
   c.fillStyle = k.dark; c.fillRect(-18, -2, 34, 4); // spine
   c.strokeStyle = k.accent; c.lineWidth = 1.6; c.beginPath(); // wing-tip markings
   for (const f of [-1, 1]) { const [x, y] = j.tips; c.moveTo(x - 4, f * (y - 2)); c.lineTo(x + 6, f * (y - 5)); } c.stroke();
 }
+const COPTER = mirror([[32, -3], [26, -9.5], [10, -13], [-8, -12.5], [-16, -6], [-37, -3.4]]), COPTER_WING = [[8, -11], [6, -21], [-6, -21], [-9, -11]];
+const COPTER_ROTOR = [[1, 0, 38], [-39, -5, 9]]; // x, y and reach of the main and the tail rotor, which are drawn live
+function paintCopter(c, glow, _, k = skin) { // the player's helicopter: blunt nose, four rocket tubes on stub wings, tail boom with a fin
+  glow(k.trim, 8);
+  for (const f of [-1, 1]) { // stub wings with a double tube at each end
+    const wing = COPTER_WING.map(([x, y]) => [x, y * f]); glow(k.trim, 8); shape(c, wing, k.hull); if (k.camo) paintCamo(c, glow, wing, k); glow(k.trim, 6); shape(c, wing, null, k.trim, 1.5);
+    for (const y of [21, 25.5]) { c.fillStyle = k.dark; c.strokeStyle = k.trim; c.lineWidth = 1.1; c.beginPath(); c.rect(-9, y * f - 2, 20, 4); c.fill(); c.stroke(); }
+  }
+  shape(c, [[-34, -2], [-42, -11], [-46, -11], [-43, 0], [-46, 7], [-42, 7], [-34, 2]], k.hull, k.trim, 1.6); // fin and tailplane
+  glow(k.trim, 11); shape(c, COPTER, k.hull, k.trim, 2.2); glow();
+  if (k.camo) { paintCamo(c, glow, COPTER, k); shape(c, COPTER, null, k.trim, 1.6); }
+  shape(c, mirror([[29, -2.5], [24.500, -6.500], [18, -7.500], [18, -2.5]]), k.dark, k.trim, 1); // front plating, two flat facets
+  c.fillStyle = k.dark; for (const x of [-14, -11]) c.fillRect(x, -4, 1.6, 8); // intake grille
+}
+const DELTA = mirror([[37, 0], [30, -3.6], [17, -5.5], [-13, -31], [-25, -31], [-23, -10], [-28, -6]]);
+const DELTA_TIPS = [-20, 31];
+function paintShaheen(c, glow, spin, k = skin) { // tailless delta wing with a fin on each wing tip and a pusher propeller
+  c.strokeStyle = k.trim; c.lineWidth = 2; c.globalAlpha = .8; c.beginPath(); const h = spin ? 5 : 11; c.moveTo(-31, -h); c.lineTo(-31, h); c.stroke(); c.globalAlpha = 1;
+  glow(k.trim, 11); shape(c, DELTA, k.hull, k.trim, 2.2); glow();
+  if (k.camo) { paintCamo(c, glow, DELTA, k); shape(c, DELTA, null, k.trim, 1.6); }
+  glow(k.trim, 6); for (const f of [-1, 1]) shape(c, [[-9, f * 29.500], [-14, f * 33.500], [-29, f * 33.500], [-27, f * 29.500]], k.light, k.trim, 1.3); glow();
+  shape(c, mirror([[33, 0], [27, -3], [6, -4.5], [-24, -4]]), k.dark, k.trim, 1); // raised body down the middle
+  c.fillStyle = k.accent; for (const f of [-1, 1]) { shape(c, [[8, f * 9.500], [-6, f * 21], [-10, f * 21], [2, f * 9.500]], k.accent + '66'); } // wing-root stripes
+  c.fillRect(-30, -4, 4, 8); // engine cowl
+}
+const AIRFRAMES = { jet:paintJet, heli:paintCopter, shaheen:paintShaheen }, WING_TIPS = k => k.vehicle === 'shaheen' ? DELTA_TIPS : JETS[k.jet].tips;
 function paintGunship(c, glow) { // boxy missile carrier on two rotor booms
   const col = KINDS.gunship.color;
   glow(col, 9); c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); c.moveTo(-2, -19); c.lineTo(-2, 19); c.stroke();
@@ -1445,7 +1755,7 @@ function paintHunter(c, glow, burn) { // three-pronged dart, white hot
 function paintDrone(c, glow, _, k = skin) { // the player's own drone form, in the colors of the equipped skin
   glow(k.trim, 8); c.strokeStyle = k.trim; c.lineWidth = 4; c.beginPath(); for (const [x, y] of [[17, -19], [17, 19], [-17, -19], [-17, 19]]) { c.moveTo(0, 0); c.lineTo(x, y); } c.stroke();
   for (const x of [-17, 17]) for (const y of [-19, 19]) { c.fillStyle = k.dark; c.strokeStyle = k.trim; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 11, 0, TAU); c.fill(); c.stroke(); }
-  glow(k.trim, 11); shape(c, mirror([[22, -4], [13, -9], [-13, -9], [-20, -4]]), k.hull, k.trim, 2.2); glow(); shape(c, mirror([[18, -3], [11, -6.5], [4, -6.5], [4, -3]]), k.light); c.fillStyle = k.accent; c.fillRect(-15, -1.2, 14, 2.4);
+  glow(k.trim, 11); const pod = mirror([[22, -4], [13, -9], [-13, -9], [-20, -4]]); shape(c, pod, k.hull, k.trim, 2.2); glow(); if (k.camo) { paintCamo(c, glow, pod, k); shape(c, pod, null, k.trim, 1.6); } shape(c, mirror([[18, -3], [11, -6.5], [4, -6.5], [4, -3]]), k.light); c.fillStyle = k.accent; c.fillRect(-15, -1.2, 14, 2.4);
 }
 function paintCarrier(c, glow) { // flying launch deck: four lift fans on the corners, hatches down the middle
   const col = BOSSES[0].color; glow(col, 9); c.strokeStyle = '#3c6aa8'; c.lineWidth = 9; c.beginPath(); c.moveTo(-44, -44); c.lineTo(44, 44); c.moveTo(44, -44); c.lineTo(-44, 44); c.stroke();
@@ -1498,6 +1808,15 @@ function paintTracer(c, glow) {
   shape(c, [[-24, 0], [0, -2.4], [0, 2.4]], g);
   glow('#ffc23d', 9); shape(c, mirror([[7.5, 0], [4, -2.6], [-3, -2.6]]), '#fff6cf', C.bullet, 1);
 }
+function paintLaser(c, glow) { // jet: a short bar of light
+  glow('#3dffc8', 11); shape(c, mirror([[12, 0], [9, -2], [-12, -1.6]]), '#e9fff8', '#5dffcf', 1);
+}
+function paintPod(c, glow) { // helicopter: stubby rocket
+  glow('#ff9a2e', 9); shape(c, [[-7, -2], [-16, 0], [-7, 2]], '#ffcf70'); glow('#ffb066', 5); shape(c, mirror([[9, 0], [5, -2.8], [-7, -2.8]]), '#fff0d8', '#ffb066', 1.1); c.fillStyle = '#d9691a'; c.fillRect(-3, -2.6, 2.6, 5.2);
+}
+function paintGlide(c, glow) { // Shaheen: a small winged munition
+  glow('#7dfcff', 9); shape(c, [[-9, -1.8], [-20, 0], [-9, 1.8]], '#bffcff'); glow('#7dfcff', 6); shape(c, mirror([[13, 0], [6, -2.4], [-2, -2.4], [-8, -8], [-11, -8], [-9, -2]]), '#eafdff', '#7dfcff', 1.2);
+}
 function paintFlash(c, glow) {
   glow('#ffb52e', 12); shape(c, mirror([[24, 0], [9, -3.2], [13, -11], [3, -4.5], [-2, -5]]), '#ffc94d');
   glow(); shape(c, mirror([[15, 0], [6, -2.4], [-1, -3]]), '#fffbe6');
@@ -1505,7 +1824,7 @@ function paintFlash(c, glow) {
 function buildSprites() {
   const set = (n, half, paint) => Array.from({ length:n }, (_, i) => sprite(half, (c, glow) => paint(c, glow, i)));
   sprites = {
-    hull: skin.jet ? set(2, 62, paintJet) : set(4, 40, paintHull), barrel: set(1, 50, paintBarrel), turret: set(1, 30, paintTurret),
+    hull: ride.air ? set(2, 62, AIRFRAMES[ride.id]) : set(4, 40, paintHull), barrel: set(1, 50, paintBarrel), turret: set(1, 30, paintTurret),
     gunship: set(1, 42, paintGunship), sweeper: set(2, 50, paintSweeper), jammer: set(1, 46, paintJammer),
     rocket: sprite(36, paintRocket), saw: sprite(26, paintSaw), rock: set(6, 40, paintRock),
     chaser: set(6, 36, (c, glow, i) => paintScout(c, glow, i % 3, i > 2)), // 3 rotor angles x 2 LED states
@@ -1514,7 +1833,7 @@ function buildSprites() {
     mortar: set(1, 38, paintMortar), plasma: set(1, 36, paintPlasma), plasmaGun: set(1, 42, paintPlasmaGun), hunter: set(2, 40, paintHunter), drone: set(1, 48, paintDrone),
     carrier: set(1, 96, paintCarrier), colossus: set(1, 96, paintColossus), colossusGun: set(1, 100, paintColossusGun), raptor: set(1, 106, paintRaptor), dread: set(1, 100, paintDreadnought), dreadGun: set(1, 44, paintDreadGun),
     plate: sprite(30, paintPlate), orb: sprite(28, paintOrb), shell: sprite(26, paintShell), round: sprite(24, paintRound), missile: sprite(30, paintMissile), chip: sprite(20, paintChip),
-    tracer: sprite(34, paintTracer), flash: sprite(40, paintFlash)
+    tracer: sprite(34, paintTracer), laser: sprite(30, paintLaser), pod: sprite(28, paintPod), glide: sprite(34, paintGlide), flash: sprite(40, paintFlash)
   };
   for (const k of ['hull', 'barrel', 'turret', 'chaser', 'runner', 'tank', 'gunship', 'sweeper', 'jammer', 'armor', 'heli', 'sniper', 'mortar', 'plasma', 'hunter', 'drone', ...BOSSES.map(b => b.id)]) sprites[k + 'Hit'] = whiteout(sprites[k][0]);
   sprites.shade = whiteout(sprites.hull[0], '#05060c', 1); // an aircraft's shadow on the ground
@@ -1604,6 +1923,10 @@ const sfx = (() => {
   // name: [shortest gap between plays, sound]
   const bank = {
     shoot:  [.06, () => { hiss('bandpass', rnd(2300, 2900), 900, .06, .34, 1.1); hiss('highpass', 5200, 4200, .022, .16); }],
+    pulse:  [.045, () => { hiss('bandpass', rnd(3700, 4300), 1500, .055, .28, 1.5); flat('sawtooth', 640, .035, .025); }],
+    launch: [.06, () => { hiss('bandpass', 620, 2100, .24, .34, 1.2, .015); hiss('lowpass', 420, 160, .1, .2); }],
+    glide:  [.06, () => hiss('bandpass', 380, 2700, .42, .3, 1.5, .05)],
+    nova:   [.3, () => { hiss('lowpass', 2800, 45, 1.6, .95); zap(.4, .1); hiss('highpass', 1800, 7000, .5, .2); clank(230, .7, .1); }],
     hit:    [.055, () => clank(rnd(1150, 1500), .075, .05)],
     kill:   [.06, () => hiss('lowpass', rnd(2600, 3400), 160, .24, .3)],
     boom:   [.09, () => { hiss('lowpass', 1500, 90, .6, .62); hiss('highpass', 2600, 1600, .14, .12); }],
@@ -1670,7 +1993,7 @@ const sfx = (() => {
     },
     engine(level) { // 0 to 1, how hard the tank is driving
       if (!hum || Math.abs(level - humLevel) < .04 && (level || !humLevel)) return;
-      humLevel = level; motor.frequency.value = player.form === 'drone' ? 158 : skin.jet ? 124 : 72; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
+      humLevel = level; motor.frequency.value = player.form === 'drone' ? 158 : ride.hum; hum.gain.setTargetAtTime(level * .1, ac.currentTime, .12);
     },
     // Off while the page is hidden. Both are asked for even if the last change is still under way, so the later one wins.
     sleep() { ac?.suspend().catch(() => {}); },
@@ -1698,22 +2021,25 @@ const cam = { x:0, y:0 };
 function newPlayer() {
   return { x:0, y:0, r:14, hp:1, maxHp:0, inv:0, flash:0, aim:-Math.PI / 2, vx:0, vy:0, fireCd:.3, recoil:0, level:1, xp:0, taken:{},
     empCd:0, missileCd:0, auraCd:0, auraTick:0, pulseCd:0, plateCd:0, dashCd:0, dashT:0, dashId:0, dashX:0, dashY:0, sawA:0, mineCd:0, railCd:0, flameCd:0, strikeCd:0, escortCd:0, escortA:0, flameT:0, flameA:0, still:0, stingCd:0, told:false, ground:1, groundT:0,
+    novaCd:0, burst:0, burstCd:0, burstDmg:0,
     form:'tank', morphTo:'tank', morphT:0, morphCd:0, air:0, camp:{ x:0, y:0, t:0, stage:0, next:0, count:0, dir:null },
     hull:-Math.PI / 2, turret:-Math.PI / 2, bank:0, driven:0, lastTread:0 }; // drawing only
 }
-// Every stat is worked out from the Hangar and the upgrade counts, never nudged, so nothing can drift
+// Every stat is worked out from the vehicle, its Hangar parts and the upgrade counts, never nudged, so nothing can drift. form 'tank' is any vehicle's own shape.
 function recalc() {
   const p = player, n = id => p.taken[id] || 0, vel = F.velocity(n('velocity')), area = F.blast(n('blast'));
-  p.damage = stat('cannon') * F.damage(n('damage')) * (1 + .1 * past(n('rate'), 5)) * (1 + .12 * past(n('multi'), 4));
-  p.rate = Math.min(12, stat('loader') * F.rate(n('rate'))); p.shots = F.shots(n('multi'));
-  p.speed = stat('engine') * F.speed(n('speed')); p.magnet = Math.min(900, stat('magnet') * F.magnet(n('magnet')));
-  p.maxHp = stat('armor') + F.health(n('health'));
+  const gun = GUNS[ride.gun];
+  p.damage = stat(ride.power) * F.damage(n('damage')) * (1 + .1 * past(n('rate'), 5)) * (1 + .12 * past(n('multi'), 4));
+  p.rate = Math.min(12, (gun.rate || stat('loader')) * F.rate(n('rate'))); p.shots = F.shots(n('multi'));
+  p.turn = ride.turn + ride.agile * Math.min(parts[ride.drive], 10); p.speed = stat(ride.drive) * F.speed(n('speed')); p.magnet = Math.min(900, stat('magnet') * F.magnet(n('magnet')));
+  p.maxHp = Math.round(stat('armor') * ride.hp) + F.health(n('health'));
+  p.morphEvery = ride.id === 'jet' ? stat('jmorph') : MORPH.cd; p.morphTell = MORPH.tell * p.morphEvery / MORPH.cd;
   p.pierce = F.pierce(n('pierce')); p.rico = F.ricochet(n('ricochet')); p.side = F.side(n('side')); p.cryo = F.cryo(n('cryo'));
   p.cluster = F.cluster(n('cluster')); p.saw = F.saw(n('saw')); p.chain = F.chain(n('chain')); p.crit = F.crit(n('crit'));
-  p.shellSpeed = BULLET_SPEED * vel.speed; p.shellDmg = vel.dmg * p.pierce.dmg; p.range = Math.min(520, RANGE * (1 + .04 * Math.min(n('velocity'), 6)));
+  p.shellSpeed = BULLET_SPEED * vel.speed; p.shellDmg = vel.dmg * p.pierce.dmg; p.range = gun.range() * (1 + .04 * Math.min(n('velocity'), 6)); p.shotV = p.shellSpeed * gun.v;
   p.area = area.radius; p.areaDmg = area.dmg; p.greed = F.greed(n('greed')); p.regen = F.regen(n('regen'));
   p.guard = n('plating') ? F.plating(n('plating')).guard : 0; p.xpGain = n('pulse') ? F.pulse(n('pulse')).xp : 1;
-  for (const id of ['emp', 'missile', 'aura', 'mine', 'rail', 'flame', 'strike', 'escort']) p[id] = n(id);
+  for (const id of ['emp', 'missile', 'aura', 'mine', 'rail', 'flame', 'strike', 'escort', 'nova']) p[id] = n(id);
   overclocks = UPGRADES.reduce((sum, u) => sum + mkOf(n(u.id), u.max), 0);
 }
 function grant(id) {
@@ -1722,7 +2048,7 @@ function grant(id) {
   if (overclocks > had) { stats.overclocks++; checkMilestones(); }
   if (id === 'health') p.hp = Math.min(p.maxHp, p.hp + 30);
   else if (id === 'magnet') p.pulse = { from:reach, t:0 };
-  else if (p.taken[id] === 1 && p[id + 'Cd'] !== undefined) p[id + 'Cd'] = id === 'dash' || id === 'plating' ? 0 : .5;
+  else if (p.taken[id] === 1 && p[id + 'Cd'] !== undefined) p[id + 'Cd'] = id === 'nova' || id === 'plating' ? 0 : .5;
 }
 function start() {
   sfx.unlock();
@@ -1757,61 +2083,159 @@ function pause() { if (state === 'play') setState('paused'); }
 const mkBadge = mk => mk ? `<span class="mk">${tx.mk(mk)}</span>` : '';
 const pips = (l, max) => `<div class="pips" aria-label="${tx.pips(l, max)}" role="img">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(max - l)}</div>`;
 const price = n => `<span class="scrap">${icon(SCRAP_ICON)}${short(n)}</span>`;
+const priceOf = (cost, key) => armed === key ? tx.useCoins(cost - bank) : price(cost);
 function openHangar(tab = hangarTab) {
-  if (state !== 'hangar') hangarFrom = state;
+  if (state !== 'hangar') { hangarFrom = state; armed = null; }
   hangarTab = tab;
-  $('bank').innerHTML = `${icon(SCRAP_ICON)}<span>${tx.bank(bank)}</span>`;
+  $('bank').innerHTML = `<span class="scrap">${icon(SCRAP_ICON)}<span>${tx.bank(bank)}</span></span><span class="coins">${icon(COIN_ICON)}<span>${tx.coins(coins)}</span></span>`;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-  $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins'; $('miles').hidden = tab !== 'miles';
-  if (tab === 'parts') $('shop').innerHTML = PARTS.map(q => {
-    const n = parts[q.id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => q.stat(m) < 20 ? n1(q.stat(m)) : Math.round(q.stat(m)), over = l === PART_MAX, [name, unit] = tx.parts[q.id];
-    return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${name}${mkBadge(mk)}</strong><span class="now">${over ? tx.overclockTo(tx.mk(mk + 1)) + ' ' : ''}${tx.change(v(n), v(n + 1), unit)}</span>${pips(l, PART_MAX)}</div>
-      <button type="button" data-part="${q.id}" aria-label="${over ? tx.overPart(name, cost) : tx.buyPart(name, cost)}"${bank < cost ? ' disabled' : ''}>${price(cost)}</button></div>`;
+  $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins'; $('miles').hidden = tab !== 'miles'; $('store').hidden = tab !== 'store';
+  $('fleet').hidden = $('rideInfo').hidden = tab !== 'parts' && tab !== 'skins';
+  if (!$('fleet').hidden) showFleet();
+  if (tab === 'parts') $('shop').innerHTML = ride.parts.map(id => {
+    const q = PART[id], n = parts[id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => { const x = q.stat(m) * (id === 'armor' ? ride.hp : 1); return x < 20 ? n1(x) : Math.round(x); }, over = l === PART_MAX, [name, unit] = tx.parts[id];
+    return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${name}${mkBadge(mk)}${q.all ? `<span class="all">${tx.allVehicles}</span>` : ''}</strong><span class="now">${over ? tx.overclockTo(tx.mk(mk + 1)) + ' ' : ''}${tx.change(v(n), v(n + 1), unit)}</span>${pips(l, PART_MAX)}</div>
+      <button type="button" data-part="${id}"${armed === id ? ' class="sure"' : ''} aria-label="${armed === id ? tx.useCoins(cost - bank) : over ? tx.overPart(name, cost) : tx.buyPart(name, cost)}"${bank + coins < cost ? ' disabled' : ''}>${priceOf(cost, id)}</button></div>`;
   }).join('');
   else if (tab === 'miles') $('miles').innerHTML = MILESTONES.map(m => {
     const got = done.has(m.id), n = Math.min(m.goal, m.count()), [name, about] = tx.miles[m.id];
     return `<div class="mile${got ? ' done' : ''}" style="--c:${m.color}"><span class="medal">${icon(m.icon)}</span><div><strong>${name}</strong><span class="now">${about}${got || m.goal === 1 ? '' : ` <span class="count">(${tx.mileCount(n, m.goal)})</span>`}</span>${got || m.goal === 1 ? '' : `<div class="track"><i style="width:${n / m.goal * 100}%"></i></div>`}</div>
       <div class="pay">${price(m.pay)}${got ? `<span class="got">${tx.mileDone}</span>` : ''}</div></div>`;
   }).join('');
+  else if (tab === 'store') showStore();
   else {
-    $('skins').innerHTML = SKINS.map(k => {
+    $('skins').innerHTML = SKINS.filter(k => k.vehicle === ride.id).map(k => {
       const has = owned.has(k.id), on = k === skin, [name, about] = tx.skins[k.id];
-      const [cls, text, off] = on ? ['', tx.equipped, true] : has ? ['own', tx.equip, false] : k.ad ? ['ad', tx.adUnlock, false] : ['', price(k.price), bank < k.price];
+      const [cls, text, off] = on ? ['', tx.equipped, true] : has ? ['own', tx.equip, false] : k.ad ? ['ad', tx.adUnlock, false] : [armed === k.id ? 'sure' : '', priceOf(k.price, k.id), bank + coins < k.price];
       return `<div class="skin${on ? ' on' : ''}" style="--c:${k.trim}"><canvas data-skin="${k.id}"></canvas><strong>${name}</strong><span class="now">${about}</span>
-        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${on ? tx.sayEquipped(name) : has ? tx.sayEquip(name) : k.ad ? tx.sayAd(name) : tx.sayBuy(name, k.price)}"${off ? ' disabled' : ''}>${text}</button></div>`;
+        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${on ? tx.sayEquipped(name) : has ? tx.sayEquip(name) : k.ad ? tx.sayAd(name) : armed === k.id ? tx.useCoins(k.price - bank) : tx.sayBuy(name, k.price)}"${off ? ' disabled' : ''}>${text}</button></div>`;
     }).join('');
-    for (const el of $('skins').querySelectorAll('canvas')) previewSkin(el, SKINS.find(k => k.id === el.dataset.skin));
+    for (const el of $('skins').querySelectorAll('canvas')) previewSkin(el, SKIN[el.dataset.skin]);
   }
   if (state !== 'hangar') setState('hangar');
 }
+function showFleet() {
+  $('fleet').innerHTML = Object.keys(VEHICLES).map(id => `<button type="button" data-ride="${id}" aria-pressed="${id === ride.id}"><canvas></canvas><span class="rideName">${tx.vehicles[id][0]}</span></button>`).join('');
+  for (const b of $('fleet').children) previewSkin(b.firstChild, SKIN[worn[b.dataset.ride]]);
+  const [, gun, about] = tx.vehicles[ride.id]; $('rideInfo').innerHTML = `<b>${gun}</b> ${about}`;
+}
 function previewSkin(el, k) {
-  const q = dpr * 1.25; el.width = 130 * dpr; el.height = 96 * dpr;
-  const c = el.getContext('2d'); c.translate(el.width / 2 + (k.jet ? 0 : -6 * dpr), el.height / 2); c.scale(q, q); c.lineJoin = 'round';
+  const q = dpr * 1.25, air = VEHICLES[k.vehicle].air; el.width = 130 * dpr; el.height = 96 * dpr;
+  const c = el.getContext('2d'); c.translate(el.width / 2 + (air ? 0 : -6 * dpr), el.height / 2); c.scale(q, q); c.lineJoin = 'round';
   const glow = (color, blur) => { c.shadowColor = color || 'transparent'; c.shadowBlur = blur ? blur * q : 0; };
-  if (k.jet) { c.rotate(-Math.PI / 2 + .5); c.scale(.74, .74); paintJet(c, glow, 1, k); paintTurret(c, glow, 0, k); }
-  else { paintHull(c, glow, 0, k); paintBarrel(c, glow, 0, k); paintTurret(c, glow, 0, k); }
+  if (!air) { paintHull(c, glow, 0, k); paintBarrel(c, glow, 0, k); paintTurret(c, glow, 0, k); return; }
+  c.rotate(-Math.PI / 2 + .5); c.scale(.74, .74); AIRFRAMES[k.vehicle](c, glow, 1, k); paintBarrel(c, glow, 0, k); paintTurret(c, glow, 0, k); glow();
+  if (k.vehicle === 'heli') for (const [x, y, R] of COPTER_ROTOR) { c.strokeStyle = R > 20 ? '#e9fff0' : k.trim; c.lineWidth = 2; c.globalAlpha = .6; c.beginPath(); for (let i = 0; i < 4; i++) { const a = .4 + i / 4 * TAU; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } c.stroke(); }
 }
 function refocus(sel) { const b = document.querySelector(sel); (b && !b.disabled ? b : $('hangar')).focus({ preventScroll:true }); }
+// Scrap first, then coins. `armed` remembers the one purchase that was told it would use coins; the second press goes through.
+let armed = null;
+function pay(cost, key) {
+  const extra = Math.max(0, cost - bank); if (extra > coins) return false;
+  if (extra && armed !== key) { armed = key; return false; }
+  armed = null; bank -= cost - extra; coins -= extra; return true;
+}
 function buy(id) {
-  const q = PARTS.find(x => x.id === id), cost = q && partCost(q, parts[id]);
-  if (!q || state !== 'hangar' || bank < cost) return;
-  const mk = mkOf(parts[id], PART_MAX);
-  bank -= cost; parts[id]++; saveProgress(); sfx.unlock(); sfx.play('buy');
-  if (mkOf(parts[id], PART_MAX) > mk) { stats.overclocks++; checkMilestones(); }
+  const q = PART[id]; if (!q || state !== 'hangar' || !ride.parts.includes(id)) return;
+  const mk = mkOf(parts[id], PART_MAX), paid = pay(partCost(q, parts[id]), id);
+  if (paid) {
+    parts[id]++; saveProgress(); sfx.unlock(); sfx.play('buy');
+    if (mkOf(parts[id], PART_MAX) > mk) { stats.overclocks++; checkMilestones(); }
+  }
   openHangar('parts'); refocus(`#shop [data-part="${id}"]`); // keep keyboard focus on the same part
 }
-function equip(k) { skin = k; saveProgress(); buildSprites(); sfx.unlock(); sfx.play('buy'); if (state === 'hangar') { openHangar('skins'); refocus('#hangar'); } }
+function equip(k) {
+  skin = k; ride = VEHICLES[k.vehicle]; worn[k.vehicle] = k.id; armed = null; saveProgress(); buildSprites(); sfx.unlock(); sfx.play('buy');
+  if (state === 'hangar') { openHangar(); refocus('#hangar'); }
+}
 function unlockSkin(k) { owned.add(k.id); equip(k); sfx.play('unlock'); checkMilestones(); }
 function pickSkin(id) {
-  const k = SKINS.find(x => x.id === id); if (!k || state !== 'hangar' || k === skin) return;
+  const k = SKIN[id]; if (!k || state !== 'hangar' || k === skin) return;
   if (owned.has(id)) equip(k);
   else if (k.ad) AdManager.showRewarded('unlock_' + id, () => unlockSkin(k));
-  else if (bank >= k.price) { bank -= k.price; unlockSkin(k); }
+  else if (pay(k.price, id)) unlockSkin(k); else { openHangar('skins'); refocus(`#skins [data-skin="${id}"]:is(button)`); }
 }
+function pickVehicle(id) { if (state === 'hangar' && Object.hasOwn(VEHICLES, id) && id !== ride.id) { equip(SKIN[worn[id]]); refocus(`#fleet [data-ride="${id}"]`); } }
+
+/* ---------- Coin store ----------
+   Everything about money goes through window.GooglePlayBridge. The coins are saved first and the purchase is finished after that,
+   so closing the game at the worst moment delays coins but never loses them, and the token list never pays one purchase twice. */
+const Bridge = window.GooglePlayBridge, prices = {};
+let packBusy = null, storeState = '';
+function showStore() {
+  $('storeTest').hidden = Bridge.mode !== 'mock';
+  $('packs').innerHTML = PACKS.map(q => `<div class="pack">${icon(COIN_ICON)}<strong>${q.coins}</strong><small>${tx.coinWord}</small><button type="button" data-pack="${q.id}" aria-label="${tx.sayPack(q.coins, esc(prices[q.id] || ''))}"${packBusy || Bridge.mode === 'none' ? ' disabled' : ''}>${packBusy === q.id ? tx.packWait : esc(prices[q.id] || tx.packBuy)}</button></div>`).join('');
+  $('storeNote').textContent = Bridge.mode === 'none' ? tx.packStates.unavailable : tx.packStates[storeState] || ''; renderAccount();
+}
+const refreshStore = () => { if (state === 'hangar' && hangarTab === 'store') openHangar('store'); };
+async function loadPrices() { const r = await Bridge.products(PACKS.map(q => q.id)); if (r.status === 'ok' && Array.isArray(r.products)) for (const q of r.products) if (typeof q?.price === 'string') prices[q.productId] = q.price; refreshStore(); }
+async function buyPack(id) {
+  if (packBusy || state !== 'hangar') return;
+  packBusy = id; storeState = ''; sfx.unlock(); refreshStore();
+  const r = await Bridge.purchasePack(id); packBusy = null;
+  if (r.status === 'purchased') { storeState = grantPack(r) ? '' : 'error'; } else storeState = Object.hasOwn(tx.packStates, r.status) ? r.status : 'error';
+  refreshStore();
+}
+function grantPack(r) { // true once the coins are safely in the save
+  const pack = PACKS.find(q => q.id === r?.productId), token = r?.token; if (!pack || typeof token !== 'string' || !token) return false;
+  if (!orders.includes(token)) {
+    orders.push(token); orders = orders.slice(-MAX_ORDERS); coins = Math.min(MAX_COINS, coins + pack.coins); saveProgress(); sfx.play('unlock');
+    const test = Bridge.mode === 'mock'; notify(() => [tx.packGot(pack.coins), test ? tx.packTest : '']); refreshStore();
+  }
+  if (readOrders(readJson('orders')).includes(token)) Bridge.finishPurchase(token); // left open if this browser could not save it
+  return true;
+}
+async function claimPurchases() { const r = await Bridge.unfinishedPurchases(); if (r.status === 'ok' && Array.isArray(r.purchases)) r.purchases.forEach(grantPack); }
+
+/* ---------- Account and online save ----------
+   Signed in, the save goes online after every change. `synced` is what both sides last agreed on: if only one side has changed since, that side
+   is the newer one. If both have, nothing is overwritten on either side until the player chooses. */
+let account = null, cloud = null, accBusy = false, accState = '', syncTimer = 0; // cloud: the online save that differs from this one
+const progressKey = d => JSON.stringify([d.scrap, d.coins || 0, d.bestWave, Math.floor(d.best), PARTS.map(q => d.hangar[q.id] || 0), SKINS.filter(k => !isFree(k) && d.skins.owned.includes(k.id)).map(k => k.id), STATS.map(k => d.milestones.stats?.[k] || 0)]);
+const untouched = () => !bank && !coins && !best && !bestWave && !stats.kills && PARTS.every(q => !parts[q.id]);
+function renderAccount() {
+  const none = Bridge.mode === 'none', off = accBusy || none ? ' disabled' : '', note = Bridge.mode === 'mock' ? `<p>${tx.accTest}</p>` : '';
+  const html = !account ? `<button type="button" data-acc="in"${off}>${accBusy ? tx.packWait : tx.signIn}</button><p>${none ? tx.accNone : tx.accStates[accState] || tx.accWhy}</p>${note}`
+    : `<p>${tx.signedIn} <b><bdi>${esc(account.name || account.id)}</bdi></b></p>` + (cloud ? `<p>${cloud.save ? tx.cloudDiffers(whole(cloud.save.scrap, 1e12), whole(cloud.save.bestWave, 1e6)) : tx.cloudBad}</p>${cloud.save ? `<button type="button" data-acc="load"${off}>${tx.cloudLoad}</button>` : ''}<button type="button" data-acc="keep"${off}>${tx.cloudKeep}</button>`
+      : `<p>${tx.accStates[accState] || ''}</p>`) + `<button type="button" data-acc="out"${off}>${tx.signOut}</button>${note}`;
+  for (const el of document.querySelectorAll('.account')) if (el.innerHTML !== html) el.innerHTML = html;
+}
+const agree = () => store.set('synced', JSON.stringify([account.id, progressKey(progress())]));
+async function meetCloud() { // compares the two saves after signing in, and on every start
+  const r = await Bridge.loadProgress(); if (!account) return;
+  if (r.status !== 'ok') { accState = 'offline'; return; }
+  if (!r.text) { cloud = null; await pushCloud(); return; }
+  const { save } = parseSave(String(r.text)); accState = 'saved';
+  const mine = progressKey(progress()), theirs = save && progressKey(save), [id, last] = [].concat(readJson('synced')), known = id === account.id ? last : null;
+  if (theirs === mine) { cloud = null; agree(); return; }
+  if (save && theirs === known) { cloud = null; await pushCloud(); return; } // only this device moved on
+  if (save && (mine === known || untouched()) && state !== 'play' && state !== 'paused' && state !== 'dying' && state !== 'levelup') { cloud = null; applySave(save); agree(); return; } // only the online one did, or this device is new
+  cloud = { text:String(r.text), save }; notify(() => [tx.cloudFound, tx.cloudWhere]);
+}
+async function pushCloud() {
+  clearTimeout(syncTimer); syncTimer = 0; if (!account || cloud) return;
+  const key = JSON.stringify([account.id, progressKey(progress())]), r = await Bridge.saveProgress(saveText());
+  if (r.status === 'ok') store.set('synced', key); accState = r.status === 'ok' ? 'saved' : 'offline'; renderAccount();
+}
+function syncSoon() { if (account && !cloud && !accBusy) { clearTimeout(syncTimer); syncTimer = setTimeout(pushCloud, 1500); } }
+async function accountDo(what) {
+  if (accBusy) return;
+  if (what === 'load') { if (!cloud?.save) return; const text = cloud.text; openPanel('import'); $('saveText').value = text; checkImport(); return; } // the import screen shows both saves and asks once more
+  accBusy = true; renderAccount();
+  try {
+    if (what === 'in') {
+      const r = await Bridge.signInWithGoogle();
+      if (r.status === 'ok' && r.user?.id) { account = { id:String(r.user.id), name:String(r.user.name || '') }; accState = ''; await meetCloud(); } else accState = r.status === 'cancelled' ? '' : 'failed';
+    } else if (what === 'out') { await pushCloud(); await Bridge.signOut(); account = cloud = null; accState = ''; }
+    else if (what === 'keep') { cloud = null; await pushCloud(); }
+  } finally { accBusy = false; renderAccount(); }
+}
+async function resumeAccount() { const r = await Bridge.currentUser(); if (r.status === 'ok' && r.user?.id) { account = { id:String(r.user.id), name:String(r.user.name || '') }; await meetCloud(); } renderAccount(); }
 // Extra life: back on the same spot with room to breathe
 function revive() {
   if (state !== 'over' || revivesLeft <= 0) return;
   const p = player; revivesLeft--;
+  recalc(); p.form = p.morphTo = 'tank'; p.morphT = p.air = p.burst = 0; // the Hangar may have been visited in between, even for another vehicle
   p.hp = Math.ceil(p.maxHp * .6); p.inv = 3; p.flash = p.vx = p.vy = p.dashT = 0;
   clearHazards(); p.camp = { x:p.x, y:p.y, t:0, stage:0, next:0, count:0, dir:null };
   for (const e of enemies) {
@@ -1854,6 +2278,7 @@ addEventListener('keydown', e => {
   }
   else if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && state === 'play') { e.preventDefault(); dash(); }
   else if (e.code === 'KeyE' && state === 'play') morph();
+  else if (e.code === 'KeyQ' && state === 'play') selfDestruct();
   else if (e.code === 'KeyM') sfx.toggle();
   else if (e.code === 'Escape' && state === 'hangar') setState(hangarFrom);
   else if (e.code === 'KeyP' || e.code === 'Escape') state === 'paused' ? resume() : pause();
@@ -1907,7 +2332,7 @@ function onPress(box, act) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 addEventListener('blur', () => { clearInput(); pause(); });
-function leavePage() { clearInput(); pause(); sfx.sleep(); flush(); }
+function leavePage() { clearInput(); pause(); sfx.sleep(); flush(); pushCloud(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) leavePage(); else sfx.wake(); });
 addEventListener('pageshow', e => { if (e.persisted) sfx.wake(); }); // brought back from the browser's page cache
 const resizeSoon = () => { resizeDue = true; }; // handled once at the start of the next frame, however many events arrive
@@ -1917,13 +2342,18 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', resizeSoo
 addEventListener('pagehide', leavePage);
 $('play').onclick = $('again').onclick = $('deploy').onclick = start;
 for (const b of document.querySelectorAll('.toHangar')) b.onclick = () => openHangar('parts');
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) openHangar(b.dataset.tab); };
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { armed = null; openHangar(b.dataset.tab); } };
+$('fleet').onclick = e => { const b = e.target.closest('button'); if (b) pickVehicle(b.dataset.ride); };
+$('packs').onclick = e => { const b = e.target.closest('button'); if (b) buyPack(b.dataset.pack); };
+for (const el of document.querySelectorAll('.account')) el.onclick = e => { const b = e.target.closest('button'); if (b) accountDo(b.dataset.acc); };
 $('skins').onclick = e => { const b = e.target.closest('button'); if (b) pickSkin(b.dataset.skin); };
 $('revive').onclick = () => AdManager.showRewarded('extra_life', revive);
 $('dash').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); dash(); });
 $('dash').onclick = e => { if (!e.detail) dash(); }; // keyboard or assistive click
 $('morph').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); morph(); });
 $('morph').onclick = e => { if (!e.detail) morph(); };
+$('nova').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); selfDestruct(); });
+$('nova').onclick = e => { if (!e.detail) selfDestruct(); };
 for (const b of document.querySelectorAll('.toSettings')) b.onclick = () => openPanel('settings');
 for (const b of document.querySelectorAll('.resetLayout')) b.onclick = () => { settings.layout = 'default'; settings.pos = { portrait:{}, landscape:{} }; saveSettings(); showSettings(); layout(); };
 $('setDone').onclick = () => openPanel(null);
@@ -1964,7 +2394,7 @@ onPress($('cards'), b => choose([...$('cards').children].indexOf(b)));
 
 /* ---------- HUD layout ---------- */
 // Everything here is in screen pixels. l, t, r and b are the safe-area insets; shift moves the camera so the tank sits in the middle of the clear part.
-const HUD = { l:0, t:0, r:0, b:0, bar:0, shift:0, stick:[0, 0], dash:null, tools:null, morph:null };
+const HUD = { l:0, t:0, r:0, b:0, bar:0, shift:0, stick:[0, 0], dash:null, tools:null, morph:null, nova:null };
 let panel = null, drag = null;
 const facing = () => vw > vh ? 'landscape' : 'portrait';
 const overlaps = (a, b, gap = 6) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
@@ -2013,11 +2443,13 @@ function layout() {
   const M = small ? 56 : 66, q = HUD.dash; // above Dash, or the nearest free place to that
   const above = mine.morph ? null : freeSpot(q.x + (q.w - M) / 2, q.y - M - 12, M, M, [...taken, HUD.tools, q]);
   HUD.morph = above || spot('morph', M, M, 0, 0, [...taken, HUD.tools, q]);
+  const N = small ? 56 : 64, busy = [...taken, HUD.tools, q, HUD.morph]; // Self-Destruct sits on the inner side of Dodge
+  HUD.nova = mine.nova ? spot('nova', N, N, 0, 0, busy) : freeSpot(left ? q.x - N - 12 : q.x + q.w + 12, q.y + (q.h - N) / 2 + 6, N, N, busy);
   // On menus the cluster goes home, so a dragged one never covers a menu button. While paused it stays put unless it is in the way.
   let at = HUD.tools;
   if (mine.tools && !panel && state !== 'play' && state !== 'dying')
     if (state !== 'paused' || [...document.querySelectorAll('#paused :is(h2,button)')].some(b => overlaps(at, rectOf(b)))) at = { x:homeX, y:Math.max(homeY, HUD.t + 16) };
-  place($('tools'), at); place($('dash'), HUD.dash); place($('morph'), HUD.morph);
+  place($('tools'), at); place($('dash'), HUD.dash); place($('morph'), HUD.morph); place($('nova'), HUD.nova);
 }
 
 // Settings and Customize open on top of whatever screen is showing. The run underneath is paused.
@@ -2056,9 +2488,10 @@ function downloadSave() {
 function checkImport() {
   const { save, error } = parseSave($('saveText').value); found = save || null;
   if (error) { saveNote(tx.importErr[error], 'bad'); return; }
-  saveNote([tx.importFound(whole(save.scrap, 1e12), whole(save.bestWave, 1e6), readDone(save.milestones).length), tx.importReplace(bank, topWave()), state === 'paused' ? tx.importRun : ''].join(' ').trim(), 'good');
+  saveNote([tx.importFound(whole(save.scrap, 1e12), whole(save.bestWave, 1e6), readDone(save.milestones).length), tx.importReplace(bank, topWave(), save.coins === undefined ? null : [coins, whole(save.coins, MAX_COINS)]), state === 'paused' ? tx.importRun : ''].join(' ').trim(), 'good');
 }
 function showSettings() {
+  renderAccount();
   for (const k in OPTIONS) document.querySelector(`[name=${k}][value=${settings[k]}]`).checked = true;
   $('qualityNote').textContent = tx.qualityNote(settings.quality, low);
   const left = onLeft(), fixed = settings.stick === 'fixed', here = tx[facing()], moved = Object.keys(settings.pos[facing()]).length, want = tx[settings.orient];
@@ -2069,9 +2502,9 @@ function showSettings() {
   $('custText').textContent = tx.dragHelp(here);
   $('rotate').lastChild.textContent = settings.orient === 'auto' ? '' : tx.rotate(want);
 }
-for (const id of ['tools', 'dash', 'morph']) {
+for (const id of ['tools', 'dash', 'morph', 'nova']) {
   const el = $(id), at = e => ({ ...HUD[id], x:e.clientX - vl - drag.ox, y:e.clientY - vt - drag.oy });
-  const others = () => [...reserved(), ...['tools', 'dash', 'morph'].filter(o => o !== id).map(o => HUD[o])];
+  const others = () => [...reserved(), ...['tools', 'dash', 'morph', 'nova'].filter(o => o !== id).map(o => HUD[o])];
   el.addEventListener('pointerdown', e => {
     if (panel !== 'customize' || drag) return;
     e.preventDefault(); drag = { id, pointer:e.pointerId, ox:e.clientX - vl - HUD[id].x, oy:e.clientY - vt - HUD[id].y };
@@ -2112,20 +2545,30 @@ async function turnScreen() {
   } catch { if (me === turn) { lockRefused = true; await leave(); } } // do not flash in and out of full screen on every run
 }
 
-function dash() {
-  const p = player, n = p?.taken.dash; if (state !== 'play' || !n || p.dashCd > 0) return;
+/* ---------- Dodge and Self-Destruct ---------- */
+function dash() { // the dodge: every vehicle has it from the first second
+  const p = player; if (state !== 'play' || p.dashCd > 0) return;
   let [x, y] = moveInput(); const d = Math.hypot(x, y);
   if (d < .1) { x = Math.cos(p.hull); y = Math.sin(p.hull); } else { x /= d; y /= d; }
-  p.dashX = x; p.dashY = y; p.dashT = .19; p.dashCd = F.dash(n).every; p.dashId++; sfx.play('dash');
+  p.dashX = x; p.dashY = y; p.dashT = .19; p.dashCd = DODGE.every; p.dashId++; sfx.play('dash');
   ring(p.x, p.y, DASH_WAVE, .3, '#5fe3ff', 5); // the shockwave: missiles inside it are knocked out all along the dash
 }
+// Self-Destruct: pays with your own armor for a wave that clears the sky around you. The price is a share of max HP and always leaves 1 HP,
+// so it can never end the run by itself. It gives no protection, so what survives it can.
+function selfDestruct() {
+  const p = player; if (state !== 'play' || !p.nova || p.novaCd > 0) return;
+  const s = F.nova(p.nova), left = Math.max(Math.min(1, p.hp), p.hp - p.maxHp * s.cost), paid = Math.ceil(p.hp) - Math.ceil(left), to = Math.min(460, s.radius * Math.sqrt(p.area));
+  p.hp = left; p.novaCd = s.every; if (paid > 0) floatText(p.x, p.y - 26, paid, '#ff6b83', 22, '-');
+  pulses.push({ x:p.x, y:p.y, r:0, to, dmg:p.damage * s.dmg * p.areaDmg, stun:.9, nova:true });
+  ring(p.x, p.y, to, .5, '#ffb13d', 14); ring(p.x, p.y, to * .7, .4, '#fff1c9', 7); explode(p.x, p.y, '#ffb13d', 60, 620, 6); explode(p.x, p.y, '#7dfcff', 24, 420, 4); shake(.85); sfx.play('nova');
+}
 /* ---------- Transform and anti-camping ----------
-   Tank to drone: a short change in which you are slower, six seconds in the air, the same change back, then the cooldown.
+   Tank or jet to drone: a short change in which you are slower, six seconds in the air, the same change back, then the cooldown.
    Neither form and neither change makes you untouchable: the hitbox stays where the machine is, and a drone takes more damage. */
-const flying = () => skin.jet || player.form === 'drone';
+const flying = () => ride.air || player.form === 'drone';
 function morph() {
-  const p = player; if (state !== 'play' || p.morphT > 0 || p.form === 'tank' && p.morphCd > 0) return;
-  p.morphTo = p.form === 'tank' ? 'drone' : 'tank'; p.morphT = MORPH.tell; sfx.play('morph'); ring(p.x, p.y, 70, MORPH.tell, skin.trim, 4);
+  const p = player; if (state !== 'play' || !ride.morph || p.morphT > 0 || p.form === 'tank' && p.morphCd > 0) return;
+  p.morphTo = p.form === 'tank' ? 'drone' : 'tank'; p.morphT = p.morphTell; sfx.play('morph'); ring(p.x, p.y, 70, p.morphTell, skin.trim, 4);
 }
 function stepMorph(dt) {
   const p = player;
@@ -2133,7 +2576,7 @@ function stepMorph(dt) {
     if ((p.morphT -= dt) > 0) return;
     p.morphT = 0; p.form = p.morphTo; p.groundT = 0;
     if (p.form === 'drone') { p.air = MORPH.air; return; }
-    p.morphCd = MORPH.cd; const q = !skin.jet && rockAt(p.x, p.y, p.r); if (q) hitRock(q, 99); // touching down breaks what is underneath
+    p.morphCd = p.morphEvery; const q = !ride.air && rockAt(p.x, p.y, p.r); if (q) hitRock(q, 99); // touching down breaks what is underneath
     ring(p.x, p.y, 105, .35, skin.trim, 6); hitArea(p.x, p.y, 105, p.damage * 2, 'blast'); sfx.play('boom'); shake(.25);
   } else if (p.form === 'drone') { if ((p.air -= dt) <= 0) morph(); }
   else p.morphCd = Math.max(0, p.morphCd - dt);
@@ -2200,11 +2643,11 @@ function checkNumbers() {
   const p = player, num = Number.isFinite;
   if (!num(p.x) || !num(p.y)) { p.x = num(cam.x) ? cam.x : 0; p.y = num(cam.y) ? cam.y : 0; }
   if (!num(cam.x) || !num(cam.y)) { cam.x = p.x; cam.y = p.y; }
-  for (const k of ['vx', 'vy', 'xp', 'inv', 'fireCd', 'empCd', 'missileCd', 'auraCd', 'pulseCd', 'plateCd', 'dashCd', 'dashT', 'morphCd', 'morphT', 'air', 'recoil', 'bank', 'hull', 'turret', 'aim', 'driven', 'mineCd', 'railCd', 'flameCd', 'strikeCd', 'escortCd', 'escortA', 'flameT', 'flameA', 'still', 'stingCd']) if (!num(p[k])) p[k] = 0;
+  for (const k of ['vx', 'vy', 'xp', 'inv', 'fireCd', 'empCd', 'missileCd', 'auraCd', 'pulseCd', 'plateCd', 'dashCd', 'dashT', 'novaCd', 'burst', 'burstCd', 'burstDmg', 'morphCd', 'morphT', 'air', 'recoil', 'bank', 'hull', 'turret', 'aim', 'driven', 'mineCd', 'railCd', 'flameCd', 'strikeCd', 'escortCd', 'escortA', 'flameT', 'flameA', 'still', 'stingCd']) if (!num(p[k])) p[k] = 0;
   if (!num(p.hp)) p.hp = p.maxHp;
   const c = p.camp; if (!num(c.x + c.y + c.t + c.next)) { c.x = p.x; c.y = p.y; c.t = c.next = c.stage = 0; }
   p.inv = Math.min(p.inv, MAX_INV); if (p.driven > 1e6) { p.driven = 0; p.lastTread = 0; }
-  if (!num(bank)) bank = 0; if (!num(runScrap)) runScrap = 0; if (!num(scrapPart)) scrapPart = 0;
+  if (!num(bank)) bank = 0; if (!num(coins)) coins = 0; if (!num(runScrap)) runScrap = 0; if (!num(scrapPart)) scrapPart = 0;
   kills = Math.min(kills, MAX_TOTAL); for (const k of STATS) stats[k] = num(stats[k]) ? Math.min(stats[k], MAX_TOTAL) : 0;
   const sound = e => num(e.x + e.y + e.hp + e.kx + e.ky); if (enemies.every(sound)) return;
   const lost = boss && !sound(boss); enemies = enemies.filter(sound); if (lost) { boss = null; clearHazards(); startWave(wave + 1); }
@@ -2309,7 +2752,7 @@ function startWave(n) {
   if (added) for (let i = n < BOSS_EVERY ? 1 : 0; i < 2; i++) spawnEnemy(added); // one at first, two later
   const news = () => added ? tx.fresh(tx[added], tx.tips[added]) : opens ? (s - 1) % LOOP_SECTORS === 0 ? tx.loop(loopOf(n)) : tx.sectorNote : '';
   if (opens || added) { toast(() => [opens ? tx.sector(s) : tx.wave(n), news(), below()], 3.4); return; }
-  if (n === 1) { toast(() => [tx.wave(1), tx.morphTip(MORPH.air, MORPH.cd)], 3.4); return; }
+  if (n === 1) { toast(() => [tx.wave(1), ride.morph ? tx.morphTip(MORPH.air, n1(player.morphEvery)) : tx.dodgeTip], 3.4); return; }
   toast(() => !m ? [tx.wave(n), below()] : bossId ? [tx.bossWave(n, tx.bosses[bossId]), tx.muts[m.id][1], below()] : [tx.mutWave(n, tx.muts[m.id][0]), tx.muts[m.id][1], below()], m ? 3.4 : 2);
 }
 function drawMutator() { // every one comes up before any repeats, and never the same one twice in a row
@@ -2706,12 +3149,47 @@ function showResult() {
   $('revive').hidden = revivesLeft <= 0; $('revive').lastChild.textContent = tx.revivesLeft(revivesLeft);
 }
 
-function shell(a, dmg, aimed) {
+/* ---------- Vehicle weapons ----------
+   One entry for each vehicle's main weapon. fire() picks the target and the moment; the entry decides what leaves the muzzle.
+   rate: volleys a second before upgrades (the tank's comes from its Auto-Loader). range: how far it looks for a target. v: shot speed
+   compared with a tank shell. Damage and shell count come from the same cards for all four, so every card helps every vehicle. */
+const PULSES = 3;
+const GUNS = {
+  cannon:  { id:'cannon', muzzle:MUZZLE, range:() => RANGE, v:1, sound:'shoot',
+    fire(p, dmg) { for (let i = 0; i < p.shots; i++) shell(p.aim + (i - (p.shots - 1) / 2) * Math.min(.13, .7 / p.shots), dmg, true); } },
+  // Two barrels, three quick pulses, then a pause. stepBurst() fires the pulses.
+  twin:    { id:'twin', rate:1.5, muzzle:32, range:() => RANGE, v:1.65, sound:null,
+    fire(p, dmg) { p.burst = PULSES; p.burstCd = 0; p.burstDmg = dmg * 1.9 / PULSES; } },
+  // A spread of unguided rockets. Each hits what it touches and everything beside it, so crowds suffer most.
+  rockets: { id:'rockets', rate:1.05, muzzle:28, range:() => 345, v:.95, sound:'launch',
+    fire(p, dmg) {
+      const n = Math.min(9, 2 + Math.floor(Math.min(parts.hpods, 12) / 3) + p.shots - 1), each = dmg * 2.35 * stat('hpods') / 100 * p.shots / n;
+      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * Math.min(.1, .55 / n), each * .5, true, { type:'pod', v:p.shotV * rnd(.94, 1.06), blast:Math.min(150, 50 * p.area), boom:each * .5 * p.areaDmg });
+    } },
+  // Slow, far-reaching and guided: each one turns after its own target
+  guided:  { id:'guided', rate:.95, muzzle:24, range:() => stat('sseek'), v:.95, sound:'glide',
+    fire(p, dmg, target) {
+      const n = Math.min(6, p.shots), each = dmg * 2.6 * p.shots / n, used = new Set([target]);
+      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * .3, each * .45, true, { type:'glide', v:p.shotV * .55, top:p.shotV, turn:6 * stat('sseek') / 500, target:i ? missileTarget(i % 2 > 0, used) : target, blast:Math.min(160, 54 * p.area), boom:each * .55 * p.areaDmg });
+    } }
+};
+function shell(a, dmg, aimed, extra) {
   if (bullets.length >= MAX_SHELLS) return;
-  const p = player, dx = Math.cos(a), dy = Math.sin(a);
-  bullets.push({ x:p.x + dx * 20, y:p.y + dy * 20, dx, dy, gone:20, reach:20 + p.range * 1.2, dmg, pierce:p.pierce.count, bounce:p.rico.count, seen:[],
-    mx:aimed ? (Math.cos(p.aim) - dx) * MUZZLE : 0, my:aimed ? (Math.sin(p.aim) - dy) * MUZZLE : 0, aimed }); // drawn from the barrel tip
+  const p = player, dx = Math.cos(a), dy = Math.sin(a), mz = GUNS[ride.gun].muzzle, off = extra?.off || 0;
+  bullets.push({ x:p.x + dx * 20 - dy * off, y:p.y + dy * 20 + dx * off, dx, dy, gone:20, reach:20 + p.range * (extra?.top ? 1.6 : 1.2), dmg, pierce:p.pierce.count, bounce:p.rico.count, seen:[], mz,
+    mx:aimed ? (Math.cos(p.aim) - dx) * mz : 0, my:aimed ? (Math.sin(p.aim) - dy) * mz : 0, aimed, ...extra }); // drawn from the barrel tip
 }
+function stepBurst(dt) {
+  const p = player; if (p.burst <= 0 || (p.burstCd -= dt) > 0) return;
+  p.burst--; p.burstCd = Math.min(.075, .7 / p.rate / PULSES); p.recoil = .75; p.turret = p.aim; sfx.play('pulse');
+  const n = Math.min(8, 1 + p.shots), each = p.burstDmg * p.shots / n;
+  for (let i = 0; i < n; i++) shell(p.aim + (n > 2 ? (i - (n - 1) / 2) * Math.min(.075, .42 / n) : 0), each, true, { type:'laser', v:Math.min(1500, p.shotV), off:i % 2 ? 6 : -6 });
+}
+function steer(b, dt) {
+  b.v = Math.min(b.top, b.v + 900 * dt); if (!b.target || b.target.dead || b.seen.includes(b.target)) b.target = nearestTo(b.x, b.y, 340, b.seen);
+  if (b.target) { const a = Math.atan2(b.dy, b.dx), off = Math.atan2(b.target.y - b.y, b.target.x - b.x) - a, to = a + clamp(Math.atan2(Math.sin(off), Math.cos(off)), -b.turn * dt, b.turn * dt); b.dx = Math.cos(to); b.dy = Math.sin(to); }
+}
+function detonate(b) { explode(b.x, b.y, '#ffb547', 7, 200, 5); ring(b.x, b.y, b.blast, .22, '#ffcf70', 3.5); sfx.play('blast'); hitArea(b.x, b.y, b.blast, b.boom, 'blast'); }
 function fire() {
   const p = player; let target = null, bestD = p.range * p.range;
   for (const e of enemies) {
@@ -2730,13 +3208,14 @@ function fire() {
   if (p.fireCd > 0) return;
   p.fireCd = Math.max(p.fireCd, -.05) + 1 / p.rate; p.recoil = 1; p.turret = p.aim;
   const dmg = p.damage * p.shellDmg * (p.form === 'drone' ? MORPH.dmg : 1);
-  for (let i = 0; i < p.shots; i++) shell(p.aim + (i - (p.shots - 1) / 2) * Math.min(.13, .7 / p.shots), dmg, true);
+  const gun = GUNS[ride.gun]; gun.fire(p, dmg, missile ? null : target);
   for (let i = 0; i < p.side.guns; i++) shell(p.aim + [Math.PI / 2, -Math.PI / 2, 2.62, -2.62][i], dmg * p.side.dmg, false);
-  sfx.play('shoot');
+  if (gun.sound) sfx.play(gun.sound);
 }
 function leadAngle(m) { // where a shell fired now meets the missile
   const x = m.x - player.x, y = m.y - player.y, vx = Math.cos(m.a) * m.v, vy = Math.sin(m.a) * m.v;
-  const a = m.v * m.v - player.shellSpeed ** 2, b = 2 * (x * vx + y * vy), t = (-b - Math.sqrt(b * b - 4 * a * (x * x + y * y))) / (2 * a); // shells are always the faster ones
+  const a = m.v * m.v - player.shotV ** 2, b = 2 * (x * vx + y * vy), t = (-b - Math.sqrt(b * b - 4 * a * (x * x + y * y))) / (2 * a);
+  if (!(t > 0)) return Math.atan2(y, x); // a slow shot may never catch a late, fast missile
   return Math.atan2(y + vy * t, x + vx * t);
 }
 // A shell connecting: crit, chill, arcs and bomblets. Only shells can set these off, so they never chain into themselves.
@@ -2813,7 +3292,8 @@ function stepSkills(dt) {
       const dx = e.x - q.x, dy = e.y - q.y, d = Math.hypot(dx, dy) || 1;
       if (d - e.r * .7 > Math.min(q.r, q.to)) continue;
       e.pulse = q; if (e !== boss) { e.stun = q.stun; e.aimT = e.tell = 0; if (e.kind === 'heli') { e.mode = 'cruise'; e.cd = Math.max(e.cd, 1); } } // the boss is too heavy to stun
-      hitEnemy(e, q.dmg, dx / d, dy / d, 'shock');
+      // Self-Destruct brings down any aircraft in its inner four fifths. Ground vehicles, bosses and the far edge take the plain damage.
+      hitEnemy(e, q.nova && e !== boss && (DRONES.has(e.kind) || e.k.air) && d < q.to * .8 ? Math.max(q.dmg, e.hp * 1.1) : q.dmg, dx / d, dy / d, 'shock');
     }
   }
   for (const q of pulses) interceptNear(q.x, q.y, Math.min(q.r, q.to));
@@ -2989,7 +3469,7 @@ function step(dt) {
   if (more && (extraCd -= dt) <= 0) { extraCd = more.every; if (enemies.filter(e => e.kind === more.kind).length < more.cap(wave)) spawnEnemy(more.kind); }
 
   p.inv = Math.max(0, p.inv - dt); p.flash = Math.max(0, p.flash - dt); p.recoil = Math.max(0, p.recoil - dt * 9);
-  p.dashCd = Math.max(0, p.dashCd - dt); p.plateCd = Math.max(0, p.plateCd - dt);
+  p.dashCd = Math.max(0, p.dashCd - dt); p.novaCd = Math.max(0, p.novaCd - dt); p.plateCd = Math.max(0, p.plateCd - dt);
   if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
   if ((p.groundT -= dt) <= 0) { p.groundT = .12; p.ground = flying() ? 1 : groundSpeed(p.x, p.y); } // aircraft ignore the ground
   stepMorph(dt); let rolling = false;
@@ -2999,11 +3479,11 @@ function step(dt) {
     if (p.dashT <= 0) ring(p.x, p.y, DASH_WAVE, .3, '#5fe3ff', 5);
     eachNear(p.x, p.y, e => {
       const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1;
-      if (!e.dead && e.ram !== p.dashId && d < e.r + p.r + 10) { e.ram = p.dashId; hitEnemy(e, p.damage * F.dash(p.taken.dash).dmg, dx / d, dy / d, 'blast'); }
+      if (!e.dead && e.ram !== p.dashId && d < e.r + p.r + 10) { e.ram = p.dashId; hitEnemy(e, p.damage * DODGE.dmg, dx / d, dy / d, 'blast'); }
       return false;
     });
   } else {
-    const steer = moveInput(), [mx, my] = drift(...steer), ease = 1 - Math.exp(-dt * 18), v = p.speed * p.ground * (p.morphT > 0 ? .55 : p.form === 'drone' ? MORPH.speed : 1); rolling = p.camp.dir !== null;
+    const steer = moveInput(), [mx, my] = drift(...steer), ease = 1 - Math.exp(-dt * (p.form === 'drone' ? 18 : p.turn)), v = p.speed * p.ground * (p.morphT > 0 ? .55 : p.form === 'drone' ? MORPH.speed : 1); rolling = p.camp.dir !== null;
     stepAmbush(dt, Math.hypot(...steer) < CAMP.drift);
     p.vx += (mx * v - p.vx) * ease; p.vy += (my * v - p.vy) * ease;
   }
@@ -3085,10 +3565,11 @@ function step(dt) {
   if (stepHazards(dt)) return;
 
   // Weapon
-  p.fireCd -= dt; fire();
+  p.fireCd -= dt; fire(); stepBurst(dt);
   n = 0;
   for (const b of bullets) {
-    const go = p.shellSpeed * dt; b.x += b.dx * go; b.y += b.dy * go; b.gone += go;
+    if (b.top) { steer(b, dt); if (!low && particles.length < MAX_PARTICLES * .7) particles.push({ x:b.x - b.dx * 14, y:b.y - b.dy * 14, vx:0, vy:0, life:.2, max:.2, size:4, color:'#7dfcff' }); }
+    const go = (b.v || p.shellSpeed) * dt; let lit = false; b.x += b.dx * go; b.y += b.dy * go; b.gone += go;
     let gone = b.gone >= b.reach;
     if (!gone) { const q = rockAt(b.x, b.y, 3); if (q) { hitRock(q, 1); gone = true; } }
     if (!gone) for (const m of rockets) {
@@ -3098,7 +3579,7 @@ function step(dt) {
     }
     if (!gone) eachNear(b.x, b.y, e => {
       if (e.dead || Math.hypot(e.x - b.x, e.y - b.y) > e.r + 6 || b.seen.includes(e)) return false;
-      shellHit(b, e); b.seen.push(e);
+      shellHit(b, e); b.seen.push(e); if (b.boom) { lit = true; detonate(b); }
       if (b.pierce > 0) { b.pierce--; return false; }
       const next = b.bounce > 0 && nearestTo(e.x, e.y, 230, b.seen);
       if (!next) return gone = true;
@@ -3106,7 +3587,7 @@ function step(dt) {
       b.bounce--; b.dx = dx / d; b.dy = dy / d; b.dmg *= p.rico.keep; b.mx = b.my = 0; b.reach = Math.max(b.reach, b.gone + 260);
       return true;
     });
-    if (!gone) bullets[n++] = b;
+    if (!gone) bullets[n++] = b; else if (b.boom && !lit) detonate(b);
   }
   bullets.length = n;
   stepSkills(dt);
@@ -3145,7 +3626,7 @@ function stepEffects(dt) {
     if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; if (p.form === 'tank') treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
   }
   if (speed <= 12) p.bank *= Math.exp(-dt * 6);
-  for (const t of treads) t.life -= dt * (skin.jet ? 3 : 1);
+  for (const t of treads) t.life -= dt * (ride.air ? 3 : 1);
   for (const q of bolts) q.t += dt;
   bolts = bolts.filter(q => q.t < .16);
   for (const q of beams) q.t += dt;
@@ -3202,8 +3683,9 @@ function choose(i) {
 
 /* ---------- Drawing ---------- */
 function drawTreads() { // oldest first, so equal fades are drawn together in one stroke
-  if (skin.jet) { // vapor trails from the wing tips instead of tracks
-    const [tx, ty] = JETS[skin.jet].tips; ctx.strokeStyle = skin.trim; ctx.lineWidth = 2.2;
+  if (!ride.trail) return;
+  if (ride.trail === 'tips') { // vapor trails from the wing tips instead of tracks
+    const [tx, ty] = WING_TIPS(skin); ctx.strokeStyle = skin.trim; ctx.lineWidth = 2.2;
     for (let i = 1; i < treads.length; i++) {
       const a = treads[i - 1], b = treads[i]; if (Math.hypot(a.x - b.x, a.y - b.y) > 60) continue;
       ctx.globalAlpha = Math.max(0, b.life / TREAD_LIFE) * .5; ctx.beginPath();
@@ -3245,8 +3727,9 @@ function boltRing(x, y, R, rough) {
 function drawPulses() {
   for (const q of pulses) {
     const R = Math.min(q.r, q.to), k = 1 - R / q.to;
-    ctx.globalAlpha = .1 + k * .12; ctx.fillStyle = C.emp; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.fill();
-    ctx.globalAlpha = .45 + k * .4; ctx.strokeStyle = C.emp; ctx.lineWidth = 5; boltRing(q.x, q.y, R, 9);
+    const col = q.nova ? '#ffb13d' : C.emp;
+    ctx.globalAlpha = .1 + k * .12; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, TAU); ctx.fill();
+    ctx.globalAlpha = .45 + k * .4; ctx.strokeStyle = col; ctx.lineWidth = q.nova ? 9 : 5; boltRing(q.x, q.y, R, 9);
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; boltRing(q.x, q.y, R, 13);
   }
   ctx.globalAlpha = 1; ctx.strokeStyle = '#d6efff'; ctx.lineWidth = 1.6; ctx.beginPath(); // arcs crawling over stunned machines
@@ -3270,7 +3753,7 @@ function drawAirShadows(alive) {
   const cast = (s, x, y, rot, alt) => { ctx.globalAlpha = .55 - alt * .2; stamp(s, x + 6 + 30 * alt, y + 9 + 44 * alt, rot, 1 - .18 * alt); };
   for (const e of enemies) if (e.kind === 'heli') cast(sprites.heliShade, e.x, e.y, e.rot, e.alt);
   if (boss?.k.air) cast(sprites[boss.id + 'Shade'], boss.x, boss.y, boss.rot, boss.mode === 'advance' ? .9 : .55);
-  if (alive && player.form === 'drone') cast(sprites.droneShade, player.x, player.y, player.hull, .5 * (player.morphT > 0 ? player.morphT / MORPH.tell : 1));
+  if (alive && player.form === 'drone') cast(sprites.droneShade, player.x, player.y, player.hull, .5 * (player.morphT > 0 ? player.morphT / player.morphTell : 1));
   ctx.globalAlpha = 1;
 }
 const DANGER = '#ff4d5e';
@@ -3462,12 +3945,12 @@ function drawPlayer() {
   const cos = Math.cos(p.turret), sin = Math.sin(p.turret), kick = p.recoil * p.recoil;
   const part = (name, x, y, rot, frame = 0) => stamp(hit ? sprites[name + 'Hit'] : sprites[name][frame], x, y, rot);
   ctx.globalAlpha = ghost ? .4 : 1;
-  const pop = p.morphT > 0 ? 1 - .3 * Math.sin((1 - p.morphT / MORPH.tell) * Math.PI) : 1, ending = p.form === 'drone' && p.air < 1.2 && p.morphT <= 0;
+  const pop = p.morphT > 0 ? 1 - .3 * Math.sin((1 - p.morphT / p.morphTell) * Math.PI) : 1, ending = p.form === 'drone' && p.air < 1.2 && p.morphT <= 0;
   if (p.form === 'drone') { // the ring empties as flight time runs out
     stamp(hit ? sprites.droneHit : sprites.drone[0], p.x, p.y, p.hull, pop); drawRotors(p.x, p.y, p.hull, [[17, -19], [17, 19], [-17, -19], [-17, 19]], 10, '#e9f2ff', pop);
     ctx.globalAlpha = ghost ? .4 : 1; ctx.strokeStyle = ending && Math.floor(clock * 8) % 2 ? DANGER : '#ffd447'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 43, -Math.PI / 2, -Math.PI / 2 + TAU * clamp(p.air / MORPH.air, 0, 1)); ctx.stroke();
-  } else if (p.morphT > 0 && !skin.jet) stamp(hit ? sprites.hullHit : sprites.hull[0], p.x, p.y, p.hull, pop);
-  else if (skin.jet) { // the airframe narrows and shears as it banks
+  } else if (p.morphT > 0 && !ride.air) stamp(hit ? sprites.hullHit : sprites.hull[0], p.x, p.y, p.hull, pop);
+  else if (ride.air) { // the airframe narrows and shears as it banks
     const s = hit ? sprites.hullHit : sprites.hull[calm.matches ? 0 : Math.floor(clock * 18) % 2], fly = (q, x, y) => {
       ctx.save(); ctx.translate(x, y); ctx.rotate(p.hull); ctx.transform(1, 0, p.bank * .22, 1 - Math.abs(p.bank) * .34, 0, 0);
       ctx.drawImage(q.el, -q.half, -q.half, q.half * 2, q.half * 2); ctx.restore();
@@ -3476,9 +3959,13 @@ function drawPlayer() {
   } else part('hull', p.x - cos * kick * 1.2, p.y - sin * kick * 1.2, p.hull, 3 - Math.floor(p.driven / LINK * 4) % 4);
   part('barrel', p.x - cos * kick * 7, p.y - sin * kick * 7, p.turret);
   part('turret', p.x - cos * kick * 2, p.y - sin * kick * 2, p.turret);
+  if (ride.id === 'heli') { // over everything, thin enough to see through
+    const c = Math.cos(p.hull), q = Math.sin(p.hull); for (const [x, y, R] of COPTER_ROTOR) drawRotor(p.x + x * c - y * q, p.y + x * q + y * c, R, R > 20 ? '#e9fff0' : skin.trim, R > 20 ? 4 : 3);
+    ctx.globalAlpha = ghost ? .4 : 1;
+  }
   if (p.recoil > .35) {
     ctx.globalAlpha = calm.matches ? .45 : Math.min(1, p.recoil * 1.2);
-    stamp(sprites.flash, p.x + cos * MUZZLE, p.y + sin * MUZZLE, p.turret, .55 + p.recoil * .5);
+    stamp(sprites.flash, p.x + cos * GUNS[ride.gun].muzzle, p.y + sin * GUNS[ride.gun].muzzle, p.turret, .55 + p.recoil * .5);
   }
   ctx.globalAlpha = 1;
 }
@@ -3496,7 +3983,7 @@ function draw() {
   const alive = state !== 'dying' && state !== 'over' && state !== 'hangar';
   if (alive && player.aura) drawAura(player);
   drawRocks(...box);
-  if (alive && skin.jet && player.form === 'tank' && !low) drawJetShadow(player);
+  if (alive && ride.air && player.form === 'tank' && !low) drawJetShadow(player);
   if (alive) drawCamp(player.camp);
   if (boss) drawBossWarning(boss);
   drawArsenal(player || {}, alive, seen);
@@ -3506,9 +3993,9 @@ function draw() {
   for (const c of chips) if (seen(c)) stamp(sprites.chip, c.x, c.y, c.rot);
   for (const air of [false, true]) for (const e of enemies) if (e.kind !== 'boss' && !e.dead && !e.k.air === !air && seen(e)) drawEnemy(e); // a boss destroyed in the same instant as the tank is still listed here
   for (const b of bullets) {
-    const gone = b.gone; if (b.aimed && gone < MUZZLE - 5) continue; // still inside the barrel
-    const k = clamp(1 - (gone - MUZZLE) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
-    stamp(sprites.tracer, b.x + b.mx * k, b.y + b.my * k, Math.atan2(b.dy, b.dx));
+    const gone = b.gone; if (b.aimed && gone < b.mz - 5) continue; // still inside the barrel
+    const k = clamp(1 - (gone - b.mz) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
+    stamp(sprites[b.type || 'tracer'], b.x + b.mx * k, b.y + b.my * k, Math.atan2(b.dy, b.dx));
   }
   for (const m of missiles) stamp(sprites.missile, m.x, m.y, m.a);
   ctx.fillStyle = '#ffd98a'; for (const b of bombs) ctx.fillRect(b.x - 3.5, b.y - 3.5, 7, 7);
@@ -3587,7 +4074,12 @@ function drawTitleField(hw, hh) {
 // The DOM is only touched when a shown value changes
 const shown = {}; let shownXp = 0;
 function put(key, value, fn) { if (shown[key] !== value) { shown[key] = value; fn(value); } }
-const DRONE_ICON = 'M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6', TANK_ICON = 'M5 9h14v11H5zM8 12h8v5H8zM12 12V2';
+const DRONE_ICON = 'M9 9h6v6H9zM9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4M2 5h6M16 5h6M2 19h6M16 19h6';
+// A round button whose ring fills while it charges. The number is the seconds left, or `idle` once it is ready.
+function charge(id, left, every, idle) {
+  put(id, Math.round((1 - left / every) * 60), v => { $(id).style.setProperty('--p', v / 60); $(id).classList.toggle('wait', v < 60); });
+  put(id + 'Text', left > 0 ? n1(Math.ceil(left * 10) / 10) : idle, v => $(id).lastChild.textContent = v);
+}
 function drawHud() {
   // The rotate hint stays on menus and leaves after a few seconds in play
   const turned = settings.orient === 'auto' || settings.orient === facing() || settings.orient === 'portrait' && !touch; // a monitor is landscape anyway
@@ -3597,11 +4089,13 @@ function drawHud() {
   put('kills', kills < 1e6 ? kills : short(kills), v => $('kills').textContent = v);
   put('wave', wave, v => $('wave').textContent = tx.place(sectorOf(v), v));
   put('scrap', runScrap < 1e6 ? runScrap : short(runScrap), v => $('scrap').textContent = v);
-  put('dashOn', !!p.taken.dash, v => $('dash').hidden = !v);
-  if (p.taken.dash) put('dash', Math.round(p.dashCd / F.dash(p.taken.dash).every * 50), v => $('dash').firstChild.style.transform = `scaleY(${v / 50})`);
+  charge('dash', p.dashCd, DODGE.every, '');
+  put('novaOn', p.nova > 0, v => $('nova').hidden = !v);
+  if (p.nova) { const s = F.nova(p.nova); charge('nova', p.novaCd, s.every, '−' + pct(s.cost)); }
+  put('morphOn', ride.morph, v => $('morph').hidden = !v);
   const air = p.form === 'drone' || p.morphT > 0 && p.morphTo === 'drone';
-  put('morphForm', air, v => { const b = $('morph'); b.classList.toggle('air', v); b.lastChild.textContent = v ? tx.toTank : tx.toDrone; b.querySelector('path').setAttribute('d', v ? TANK_ICON : DRONE_ICON); });
-  put('morph', Math.round((air ? 0 : p.morphCd / MORPH.cd) * 50), v => $('morph').firstChild.style.transform = `scaleY(${v / 50})`);
+  put('morphForm', ride.id + air, () => { const v = air; const b = $('morph'); b.classList.toggle('air', v); b.lastChild.textContent = v ? tx.vehicles[ride.id][0] : tx.toDrone; b.querySelector('path').setAttribute('d', v ? ride.icon : DRONE_ICON); });
+  put('morph', Math.round((air ? 0 : p.morphCd / p.morphEvery) * 50), v => $('morph').firstChild.style.transform = `scaleY(${v / 50})`);
   put('bossOn', !!boss, v => $('bossBar').hidden = !v);
   if (boss) put('bossName', boss.id + boss.phase, () => { $('bossName').textContent = `${tx.bosses[boss.id]} · ${tx.phase(boss.phase)}`; $('bossBar').style.setProperty('--c', boss.k.color); });
   if (boss) put('boss', Math.round(Math.max(0, boss.hp) / boss.maxHp * 1000) / 10, v => { $('bossFill').style.transform = `scaleX(${v / 100})`; $('bossBar').setAttribute('aria-valuenow', Math.round(v)); });
@@ -3664,6 +4158,7 @@ function setLanguage(lang) { settings.lang = lang; saveSettings(); showLanguage(
 for (const b of document.querySelectorAll('.lang')) b.onclick = e => { setLanguage(settings.lang === 'ar' ? 'en' : 'ar'); if (e.detail) b.blur(); }; // so Enter still starts the game after a tap
 
 applyQuality(); setState('title'); showLanguage(); catchUp();
+Bridge.onPurchase(grantPack); claimPurchases(); loadPrices(); resumeAccount();
 requestAnimationFrame(frame);
 })();
 </script>
