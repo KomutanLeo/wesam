@@ -332,6 +332,9 @@ body:not([data-state=play]) :is(#dash,#morph,#nova){display:none}
 #title .lang{position:absolute;top:calc(var(--xpH) + 6px);left:calc(8px + env(safe-area-inset-left))}
 [data-side=right] #title .lang{left:auto;right:calc(8px + env(safe-area-inset-right))}
 #paused .inner{gap:16px}
+#exit.sure{font-size:inherit!important;background:var(--gold)!important;border-color:var(--gold);color:#231c00!important}
+#exitNote{min-height:1.4em}
+@media (max-height:460px){body[data-state=paused]:not([data-panel]) :is(#clock,#bossBar,#mut,#buff){opacity:0}} /* no room for them behind the heading */
 
 /* Settings */
 #settings{background:rgba(7,9,18,.93)}
@@ -484,7 +487,7 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
 </section>
 
 <section id="paused" class="screen" tabindex="-1" role="dialog" aria-modal="true" data-label="paused" hidden>
-  <div class="inner"><h2 data-t="paused"></h2><p id="pauseMut" class="hint"></p><div class="row"><button id="resume" class="go" type="button" data-t="resume"></button><button class="go alt toSettings" type="button" data-t="settings"></button></div><button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button></div>
+  <div class="inner"><h2 data-t="paused"></h2><p id="pauseMut" class="hint"></p><div class="row"><button id="resume" class="go" type="button" data-t="resume"></button><button class="go alt toSettings" type="button" data-t="settings"></button><button id="exit" class="go alt" type="button"></button></div><p id="exitNote" class="hint" role="status"></p><button class="lang" type="button"><span class="ar" aria-hidden="true">AR</span><span class="en" aria-hidden="true">EN</span></button></div>
 </section>
 
 <section id="hangar" class="screen" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hangarTitle" hidden>
@@ -806,6 +809,7 @@ const I18N = {
   en: {
     title:'Neon Holdout', lead:'Your weapon aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade for good. Choose one of four vehicles in the Hangar.',
     chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer', armor:'Battle tank', heli:'Attack helicopter', sniper:'Rail sniper', mortar:'Mortar carrier', plasma:'Plasma turret',
+    exit:'Exit to Hangar', exitSure:'Tap Again to Exit', exitNote:'This run ends. Your scrap and records are kept.', runSaved:'Run Ended', runScrap:n => `Scrap from this run: ${n}`,
     play:'Play', hangar:'Hangar', settings:'Settings', back:'Back', done:'Done', resume:'Resume', restart:'Restart', paused:'Paused',
     keysHelp:'Move with WASD or the arrow keys. Space dodges, E transforms, Q sets off Self-Destruct, P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles. Aircraft and the drone form fly over both.',
     titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
@@ -946,6 +950,7 @@ const I18N = {
   ar: {
     title:'معقل النيون', lead:'سلاحك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير مركبتك بشكل دائم. اختر من الهنغار واحدة من أربع مركبات.',
     chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش', armor:'دبابة قتال', heli:'مروحية هجومية', sniper:'قنّاصة ليزرية', mortar:'حاملة هاون', plasma:'برج بلازما',
+    exit:'خروج إلى الهنغار', exitSure:'اضغط مجددًا للخروج', exitNote:'ستنتهي هذه الجولة. تبقى خردتك وأرقامك القياسية محفوظة.', runSaved:'انتهت الجولة', runScrap:n => `خردة هذه الجولة: ${n}`,
     play:'العب', hangar:'الهنغار', settings:'الإعدادات', back:'رجوع', done:'تم', resume:'متابعة', restart:'إعادة اللعب', paused:'اللعبة متوقفة',
     keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المسافة للمراوغة، وE للتحوّل، وQ للتدمير الذاتي، وP للإيقاف المؤقت، وM لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ. الطائرات وشكل المسيّرة تطير فوقها.',
     titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
@@ -2088,6 +2093,7 @@ function start() {
   hintUntil = performance.now() + 6000; turnScreen();
 }
 function setState(next) {
+  exitArmed = 0; showExit();
   state = document.body.dataset.state = next;
   $('title').hidden = next !== 'title'; $('levelup').hidden = next !== 'levelup';
   $('paused').hidden = next !== 'paused'; $('over').hidden = next !== 'over'; $('hangar').hidden = next !== 'hangar';
@@ -2420,7 +2426,7 @@ $('opts').addEventListener('change', e => {
 });
 $('back').onclick = () => setState(hangarFrom);
 $('shop').onclick = e => { const b = e.target.closest('button'); if (b) buy(b.dataset.part); };
-$('resume').onclick = resume;
+$('resume').onclick = resume; $('exit').onclick = exitRun;
 onPress($('tools'), b => {
   if (panel) return;
   if (b.id === 'mute') { sfx.unlock(); sfx.toggle(); b.blur(); }
@@ -2492,7 +2498,7 @@ function layout() {
 
 // Settings and Customize open on top of whatever screen is showing. The run underneath is paused.
 function openPanel(name) {
-  panel = name; clearInput(); drag = null;
+  panel = name; clearInput(); drag = null; exitArmed = 0; showExit();
   if (name) document.body.dataset.panel = name; else delete document.body.dataset.panel;
   const backup = name === 'export' || name === 'import';
   $('settings').hidden = name !== 'settings'; $('customize').hidden = name !== 'customize'; $('backup').hidden = !backup;
@@ -3216,13 +3222,28 @@ function die() {
   shake(1); sfx.play('death');
 }
 let newRecord = false;
-function gameOver() {
+function closeRun() { // what every run leaves behind, however it ends: records and scrap
   newRecord = Math.floor(time) > Math.floor(best);
   if (time > best) { best = time; store.set('best', time.toFixed(2)); }
   if (wave > bestWave) { bestWave = wave; store.set('bestWave', wave); }
   for (const c of chips) addScrap(c.value); // scrap still in the air counts
   chips = []; saveProgress();
-  showResult(); setState('over');
+}
+function gameOver() { closeRun(); showResult(); setState('over'); }
+// Leaving from the pause screen: the run ends for good, but keeps the same pay and records as a lost one. The first press only asks.
+let exitArmed = 0; // when the first press came, 0 while nothing was asked
+function showExit() {
+  $('exit').textContent = exitArmed ? tx.exitSure : tx.exit; $('exit').classList.toggle('sure', !!exitArmed);
+  $('exitNote').textContent = exitArmed ? tx.exitNote : '';
+}
+function exitRun() {
+  if (state !== 'paused') return;
+  if (!exitArmed) { exitArmed = performance.now(); showExit(); return; }
+  if (performance.now() - exitArmed < 350) return; // a double tap is not an answer
+  closeRun(); const got = runScrap, record = newRecord;
+  boss = crate = mutator = coming = player.buff = null; enemies = []; clearHazards(); time = 0; wave = 1; toastT = 0; $('toast').classList.remove('on');
+  if (got || record) notify(() => [record ? tx.newBest : tx.runSaved, tx.runScrap(got)]);
+  setState('title'); showBest(); openHangar('parts');
 }
 function showResult() {
   $('final').textContent = mmss(time);
@@ -4259,6 +4280,7 @@ function frame(now) {
 
 /* ---------- Switching language ---------- */
 // Only words change here. The run, the save and every position on screen stay as they are.
+function showBest() { $('titleBest').textContent = best ? tx.titleBest(mmss(best), bestWave) : ''; }
 function showLanguage() {
   tx = I18N[settings.lang];
   const root = document.documentElement; root.lang = settings.lang; root.dir = settings.lang === 'ar' ? 'rtl' : 'ltr';
@@ -4269,7 +4291,7 @@ function showLanguage() {
     if (el.tagName === 'BUTTON') label(el, name); else if (el.tagName === 'SPAN') el.title = name; else el.setAttribute('aria-label', name);
   }
   for (const el of document.querySelectorAll('.lang')) { el.setAttribute('aria-label', tx.switchTo); el.title = tx.switchTo; }
-  $('titleBest').textContent = best ? tx.titleBest(mmss(best), bestWave) : '';
+  showBest(); showExit();
   delete shown.wave; delete shown.bossName; delete shown.morphForm; delete shown.buff; sfx.show(); labelPause(); showToast(); showMutator(); showSettings();
   if (state === 'hangar') openHangar(); else if (state === 'over') showResult(); else if (state === 'levelup') showCards();
   drawHud(); layout();
