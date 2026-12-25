@@ -272,18 +272,54 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 #rideInfo b{color:var(--gold)}
 .part .all{color:var(--dim);font-size:12px;font-weight:600;margin-inline-start:6px}
 .sure{background:#7dfcff!important;color:#04222a!important;font-size:14px!important;line-height:1.2!important}
+/* A vehicle that is not unlocked yet */
+#fleet button.shut canvas{filter:grayscale(.75) brightness(.6)}
+#fleet .tag{font-size:12px;color:var(--gold);display:inline-flex;align-items:center;gap:3px}#fleet .tag svg{width:12px;height:12px}
+#rideInfo .tier{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:6px;background:#2c3357;color:var(--ink);font-weight:700}
+#locked:not([hidden]){display:grid;gap:12px;width:min(100%,620px);padding:16px;border-radius:14px;background:var(--panel);border:2px solid var(--gold)}
+#locked h3{font-size:19px;line-height:1.2;color:var(--ink)}
+#locked dl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:15px;text-align:start}
+#locked dt{color:var(--dim)}#locked dd{font-weight:800;font-variant-numeric:tabular-nums;margin:0}
+#locked .meter{height:8px;border-radius:4px;background:#2c3357;overflow:hidden}#locked .meter i{display:block;height:100%;background:var(--mint)}
+#locked .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#locked button{min-height:56px;padding:6px 12px;border:0;border-radius:10px;background:var(--gold);color:#231c00;font-weight:800;font-size:17px;line-height:1.25}
+#locked button .scrap{color:inherit}#locked button small{display:block;font-size:13px;font-weight:600}
+#locked button.ad{background:#39406b;color:#fff;border:1px solid #6a75b5}
+#locked button:disabled{background:#242a48;color:var(--dim);cursor:default}
+/* Skin tiers, maps and rerolls */
+.skin .tierName{font-size:12px;font-weight:800;line-height:1.3;color:var(--t)}
+.skin{border-color:color-mix(in srgb,var(--t) 38%,var(--line))}
+.skin button.iap,.land button.gems{background:#7dfcff;color:#04222a}
+.skin button.ad:disabled,.skin button.iap:disabled,.land button:disabled{background:none;border:0;color:var(--dim)}
+#lands:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,760px)}
+.land{display:grid;gap:6px;justify-items:center;padding:10px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.land.on{border-color:var(--mint)}
+.land canvas{position:static;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
+.land strong{font-size:17px;line-height:1.2}.land .now{color:var(--dim);font-size:13px;line-height:1.35;text-align:center;min-height:2.7em}
+.land button{width:100%;min-height:52px;border:0;border-radius:9px;background:#2c3357;color:var(--ink);font-weight:800;line-height:1.2}
+.land button span.gems{color:inherit}
+#rerollRow{display:flex;justify-content:center}
+#reroll{min-height:50px;padding:4px 20px;border-radius:12px;border:2px solid #6a75b5;background:#1b2140;color:var(--ink);font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+#reroll svg{width:20px;height:20px;color:var(--cyan)}#reroll .scrap svg{width:15px;height:15px;color:inherit}
+#reroll:disabled{color:var(--dim);border-color:var(--line);cursor:default}
+@media (max-height:460px),(max-width:480px) and (max-height:660px){#reroll{min-height:44px;font-size:15px}#levelup .hint{display:none}#levelup .inner{gap:7px}}
+@media (max-height:460px) and (orientation:landscape){#cards button{min-height:122px}}
 /* Coin store and account */
 #store:not([hidden]){display:grid;gap:14px;width:min(100%,620px);justify-items:center}
-#packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+#packs,#gemPacks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
 .pack{display:grid;gap:6px;justify-items:center;align-content:space-between;padding:14px 8px 8px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-.pack svg{width:34px;height:34px;color:#7dfcff}
+.pack{--c:var(--gold)}#gemPacks .pack{--c:#7dfcff}.pack.top{border-color:var(--c)}
+.pack svg{width:34px;height:34px;color:var(--c)}
 .pack strong{font-size:22px;line-height:1.1}
-.pack small{color:var(--dim);font-size:13px;line-height:1.3}
+.pack small{color:var(--dim);font-size:13px;line-height:1.3;text-align:center}
 .pack button{width:100%;min-height:52px;padding:2px 4px;border:0;border-radius:9px;background:#7dfcff;color:#04222a;font-weight:800;line-height:1.2}
 .pack button:disabled{background:#242a48;color:var(--dim);cursor:default}
 .testing{padding:8px 14px;border-radius:10px;border:1px dashed var(--gold);color:var(--gold);font-size:14px;font-weight:600;line-height:1.35}
 #storeNote{min-height:1.4em;font-size:15px;color:var(--ink)}
-.coins{display:inline-flex;align-items:center;gap:5px;color:#7dfcff}
+.coins{color:var(--gold)}.gems{color:#7dfcff}
+span.gems{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}.gems svg{width:15px;height:15px}
+#store h3{font-size:17px;line-height:1.2;justify-self:start;margin:4px 0 -6px}
+#restore{min-height:48px;padding:4px 18px;border-radius:10px;border:1px solid #6a75b5;background:#262c50;font-weight:700;font-size:15px}
 #bank{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
 .account{display:grid;gap:8px;width:100%;max-width:460px;text-align:start}
 .account p{font-size:14px;line-height:1.35;color:var(--dim)}
@@ -292,7 +328,7 @@ h2{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;letter-spacin
 .account button[data-acc=in]{background:#f4f6ff;color:#1b2140;border-color:#f4f6ff}
 .account button:disabled{opacity:.55;cursor:default}
 #cards .pips{justify-content:center;width:100%}
-@media (max-width:480px){#fleet:not([hidden]){gap:5px}#fleet button{font-size:12px}#tabs{width:100%}#tabs button{flex:1 1 auto;padding:0 6px;font-size:14px;line-height:1.2}}
+@media (max-width:480px){#fleet:not([hidden]){gap:5px}#fleet button{font-size:12px}#tabs{width:100%}#tabs{gap:3px;padding:4px}#tabs button{flex:1 1 auto;padding:0 3px;font-size:13px;line-height:1.2}.part button{min-width:84px;padding:0 8px;font-size:15px}.pack strong{font-size:18px}}
 @media (max-width:620px){#cards .pips{justify-content:flex-start}#hangar .inner{gap:12px}#skins:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Dodge: always there, with its own charge */
@@ -432,7 +468,7 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
   <div id="bar">
     <div id="vitals">
       <div id="hp"><div id="hpFill"></div><div id="hpText">100 / 100</div></div>
-      <div id="counts"><span><span class="wide" data-t="level"></span><span class="narrow" data-t="levelShort"></span> <b id="lvl">1</b></span><span><span data-t="kills"></span> <b id="kills">0</b></span><span class="scrap" data-label="scrapRun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6"/></svg><b id="scrap">0</b></span></div>
+      <div id="counts"><span><span class="wide" data-t="level"></span><span class="narrow" data-t="levelShort"></span> <b id="lvl">1</b></span><span><span data-t="kills"></span> <b id="kills">0</b></span><span class="scrap" data-label="scrapRun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.500l4.500 4.500-4.500 4.500L7.500 12z"/></svg><b id="scrap">0</b></span></div>
     </div>
     <div id="clock"><div id="time">00:00</div><div id="wave"></div></div>
   </div>
@@ -483,6 +519,7 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
     <h2 id="luTitle"></h2>
     <p class="hint"><span data-t="choose"></span> <span class="keys" data-t="chooseKeys"></span></p>
     <div id="cards"></div>
+    <div id="rerollRow"><button id="reroll" type="button"></button></div>
   </div>
 </section>
 
@@ -494,13 +531,15 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
   <div class="inner">
     <h2 id="hangarTitle" data-t="hangar"></h2>
     <div id="bank" class="scrap"></div>
-    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button><button type="button" role="tab" data-tab="miles" data-t="tabMiles"></button><button type="button" role="tab" data-tab="store" data-t="tabStore"></button></div>
+    <div id="tabs" role="tablist"><button type="button" role="tab" data-tab="parts" data-t="tabParts"></button><button type="button" role="tab" data-tab="skins" data-t="tabSkins"></button><button type="button" role="tab" data-tab="lands" data-t="tabLands"></button><button type="button" role="tab" data-tab="miles" data-t="tabMiles"></button><button type="button" role="tab" data-tab="store" data-t="tabStore"></button></div>
     <div id="fleet" role="group" data-label="fleet"></div>
     <p id="rideInfo"></p>
+    <div id="locked"></div>
     <div id="shop"></div>
     <div id="skins"></div>
+    <div id="lands"></div>
     <div id="miles"></div>
-    <div id="store"><p id="storeTest" class="testing" data-t="storeTest"></p><p class="hint" data-t="storeHelp"></p><div id="packs"></div><p id="storeNote" role="status"></p><div class="account"></div></div>
+    <div id="store"><p id="storeTest" class="testing" data-t="storeTest"></p><p class="hint" data-t="storeHelp"></p><h3 class="coins" data-t="coinPacks"></h3><div id="packs"></div><h3 class="gems" data-t="gemPacks"></h3><div id="gemPacks"></div><button id="restore" type="button" data-t="restoreBuys"></button><p id="storeNote" role="status"></p><div class="account"></div></div>
     <div class="row"><button id="deploy" class="go" type="button" data-t="play"></button><button id="back" class="go alt" type="button" data-t="back"></button></div>
   </div>
 </section>
@@ -567,7 +606,11 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
      products(ids)            { status:'ok', products:[{ productId, price }] }      price: the store's own formatted text
      purchasePack(productId)  { status:'purchased'|'pending'|'cancelled'|'error'|'unavailable', productId, token }
      finishPurchase(token)    { status:'ok' }                                       consume it, after the coins were saved
-     unfinishedPurchases()    { status:'ok', purchases:[{ productId, token }] }     paid for, but not consumed yet
+     unfinishedPurchases()    { status:'ok', purchases:[{ productId, token }] }     packs paid for, but not consumed yet
+     purchaseSkin(sku)        same results as purchasePack; a one-time product that is never consumed
+     acknowledgePurchase(token) { status:'ok' }                                     after the skin was saved. Play refunds a purchase nobody acknowledges.
+     ownedSkins()             { status:'ok', purchases:[{ productId, token }] }     every one-time product this account owns, for a new device
+     showRewardedAd(placement) { status:'rewarded'|'closed'|'unavailable'|'error' } 'rewarded' only after the ad's own reward event
      signInWithGoogle()       { status:'ok', user:{ id, name } } or 'cancelled'|'error'|'unavailable'
      currentUser()            { status:'ok', user } with user null when signed out
      signOut()                { status:'ok' }
@@ -580,20 +623,24 @@ body[data-state=play] #rotate{position:relative;left:auto;bottom:auto;transform:
       Kotlin or Java, then on the UI thread run:  GooglePlayBridge._reply(id, resultJson)
       For a purchase that completes later:        GooglePlayBridge._purchase(purchaseJson)
       purchasePack, products, finishPurchase, unfinishedPurchases -> Play Billing (launchBillingFlow, queryProductDetails,
-      consume, queryPurchases). signInWithGoogle -> Credential Manager with Firebase, or Play Games Services.
+      consume, acknowledge, queryPurchases). showRewardedAd -> AdMob RewardedAd. signInWithGoogle -> Credential Manager with Firebase, or Play Games Services.
       saveProgress, loadProgress -> Firestore, or Play Games saved games.
    B. Capacitor or Cordova. Call GooglePlayBridge.connect(adapter), where adapter has async methods with the names above.
 
-   BEFORE RELEASE: set ALLOW_MOCK to false, create the three product ids as consumable products in Play Console, and check
+   BEFORE RELEASE: set ALLOW_MOCK to false. In Play Console create every id in MOCK_PRICES as a one-time product. Packs (coins_, diamonds_)
+   are consumed after each purchase; skins (skin_) are only acknowledged. The prices below are samples: the real ones are set there. Check
    each purchase token on your own server before the coins count. Anything that runs in this page can be edited by a player. */
 ((root) => {
 'use strict';
-const ALLOW_MOCK = true; // browser testing only: purchases cost nothing and sign-in uses no Google account
-const METHODS = ['products', 'purchasePack', 'finishPurchase', 'unfinishedPurchases', 'signInWithGoogle', 'currentUser', 'signOut', 'saveProgress', 'loadProgress'];
+const ALLOW_MOCK = true; // browser testing only: purchases cost nothing, ads are simulated and sign-in uses no Google account
+const METHODS = ['products', 'purchasePack', 'finishPurchase', 'unfinishedPurchases', 'purchaseSkin', 'acknowledgePurchase', 'ownedSkins', 'showRewardedAd', 'signInWithGoogle', 'currentUser', 'signOut', 'saveProgress', 'loadProgress'];
 const waiting = new Map(), listeners = []; let adapter = null, count = 0;
 
 /* Mock: everything stays in this browser */
-const KEY = 'neonHoldout.mock.', MOCK_PRICES = { coins_500:'$0.99', coins_1500:'$2.49', coins_5000:'$6.99' }; // samples; real prices come from Play Console
+const KEY = 'neonHoldout.mock.', MOCK_PRICES = {
+  coins_500:'$0.99', coins_2000:'$2.99', coins_10000:'$9.99', coins_30000:'$24.99', coins_100000:'$69.99', coins_250000:'$149.99',
+  diamonds_100:'$0.99', diamonds_600:'$4.99', diamonds_1400:'$9.99',
+  skin_tank_aegis:'$4.99', skin_jet_apex:'$7.99', skin_heli_titan:'$9.99', skin_shaheen_eclipse:'$14.99' };
 const read = (k, none) => { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? none; } catch { return none; } };
 const write = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* private mode */ } };
 const later = v => new Promise(go => setTimeout(go, 350, v));
@@ -606,6 +653,13 @@ const mock = {
   },
   finishPurchase(token) { write('open', read('open', []).filter(p => p.token !== token)); return { status:'ok' }; },
   unfinishedPurchases: () => ({ status:'ok', purchases:read('open', []) }),
+  purchaseSkin(productId) {
+    if (!MOCK_PRICES[productId]) return later({ status:'error', productId });
+    const p = { productId, token:'mock-' + productId }; write('skins', [...read('skins', []).filter(q => q.productId !== productId), p]); return later({ status:'purchased', ...p });
+  },
+  acknowledgePurchase: () => ({ status:'ok' }),
+  ownedSkins: () => ({ status:'ok', purchases:read('skins', []) }),
+  showRewardedAd: () => ({ status:'unavailable' }), // the game shows its own simulated ad in this mode
   signInWithGoogle() { const user = { id:'mock-player', name:'Test Player' }; write('user', user); return later({ status:'ok', user }); },
   currentUser: () => ({ status:'ok', user:read('user', null) }),
   signOut() { write('user', null); return { status:'ok' }; },
@@ -723,7 +777,8 @@ const waveBonus = wave => 4 + 2 * wave;
 const bossBonus = wave => 80 + 12 * wave;
 // Upgrades multiply each other, so past wave 16 enemy HP has to compound as well
 // The compounding stops at tier 100 (wave 151). Without that it would pass the largest number there is, and a boss could never be beaten.
-const hpScale = tier => { const t = Math.min(tier, 1e4); return (1 + .2 * t + .025 * t * t) * 1.06 ** clamp(t - 10, 0, 90); };
+// The leading 2 matches the Tank's base damage of 20: with it the Tank meets the same fight it was balanced for, and every other vehicle is measured against the Tank.
+const hpScale = tier => { const t = Math.min(tier, 1e4); return 2 * (1 + .2 * t + .025 * t * t) * 1.06 ** clamp(t - 10, 0, 90); };
 const spawnGap = tier => Math.max(.1, .68 * Math.pow(.9, tier));
 const JAM_RADIUS = 175, JAM_BOOST = 1.28;
 const damageScale = wave => wave < 10 ? .5 + .05 * wave : Math.min(60, 1 + .015 * (wave - 10)); // gentler on the way to the first boss; later it grows, so late armor and repair do not make the tank immortal
@@ -736,7 +791,7 @@ const DODGE = { every:3.6, dmg:1.6 }; // seconds to recharge, ram damage against
 const MORPH = { tell:.45, air:6, cd:14, speed:1.35, dmg:.8, hurt:1.2 };
 const xpNeeded = lvl => Math.floor((5 + (lvl - 1) * 3.5 + .35 * (lvl - 1) ** 2) * (1 + .05 * overclocks));
 
-const SCRAP_ICON = 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 12h6';
+const SCRAP_ICON = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.500l4.500 4.500-4.500 4.500L7.500 12z'; // a coin
 /* ---------- Wave mutators ----------
    Every fifth wave brings one, and it stays for MUTATOR_WAVES waves. It never changes a stat: the numbers below are factors
    read through mod() where they apply, so nothing is left behind when it ends.
@@ -757,6 +812,7 @@ const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`); // 
 const n1 = v => String(Math.round(v * 10) / 10);
 const pct = v => Math.round(v * 100) + '%';
 const short = v => v < 1e4 ? String(Math.round(v)) : v < 1e6 ? n1(v / 1e3) + 'k' : v < 1e9 ? n1(v / 1e6) + 'M' : v.toExponential(1);
+const full = v => v < 1e9 ? String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ',') : short(v); // prices are never rounded
 const past = (n, max) => Math.max(0, n - max);
 
 /* ---------- Upgrades ----------
@@ -807,67 +863,79 @@ const F = {
 const from = (n, a, b) => n ? `${a} → ${b}` : b;
 const I18N = {
   en: {
-    title:'Neon Holdout', lead:'Your weapon aims and fires by itself. Collect cyan gems to level up in the field, and bring scrap home to upgrade for good. Choose one of four vehicles in the Hangar.',
+    title:'Neon Holdout', lead:'Your weapon aims and fires by itself. Collect cyan gems to level up in the field, and bring coins home to upgrade for good. Unlock faster, stronger vehicles in the Hangar.',
     chaser:'Scout', runner:'Interceptor, fast', tank:'Heavy pod, hits hard', gunship:'Missile drone', sweeper:'Sweeper jet', jammer:'Jammer', armor:'Battle tank', heli:'Attack helicopter', sniper:'Rail sniper', mortar:'Mortar carrier', plasma:'Plasma turret',
-    exit:'Exit to Hangar', exitSure:'Tap Again to Exit', exitNote:'This run ends. Your scrap and records are kept.', runSaved:'Run Ended', runScrap:n => `Scrap from this run: ${n}`,
+    exit:'Exit to Hangar', exitSure:'Tap Again to Exit', exitNote:'This run ends. Your coins and records are kept.', runSaved:'Run Ended', runScrap:n => `Coins from this run: ${n}`,
     play:'Play', hangar:'Hangar', settings:'Settings', back:'Back', done:'Done', resume:'Resume', restart:'Restart', paused:'Paused',
     keysHelp:'Move with WASD or the arrow keys. Space dodges, E transforms, Q sets off Self-Destruct, P pauses, M mutes.', terrain:'Paths are faster, and rocks stop missiles. Aircraft and the drone form fly over both.',
     titleBest:(t, w) => `Best time ${t}${w ? ', wave ' + w : ''}.`,
-    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Scrap this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dodge', nova:'Self-Destruct (Q)',
+    field:'Game field', xp:'Experience', level:'Level', levelShort:'Lv', kills:'Kills', scrapRun:'Coins this run', wave:n => 'Wave ' + n, place:(s, n) => `Sector ${s} · Wave ${n}`, dash:'Dodge', nova:'Self-Destruct (Q)',
     morph:'Transform', toDrone:'Drone', dodgeTip:'Dodge is always ready to use: it breaks through drones and missiles', morphTip:(air, cd) => `Transform into a fast drone for ${air} s, then ${cd} s to recharge`,
     campWarn:'Keep moving', campWhy:'Your position is marked', hunted:'Pursuers inbound', huntedWhy:'Leave the marked circle', ambushed:'Ambushed', ambushedWhy:'Drones strike when you stop',
     sector:n => 'Sector ' + n, loop:n => `Loop ${n}: every boss returns stronger`, sectorNote:'Faster warnings, more veterans', phase:n => `Phase ${n} of 3`, fresh:(name, tip) => `New: ${name}. ${tip}`,
     tips:{ armor:'It aims ahead of you.', heli:'It dives before it fires.', sniper:'Step off the laser line.', mortar:'Leave the marked circles.', plasma:'It fires in fans.' },
     bosses:{ carrier:'Swarm Carrier', colossus:'Siege Colossus', raptor:'Gunship Raptor', dread:'Artillery Dreadnought' },
-    bossArmor:'Boss armor', bossWave:(n, name) => `Wave ${n}: ${name}`, cleared:(n, pay) => `Wave ${n} cleared, +${pay} scrap`,
+    bossArmor:'Boss armor', bossWave:(n, name) => `Wave ${n}: ${name}`, cleared:(n, pay) => `Wave ${n} cleared, +${pay} coins`,
     pause:'Pause', pausedChoose:'Paused while you choose an upgrade', mute:'Mute sound', unmute:'Unmute sound', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'Level ' + n, choose:'Choose an upgrade', chooseKeys:'with 1, 2 or 3', pips:(l, max) => `Level ${l} of ${max}`,
     mk:n => 'Mk ' + (ROMAN[n] || n + 1), overclock:name => 'Overclock ' + name, overclockTo:mk => `Overclock to ${mk}:`, change:(a, b, unit) => `${a} → ${b} ${unit}`,
-    bank:n => `${n} scrap`, tabParts:'Upgrades', tabSkins:'Skins', tabMiles:'Milestones', tabStore:'Coins', fleet:'Vehicle', allVehicles:'All vehicles',
+    bank:n => `${n} coins`, tabParts:'Upgrades', tabSkins:'Skins', tabMiles:'Milestones', tabStore:'Store', fleet:'Vehicle', allVehicles:'All vehicles',
     vehicles:{
-      tank:['Tank', 'Main cannon.', 'Heavy armor on the ground. Turns into a drone.'],
+      tank:['Tank', 'Main cannon.', 'The starter. Armored, on the ground, turns into a drone.'],
       jet:['Jet', 'Twin burst laser.', 'Three quick pulses from two barrels. Flies over rocks and turns into a drone.'],
-      heli:['Helicopter', 'Explosive rockets.', 'A medium-range spread that hits whole groups. The toughest hull. Always in the air.'],
-      shaheen:['Shaheen', 'Guided munitions.', 'Far-reaching shots that chase their target. Lighter hull. Always in the air.'],
+      heli:['Helicopter', 'Explosive rockets.', 'A medium-range spread that hits whole groups. Always in the air.'],
+      shaheen:['Shaheen', 'Guided munitions.', 'Far-reaching shots that chase their target. The strongest and fastest. Always in the air.'],
     },
-    coins:n => `${n} coins`, coinWord:'coins', useCoins:n => `Use ${n} coins?`,
-    storeHelp:'Coins pay for upgrades and skins when scrap runs out. One coin covers one scrap.', storeTest:'Test store: no payment is taken and the prices are samples.',
-    sayPack:(n, cost) => `Buy ${n} coins ${cost}`, packBuy:'Buy', packWait:'One moment…', packGot:n => `+${n} coins`, packTest:'Test purchase, nothing was charged',
-    packStates:{ pending:'Payment is pending. The coins arrive once it clears.', cancelled:'Purchase cancelled. Nothing was charged.', error:'The purchase did not go through. Try again.', unavailable:'The store is not available right now.' },
+    gems:n => `${n} diamonds`, spend:n => `Spend ${n}?`, tabLands:'Maps', power:n => `${n}x power`,
+    lockTitle:name => `Unlock the ${name}`, lockStats:['Health', 'Damage', 'Speed'], lockAds:'Watch an ad', lockAdsLeft:(a, b) => `${a} of ${b} watched`, lockShort:n => `${n} more to go`, lockedSkin:'Unlock vehicle first', rideGot:name => `${name} unlocked`, rideReady:'It is ready in the Hangar', sayLocked:name => name + ', locked', adCounted:(a, b) => `Ad ${a} of ${b} counted`,
+    tiers:{ base:'Default', common:'Common', rare:'Rare', epic:'Epic', legendary:'Legendary', mythic:'Mythic', ad:'Ad Reward', iap:'Premium' },
+    lands:{ grid:['Night Grid', 'The original field'], desert:['Desert Outpost', 'Dunes, sandstone and dusty tracks'], frost:['Frozen Front', 'Ice sheets and crystal shards'], city:['Neon City', 'Lit plates, rooftop units and neon roads'] },
+    landOn:'In use', landUse:'Use', sayLand:(name, n) => `Buy the map ${name} for ${n} diamonds`, sayLandUse:name => 'Use the map ' + name, landsHelp:'Maps change the look, not the difficulty.',
+    coinPacks:'Coins', gemPacks:'Diamonds', restoreBuys:'Restore Purchases', restored:n => n ? `Premium skins restored: ${n}` : 'No premium skins to restore',
+    packTags:{ coins_500:'Starter pack', coins_2000:'A Rare skin and change', coins_10000:'Recommended', coins_30000:'Unlocks the Jet, with upgrades', coins_100000:'Unlocks the Shaheen', coins_250000:'Best value, for Legendary skins', diamonds_100:'Desert Outpost', diamonds_600:'Frozen Front and Neon City', diamonds_1400:'Best value, enough for every map' },
+    reroll:'Reroll', rerollFree:n => `${n} free`, sayReroll:n => n ? `Reroll the three cards for ${n} coins` : 'Reroll the three cards for free', bossGift:n => `+${n} diamonds and a free reroll`, bossGiftWhy:'Reward for the boss', adNone:['No ad is available right now', 'Try again in a little while'],
+    storeHelp:'Coins unlock vehicles, upgrades and skins, and you earn them in every run. Diamonds unlock maps, and come from bosses and milestones too.', storeTest:'Test store: no payment is taken and the prices are samples.',
+    sayPack:(what, cost) => `Buy ${what} ${cost}`, packBuy:'Buy', packWait:'One moment…', packGot:what => '+' + what, packTest:'Test purchase, nothing was charged',
+    packStates:{ pending:'Payment is pending. It arrives once the payment clears.', cancelled:'Purchase cancelled. Nothing was charged.', error:'The purchase did not go through. Try again.', unavailable:'The store is not available right now.' },
     signIn:'Sign in with Google', signOut:'Sign out', signedIn:'Signed in as', accWhy:'Sign in to keep your progress when you change devices.', accTest:'Test sign-in: no Google account is used, and the online copy stays in this browser.', accNone:'Sign-in is not available right now.',
     accStates:{ saved:'Your progress is saved online.', offline:'Could not reach the online save. The game will try again.', failed:'Sign-in did not work. Try again.' },
-    cloudFound:'A different online save was found', cloudWhere:'Choose one in Settings, under Save Data', cloudDiffers:(scrap, w) => `The online save is different: ${scrap} scrap, best wave ${w}. Nothing is replaced until you choose.`, cloudBad:'The online save cannot be read by this version. It stays as it is unless you replace it.', cloudLoad:'Use the online save', cloudKeep:'Keep this device and replace the online save',
-    buyPart:(name, cost) => `Upgrade ${name} for ${cost} scrap`, overPart:(name, cost) => `Overclock ${name} for ${cost} scrap`,
+    cloudFound:'A different online save was found', cloudWhere:'Choose one in Settings, under Save Data', cloudDiffers:(scrap, w) => `The online save is different: ${scrap} coins, best wave ${w}. Nothing is replaced until you choose.`, cloudBad:'The online save cannot be read by this version. It stays as it is unless you replace it.', cloudLoad:'Use the online save', cloudKeep:'Keep this device and replace the online save',
+    buyPart:(name, cost) => `Upgrade ${name} for ${cost} coins`, overPart:(name, cost) => `Overclock ${name} for ${cost} coins`,
     equip:'Equip', equipped:'Equipped', adUnlock:'Watch Ad to Unlock',
-    sayEquip:name => 'Equip ' + name, sayEquipped:name => name + ' is equipped', sayAd:name => 'Watch an ad to unlock ' + name, sayBuy:(name, cost) => `Buy ${name} for ${cost} scrap`,
-    over:'You were overrun', newBest:'New best time', best:t => 'Best time ' + t, tallyWave:'Wave', tallyKills:n => n === 1 ? 'Kill' : 'Kills', tallyScrap:'Scrap earned',
+    sayEquip:name => 'Equip ' + name, sayEquipped:name => name + ' is equipped', sayAd:name => 'Watch an ad to unlock ' + name, sayBuy:(name, cost) => `Buy ${name} for ${cost} coins`,
+    over:'You were overrun', newBest:'New best time', best:t => 'Best time ' + t, tallyWave:'Wave', tallyKills:n => n === 1 ? 'Kill' : 'Kills', tallyScrap:'Coins earned',
     revive:'Watch Ad for Extra Life', revivesLeft:n => `${n} left this run`,
     revived:'Back in the fight', livesLeft:n => n ? `${n} extra ${n === 1 ? 'life' : 'lives'} left this run` : 'No extra lives left this run',
     adTitle:'Simulated ad', adText:'This is a placeholder. A real rewarded ad will play here once an ad service is connected.', adClaim:'Claim reward', adClose:'Close without reward',
     mutNext:name => 'Next wave: ' + name, mutWave:(n, name) => `Wave ${n}: ${name}`, mutUntil:(name, effect, n) => `${name}: ${effect}. Ends after wave ${n}.`,
-    mileGot:name => 'Milestone: ' + name, milePay:n => `+${n} scrap in the Hangar`, mileCount:(a, b) => `${a} of ${b}`, mileDone:'Done',
+    mileGot:name => 'Milestone: ' + name, milePay:(n, g) => `+${n} coins${g ? `, +${g} diamonds` : ''}`, mileCount:(a, b) => `${a} of ${b}`, mileDone:'Done',
     quality:'Quality', opt_high:'High', opt_low:'Low', lowered:'Quality lowered to Low', loweredWhy:'The game was running slowly. You can change it in Settings.',
     qualityNote:(q, low) => q === 'high' ? 'Full glow, shadows and particles.' : q === 'low' ? 'Less glow, fewer particles and lower resolution, for slower devices.' : low ? 'Running on Low, because High was slow on this device.' : 'Starts on High and drops to Low if the game stays slow.',
     saveData:'Save Data', exportSave:'Export Save', importSave:'Import Save', saveHint:'Progress is kept in this browser. Export a copy before you clear it.', saveBox:'Save text',
-    exportHelp:'This is your whole save: scrap, upgrades, skins, milestones and settings. Copy it or download it as a file.', importHelp:'Paste a save here, or choose the file you downloaded.',
+    exportHelp:'This is your whole save: coins, diamonds, vehicles, upgrades, skins, milestones and settings. Copy it or download it as a file.', importHelp:'Paste a save here, or choose the file you downloaded.',
     copy:'Copy', copied:'Copied.', copyFail:'Copying was blocked. The text is selected, so you can copy it yourself.', download:'Download File', downloaded:'Download started. If no file appears, use Copy instead.',
-    chooseFile:'Choose File', importDo:'Import', importSure:'Replace My Progress', imported:'Save imported', importedSub:n => `${n} scrap in the Hangar`,
-    importFound:(scrap, w, miles) => `Save found: ${scrap} scrap, best wave ${w}, ${miles} milestone${miles === 1 ? '' : 's'}.`, importReplace:(scrap, w, c) => `It replaces what you have now: ${scrap} scrap, best wave ${w}.${c && c[0] !== c[1] ? ` Your coins change from ${c[0]} to ${c[1]}.` : ''}`, importRun:'The paused run will end.',
+    chooseFile:'Choose File', importDo:'Import', importSure:'Replace My Progress', imported:'Save imported', importedSub:n => `${n} coins in the Hangar`,
+    importFound:(scrap, w, miles) => `Save found: ${scrap} coins, best wave ${w}, ${miles} milestone${miles === 1 ? '' : 's'}.`, importReplace:(scrap, w, c) => `It replaces what you have now: ${scrap} coins, best wave ${w}.${c && c[0] !== c[1] ? ` Your diamonds change from ${c[0]} to ${c[1]}.` : ''}`, importRun:'The paused run will end.',
     importErr:{ empty:'There is nothing to import yet.', broken:'This text is not complete. Copy the whole save and try again.', other:'This is not a Neon Holdout save.', newer:'This save comes from a newer version of the game.', damaged:'This save is damaged, so nothing was changed.', file:'That file could not be read.' },
     muts: {
-      swift:['Fast Assault', 'Faster drones and missiles, +60% scrap'],
-      salvage:['Salvage Rush', 'Double scrap, lighter armor: +35% damage'],
-      drones:['Missile Barrage', 'Extra missile drones, each worth 3x scrap'],
-      column:['Armored Column', 'Extra heavy pods, double XP and scrap each'],
+      swift:['Fast Assault', 'Faster drones and missiles, +60% coins'],
+      salvage:['Salvage Rush', 'Double coins, lighter armor: +35% damage'],
+      drones:['Missile Barrage', 'Extra missile drones, each worth 3x coins'],
+      column:['Armored Column', 'Extra heavy pods, double XP and coins each'],
       core:['Unstable Core', '+35% damage dealt, +35% damage taken'],
     },
     miles: {
-      flight:['First Aircraft Transform', 'Unlock any aircraft skin that is not free'],
+      flight:['Fresh Wings', 'Unlock any aircraft skin that is not free'],
       wave10:['Wave 10 Cleared', 'Clear 10 waves in one run'],
       wave20:['Wave 20 Cleared', 'Clear 20 waves in one run'],
       wave30:['Wave 30 Cleared', 'Clear 30 waves in one run'],
       kills1k:['1,000 Kills', 'Counted over all runs'],
       kills10k:['10,000 Kills', 'Counted over all runs'],
+      jet1:['First Aircraft', 'Unlock the Jet'], heli1:['Air Superiority', 'Unlock the Helicopter'], shaheen1:['Sky King', 'Unlock the Shaheen'], fleet:['Full Fleet', 'Unlock all four vehicles'],
+      runs25:['Veteran', 'Start 25 runs'], reroll20:['Card Shark', 'Reroll the upgrade cards 20 times'], crates10:['Last Resort', 'Collect 10 emergency crates'], bosses25:['Boss Hunter', 'Destroy 25 bosses'],
+      wave60:['Wave 60 Cleared', 'Clear 60 waves in one run'], kills100k:['100,000 Kills', 'Counted over all runs'],
+      skins5:['Collector', 'Own 5 skins that are not free'], skins15:['Showroom', 'Own 15 skins that are not free'], legend:['Legend', 'Own a skin worth 100,000 coins or more'], million:['Millionaire Collector', 'Own a skin worth 1,000,000 coins'],
+      adskin:['Supporter', 'Unlock a skin with an ad'], adskins:['Ad Patron', 'Unlock the ad skin of every vehicle'], premium:['Premium Pilot', 'Own a premium skin'], explorer:['Explorer', 'Unlock a second map'],
       overclock:['Overclock Mk.1', 'Take your first Overclock, in a run or in the Hangar'],
       bosses:['Boss Breaker', 'Destroy 5 bosses'],
       quartet:['Full Set', 'Destroy each of the four bosses'],
@@ -892,9 +960,9 @@ const I18N = {
       damage:['Damage', n => `+${n < 5 ? 25 : 15}% damage from everything`],
       rate:['Fire Rate', n => n < 5 ? '+20% volleys a second' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} fire rate, +10% damage`],
       multi:['Multi-Shot', n => F.shots(n + 1) > F.shots(n) ? `${F.shots(n)} → ${F.shots(n + 1)} shells a volley${n < 4 ? '' : ', +12% damage'}` : '+12% damage'],
-      speed:['Move Speed', n => `+${pct(F.speed(n + 1) / F.speed(n) - 1)} speed`],
+      speed:['Move Speed', n => `+${pct(speedWith(n + 1) / speedWith(n) - 1)} speed`],
       magnet:['Magnet', n => `+${pct(F.magnet(n + 1) / F.magnet(n) - 1)} pickup radius`],
-      health:['Max HP', n => `+${F.health(n + 1) - F.health(n)} max HP, and heal 30`],
+      health:['Max HP', n => `+${Math.round((F.health(n + 1) - F.health(n)) * ride.mult)} max HP, and heal ${Math.round(30 * ride.mult)}`],
       emp:['EMP Shock Ring', n => n ? `+${pct(F.emp(n + 1).dmg / F.emp(n).dmg - 1)} damage, every ${n1(F.emp(n + 1).every)} s` : 'Stuns nearby drones every 5 s'],
       missile:['Homing Missiles', n => `${from(n, F.missile(n).count, F.missile(n + 1).count)} missiles every ${n1(F.missile(n + 1).every)} s`],
       aura:['Reactor Aura', n => n ? `+${pct(F.aura(n + 1).dps / F.aura(n).dps - 1)} burn damage` : 'Burns everything close to you'],
@@ -911,26 +979,27 @@ const I18N = {
       strike:['Airstrike', n => `${from(n, F.strike(n).bombs, F.strike(n + 1).bombs)} bombs on the thickest crowd every ${n1(F.strike(n + 1).every)} s`],
       escort:['Escort Drones', n => n < 4 ? `${from(n, n, n + 1)} friendly drone${n ? 's' : ''} fly with you and shoot` : `${pct(F.escort(n + 1).dmg)} damage a shot`],
       crit:['Overcharge Crit', n => `${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))} chance to hit for ${n1(F.crit(n + 1).x)}x`],
-      regen:['Hull Regen', n => `Repairs ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))} HP a second`],
+      regen:['Hull Regen', n => `Repairs ${from(n, n1(F.regen(n) * ride.mult), n1(F.regen(n + 1) * ride.mult))} HP a second`],
       plating:['Emergency Plating', n => `${n1(F.plating(n + 1).shield)} s shield at low HP, −${pct(F.plating(n + 1).guard)} damage`],
       pulse:['Magnet Pulse', n => `Pulls in distant gems every ${n1(F.pulse(n + 1).every)} s${n < 3 ? '' : ', +5% XP'}`],
       nova:['Self-Destruct', n => n < 4 ? `Blasts nearby aircraft for ${from(n, pct(F.nova(n).cost), pct(F.nova(n + 1).cost))} of max HP${n ? '' : '. Never kills you'}` : '+8% blast damage'],
       velocity:['Ammo Velocity', n => n < 6 ? '+18% shell speed, +6% damage' : '+6% shell damage'],
       blast:['Blast Radius', n => `+${n < 4 ? 14 : 5}% area, +10% area damage`],
-      greed:['Salvage Greed', n => `+${n < 5 ? 20 : 10}% scrap from kills`],
+      greed:['Salvage Greed', n => `+${n < 5 ? 20 : 10}% coins from kills`],
     },
     parts: { armor:['Hull Armor', 'max HP'], cannon:['Main Cannon', 'damage'], engine:['Drive Engine', 'speed'], loader:['Auto-Loader', 'shots a second'], magnet:['Salvage Magnet', 'pickup radius'],
-      jcannon:['Jet Cannon', 'damage'], jmorph:['Transform Drive', 's to recharge the drone form'], jturn:['Flight Handling', 'speed, quicker turns'],
+      jcannon:['Jet Cannon', 'damage, faster fire'], jmorph:['Transform Drive', 's to recharge the drone form'], jturn:['Flight Handling', 'speed, quicker turns'],
       hrotor:['Rotor', 'speed, quicker turns'], hgun:['Rocket Warheads', 'damage'], hpods:['Rocket Pods', '% load, more rockets a salvo'],
-      sseek:['Targeting', 'range, tighter guidance'], sblast:['Blast Charge', 'damage'], sboost:['Launch Boost', 'speed'] },
+      sseek:['Targeting', 'range, tighter guidance'], sblast:['Blast Charge', 'damage, faster fire'], sboost:['Launch Boost', 'speed'] },
     skins: {
       olive:['Starter Olive', 'Standard field paint'],
       desert:['Desert Camo', 'Sand and earth patches'],
       cobalt:['Cobalt Interceptor', 'Blue hull, bright stripes'],
       crimson:['Crimson Warden', 'Dark red, black stripes'],
       obsidian:['Obsidian Gold', 'Black plates, gold inlay'],
-      plasma:['Plasma Core', 'Violet with glowing vents'],
-      aegis:['Aegis Prism', 'Pale faceted armor'],
+      plasma:['Plasma Core', 'Violet hull, live plasma arcs'],
+      aegis:['Aegis Prism', 'Prismatic hex armor'],
+      jet_hazard:['Hazard Line', 'Warning stripes'], jet_frost:['Arctic Strike', 'Ice waves on swept wings'], jet_phantom:['Plasma Phantom', 'Stealth wing with plasma circuits'], jet_phoenix:['Neon Phoenix', 'Burning wings, ember trail'], jet_apex:['Apex Aurora', 'Flagship hull with aurora plating'], heli_hazard:['Rescue Stripe', 'Red and white field markings'], heli_tide:['Deep Tide', 'Ocean blue waves'], heli_storm:['Desert Storm', 'Drifting sand bands'], heli_inferno:['Red Inferno', 'Flames from tail to nose'], heli_wraith:['Night Wraith', 'Black hull, violet lightning'], heli_emperor:['Sky Emperor', 'Gold plating, white sparks'], heli_volt:['Volt Runner', 'Acid green lightning'], heli_titan:['Titan Crown', 'Flagship with neon circuits'], sh_frost:['Polar Edge', 'Ice blocks on deep blue'], sh_copper:['Copper Circuit', 'Glowing copper traces'], sh_dusk:['Dusk Raider', 'Sunset waves'], sh_bolt:['Neon Bolt', 'Electric yellow lightning'], sh_void:['Void Lancer', 'Dark violet hex plates'], sh_galaxy:['Galaxy Falcon', 'Nebula and stars'], sh_solar:['Solar Flare', 'Sunfire across the wings'], sh_eclipse:['Royal Eclipse', 'Flagship black and gold starfield'],
       jungle:['Neon Jungle', 'Neon green with brown patches'],
       dunes:['Neon Dunes', 'Neon sand and orange patches'],
       carbon:['Carbon Blue', 'Carbon weave, neon blue blocks'],
@@ -948,67 +1017,79 @@ const I18N = {
     }
   },
   ar: {
-    title:'معقل النيون', lead:'سلاحك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالخردة إلى الهنغار لتطوير مركبتك بشكل دائم. اختر من الهنغار واحدة من أربع مركبات.',
+    title:'معقل النيون', lead:'سلاحك يصوّب ويطلق النار وحده. اجمع البلورات الزرقاء لترفع مستواك أثناء القتال، وعُد بالذهب إلى الهنغار لتطوير مركبتك بشكل دائم. وافتح في الهنغار مركبات أسرع وأقوى.',
     chaser:'مسيّرة كشّافة', runner:'معترضة سريعة', tank:'مدرّعة ثقيلة، ضربتها قوية', gunship:'مسيّرة صواريخ', sweeper:'نفّاثة كاسحة', jammer:'مسيّرة تشويش', armor:'دبابة قتال', heli:'مروحية هجومية', sniper:'قنّاصة ليزرية', mortar:'حاملة هاون', plasma:'برج بلازما',
-    exit:'خروج إلى الهنغار', exitSure:'اضغط مجددًا للخروج', exitNote:'ستنتهي هذه الجولة. تبقى خردتك وأرقامك القياسية محفوظة.', runSaved:'انتهت الجولة', runScrap:n => `خردة هذه الجولة: ${n}`,
+    exit:'خروج إلى الهنغار', exitSure:'اضغط مجددًا للخروج', exitNote:'ستنتهي هذه الجولة. يبقى ذهبك وأرقامك القياسية محفوظة.', runSaved:'انتهت الجولة', runScrap:n => `ذهب هذه الجولة: ${n}`,
     play:'العب', hangar:'الهنغار', settings:'الإعدادات', back:'رجوع', done:'تم', resume:'متابعة', restart:'إعادة اللعب', paused:'اللعبة متوقفة',
     keysHelp:'تحرّك بمفاتيح WASD أو الأسهم. المسافة للمراوغة، وE للتحوّل، وQ للتدمير الذاتي، وP للإيقاف المؤقت، وM لكتم الصوت.', terrain:'الطرق أسرع، والصخور توقف الصواريخ. الطائرات وشكل المسيّرة تطير فوقها.',
     titleBest:(t, w) => `أفضل وقت ${t}${w ? '، الموجة ' + w : ''}.`,
-    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'خردة هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'مراوغة', nova:'التدمير الذاتي (Q)',
+    field:'ساحة اللعب', xp:'الخبرة', level:'المستوى', levelShort:'مستوى', kills:'إقصاء', scrapRun:'ذهب هذه الجولة', wave:n => 'الموجة ' + n, place:(s, n) => `القطاع ${s} · الموجة ${n}`, dash:'مراوغة', nova:'التدمير الذاتي (Q)',
     morph:'تحوّل', toDrone:'مسيّرة', dodgeTip:'المراوغة معك دائمًا: تخترق المسيّرات والصواريخ', morphTip:(air, cd) => `تحوّل إلى مسيّرة سريعة لمدة ${air} ث، ثم انتظر ${cd} ث`,
     campWarn:'واصل الحركة', campWhy:'العدو حدّد موقعك', hunted:'المطارِدات قادمة', huntedWhy:'اخرج من الدائرة المحددة', ambushed:'ضربة غدر', ambushedWhy:'المسيّرات تضربك كلما توقفت',
     sector:n => 'القطاع ' + n, loop:n => `الدورة ${n}: يعود كل الزعماء أقوى`, sectorNote:'إنذارات أسرع، وأعداء مخضرمون أكثر', phase:n => `المرحلة ${n} من 3`, fresh:(name, tip) => `جديد: ${name}. ${tip}`,
     tips:{ armor:'تصوّب أمام مسارك.', heli:'تنخفض قبل أن تطلق.', sniper:'ابتعد عن خط الليزر.', mortar:'اخرج من الدوائر المحددة.', plasma:'يطلق على شكل مروحة.' },
     bosses:{ carrier:'حاملة الأسراب', colossus:'عملاق الحصار', raptor:'المروحية الحربية', dread:'البارجة المدرّعة' },
-    bossArmor:'درع الزعيم', bossWave:(n, name) => `الموجة ${n}: ${name}`, cleared:(n, pay) => `انتهت الموجة ${n}، +${pay} خردة`,
+    bossArmor:'درع الزعيم', bossWave:(n, name) => `الموجة ${n}: ${name}`, cleared:(n, pay) => `انتهت الموجة ${n}، +${pay} ذهب`,
     pause:'إيقاف مؤقت', pausedChoose:'اللعبة متوقفة حتى تختار ترقية', mute:'كتم الصوت', unmute:'تشغيل الصوت', key:(name, k) => `${name} (${k})`,
     levelUp:n => 'المستوى ' + n, choose:'اختر ترقية', chooseKeys:'بالمفتاح 1 أو 2 أو 3', pips:(l, max) => `المستوى ${l} من ${max}`,
     mk:n => 'طراز ' + (n + 1), overclock:name => 'تعزيز فائق: ' + name, overclockTo:mk => `تعزيز فائق إلى ${mk}:`, change:(a, b, unit) => `${a} ← ${b} ${unit}`,
-    bank:n => `${n} خردة`, tabParts:'الترقيات', tabSkins:'المظاهر', tabMiles:'الإنجازات', tabStore:'العملات', fleet:'المركبة', allVehicles:'لكل المركبات',
+    bank:n => `${n} ذهب`, tabParts:'الترقيات', tabSkins:'المظاهر', tabMiles:'الإنجازات', tabStore:'المتجر', fleet:'المركبة', allVehicles:'لكل المركبات',
     vehicles:{
-      tank:['دبابة', 'المدفع الرئيسي.', 'درع ثقيل على الأرض. تتحوّل إلى مسيّرة.'],
+      tank:['دبابة', 'المدفع الرئيسي.', 'مركبة البداية. مدرّعة على الأرض وتتحوّل إلى مسيّرة.'],
       jet:['نفّاثة', 'ليزر مزدوج متتابع.', 'ثلاث نبضات سريعة من سبطانتين. تطير فوق الصخور وتتحوّل إلى مسيّرة.'],
-      heli:['مروحية', 'صواريخ متفجرة.', 'دفعة متوسطة المدى تصيب مجموعات كاملة. أمتن هيكل. تطير دائمًا.'],
-      shaheen:['شاهين', 'ذخائر موجّهة.', 'طلقات بعيدة المدى تلاحق هدفها. هيكل أخف. تطير دائمًا.'],
+      heli:['مروحية', 'صواريخ متفجرة.', 'دفعة متوسطة المدى تصيب مجموعات كاملة. تطير دائمًا.'],
+      shaheen:['شاهين', 'ذخائر موجّهة.', 'طلقات بعيدة المدى تلاحق هدفها. الأقوى والأسرع. تطير دائمًا.'],
     },
-    coins:n => `${n} عملة`, coinWord:'عملة', useCoins:n => `استخدام ${n} عملة؟`,
-    storeHelp:'تدفع العملات ثمن الترقيات والمظاهر عندما لا تكفي الخردة. كل عملة تساوي قطعة خردة.', storeTest:'متجر تجريبي: لا يُدفع أي مبلغ، والأسعار أمثلة فقط.',
-    sayPack:(n, cost) => `شراء ${n} عملة ${cost}`, packBuy:'شراء', packWait:'لحظة…', packGot:n => `+${n} عملة`, packTest:'شراء تجريبي، ولم يُخصم شيء',
-    packStates:{ pending:'الدفع قيد الانتظار. ستصل العملات عند اكتماله.', cancelled:'أُلغي الشراء ولم يُخصم شيء.', error:'لم يكتمل الشراء. حاول مجددًا.', unavailable:'المتجر غير متاح حاليًا.' },
+    gems:n => `${n} ألماس`, spend:n => `دفع ${n}؟`, tabLands:'الخرائط', power:n => `القوة ×${n}`,
+    lockTitle:name => `افتح: ${name}`, lockStats:['الصحة', 'الضرر', 'السرعة'], lockAds:'شاهد إعلانًا', lockAdsLeft:(a, b) => `شوهد ${a} من ${b}`, lockShort:n => `ينقصك ${n}`, lockedSkin:'افتح المركبة أولًا', rideGot:name => `تم فتح: ${name}`, rideReady:'جاهزة في الهنغار', sayLocked:name => name + '، مقفلة', adCounted:(a, b) => `احتُسب الإعلان ${a} من ${b}`,
+    tiers:{ base:'أساسي', common:'عادي', rare:'نادر', epic:'ملحمي', legendary:'أسطوري', mythic:'خرافي', ad:'مكافأة إعلان', iap:'مميّز' },
+    lands:{ grid:['شبكة الليل', 'الساحة الأصلية'], desert:['موقع الصحراء', 'كثبان وحجر رملي وطرق مغبرّة'], frost:['الجبهة المتجمدة', 'صفائح جليد وشظايا بلورية'], city:['مدينة النيون', 'منصات مضيئة ووحدات أسطح وطرق نيون'] },
+    landOn:'قيد الاستخدام', landUse:'استخدام', sayLand:(name, n) => `شراء خريطة ${name} مقابل ${n} ألماس`, sayLandUse:name => 'استخدام خريطة ' + name, landsHelp:'الخرائط تغيّر الشكل فقط، لا الصعوبة.',
+    coinPacks:'الذهب', gemPacks:'الألماس', restoreBuys:'استعادة المشتريات', restored:n => n ? `المظاهر المميّزة المستعادة: ${n}` : 'لا توجد مظاهر مميّزة لاستعادتها',
+    packTags:{ coins_500:'حزمة البداية', coins_2000:'مظهر نادر مع فائض', coins_10000:'موصى بها', coins_30000:'تفتح النفّاثة مع ترقيات', coins_100000:'تفتح الشاهين', coins_250000:'أفضل قيمة، للمظاهر الأسطورية', diamonds_100:'موقع الصحراء', diamonds_600:'الجبهة المتجمدة ومدينة النيون', diamonds_1400:'أفضل قيمة، تكفي لكل الخرائط' },
+    reroll:'تبديل البطاقات', rerollFree:n => `${n} مجانًا`, sayReroll:n => n ? `تبديل البطاقات الثلاث مقابل ${n} ذهب` : 'تبديل البطاقات الثلاث مجانًا', bossGift:n => `+${n} ألماس وتبديل مجاني`, bossGiftWhy:'مكافأة هزيمة الزعيم', adNone:['لا يتوفر إعلان الآن', 'حاول مجددًا بعد قليل'],
+    storeHelp:'يفتح الذهب المركبات والترقيات والمظاهر، وتكسبه في كل جولة. ويفتح الألماس الخرائط، وتحصل عليه أيضًا من الزعماء والإنجازات.', storeTest:'متجر تجريبي: لا يُدفع أي مبلغ، والأسعار أمثلة فقط.',
+    sayPack:(what, cost) => `شراء ${what} ${cost}`, packBuy:'شراء', packWait:'لحظة…', packGot:what => '+' + what, packTest:'شراء تجريبي، ولم يُخصم شيء',
+    packStates:{ pending:'الدفع قيد الانتظار. ستصل مشترياتك عند اكتماله.', cancelled:'أُلغي الشراء ولم يُخصم شيء.', error:'لم يكتمل الشراء. حاول مجددًا.', unavailable:'المتجر غير متاح حاليًا.' },
     signIn:'تسجيل الدخول عبر Google', signOut:'تسجيل الخروج', signedIn:'أنت مسجّل باسم', accWhy:'سجّل الدخول ليبقى تقدمك معك عند تغيير الجهاز.', accTest:'دخول تجريبي: لا يُستخدم أي حساب Google، والنسخة تبقى في هذا المتصفح.', accNone:'تسجيل الدخول غير متاح حاليًا.',
     accStates:{ saved:'تقدمك محفوظ على الإنترنت.', offline:'تعذّر الوصول إلى الحفظ على الإنترنت. ستعيد اللعبة المحاولة.', failed:'لم ينجح تسجيل الدخول. حاول مجددًا.' },
-    cloudFound:'وُجد حفظ مختلف على الإنترنت', cloudWhere:'اختر أحدهما من الإعدادات، ضمن بيانات الحفظ', cloudDiffers:(scrap, w) => `الحفظ على الإنترنت مختلف: ${scrap} خردة، أفضل موجة ${w}. لن يُستبدل شيء قبل أن تختار.`, cloudBad:'لا يستطيع هذا الإصدار قراءة الحفظ على الإنترنت. سيبقى كما هو ما لم تستبدله.', cloudLoad:'استخدام الحفظ على الإنترنت', cloudKeep:'إبقاء هذا الجهاز واستبدال الحفظ على الإنترنت',
-    buyPart:(name, cost) => `ترقية ${name} مقابل ${cost} خردة`, overPart:(name, cost) => `تعزيز فائق: ${name} مقابل ${cost} خردة`,
+    cloudFound:'وُجد حفظ مختلف على الإنترنت', cloudWhere:'اختر أحدهما من الإعدادات، ضمن بيانات الحفظ', cloudDiffers:(scrap, w) => `الحفظ على الإنترنت مختلف: ${scrap} ذهب، أفضل موجة ${w}. لن يُستبدل شيء قبل أن تختار.`, cloudBad:'لا يستطيع هذا الإصدار قراءة الحفظ على الإنترنت. سيبقى كما هو ما لم تستبدله.', cloudLoad:'استخدام الحفظ على الإنترنت', cloudKeep:'إبقاء هذا الجهاز واستبدال الحفظ على الإنترنت',
+    buyPart:(name, cost) => `ترقية ${name} مقابل ${cost} ذهب`, overPart:(name, cost) => `تعزيز فائق: ${name} مقابل ${cost} ذهب`,
     equip:'استخدام', equipped:'قيد الاستخدام', adUnlock:'شاهد إعلانًا لفتحه',
-    sayEquip:name => 'استخدام ' + name, sayEquipped:name => name + ' قيد الاستخدام', sayAd:name => 'شاهد إعلانًا لفتح ' + name, sayBuy:(name, cost) => `شراء ${name} مقابل ${cost} خردة`,
-    over:'اجتاحك العدو', newBest:'أفضل وقت جديد', best:t => 'أفضل وقت ' + t, tallyWave:'الموجة', tallyKills:() => 'إقصاء', tallyScrap:'الخردة المكتسبة',
+    sayEquip:name => 'استخدام ' + name, sayEquipped:name => name + ' قيد الاستخدام', sayAd:name => 'شاهد إعلانًا لفتح ' + name, sayBuy:(name, cost) => `شراء ${name} مقابل ${cost} ذهب`,
+    over:'اجتاحك العدو', newBest:'أفضل وقت جديد', best:t => 'أفضل وقت ' + t, tallyWave:'الموجة', tallyKills:() => 'إقصاء', tallyScrap:'الذهب المكتسب',
     revive:'شاهد إعلانًا لحياة إضافية', revivesLeft:n => `المتبقي في هذه الجولة: ${n}`,
     revived:'عدت إلى القتال', livesLeft:n => n ? `الأرواح الإضافية المتبقية: ${n}` : 'لم تبقَ أرواح إضافية في هذه الجولة',
     adTitle:'إعلان تجريبي', adText:'هذا إعلان مؤقت للتجربة. سيظهر هنا إعلان حقيقي بمكافأة بعد ربط خدمة إعلانات.', adClaim:'استلم المكافأة', adClose:'إغلاق دون مكافأة',
     mutNext:name => 'الموجة التالية: ' + name, mutWave:(n, name) => `الموجة ${n}: ${name}`, mutUntil:(name, effect, n) => `${name}: ${effect}. ينتهي بعد الموجة ${n}.`,
-    mileGot:name => 'إنجاز: ' + name, milePay:n => `+${n} خردة في الهنغار`, mileCount:(a, b) => `${a} من ${b}`, mileDone:'تم',
+    mileGot:name => 'إنجاز: ' + name, milePay:(n, g) => `+${n} ذهب${g ? `، +${g} ألماس` : ''}`, mileCount:(a, b) => `${a} من ${b}`, mileDone:'تم',
     quality:'الجودة', opt_high:'عالية', opt_low:'منخفضة', lowered:'خُفّضت الجودة إلى منخفضة', loweredWhy:'كانت اللعبة بطيئة. يمكنك تغييرها من الإعدادات.',
     qualityNote:(q, low) => q === 'high' ? 'توهج وظلال وجسيمات كاملة.' : q === 'low' ? 'توهج أقل وجسيمات أقل ودقة أدنى، للأجهزة الأبطأ.' : low ? 'تعمل بجودة منخفضة لأن العالية كانت بطيئة على هذا الجهاز.' : 'تبدأ بجودة عالية، وتنخفض إذا بقيت اللعبة بطيئة.',
     saveData:'بيانات الحفظ', exportSave:'تصدير الحفظ', importSave:'استيراد الحفظ', saveHint:'يُحفظ تقدمك في هذا المتصفح. صدّر نسخة قبل أن تمسح بياناته.', saveBox:'نص الحفظ',
-    exportHelp:'هذا حفظك كاملًا: الخردة والترقيات والمظاهر والإنجازات والإعدادات. انسخه أو نزّله كملف.', importHelp:'الصق نص الحفظ هنا، أو اختر الملف الذي نزّلته.',
+    exportHelp:'هذا حفظك كاملًا: الذهب والألماس والمركبات والترقيات والمظاهر والإنجازات والإعدادات. انسخه أو نزّله كملف.', importHelp:'الصق نص الحفظ هنا، أو اختر الملف الذي نزّلته.',
     copy:'نسخ', copied:'تم النسخ.', copyFail:'مُنع النسخ التلقائي. النص محدَّد، فيمكنك نسخه بنفسك.', download:'تنزيل ملف', downloaded:'بدأ التنزيل. إذا لم يظهر ملف، فاستخدم النسخ.',
-    chooseFile:'اختيار ملف', importDo:'استيراد', importSure:'استبدال تقدمي', imported:'تم استيراد الحفظ', importedSub:n => `${n} خردة في الهنغار`,
-    importFound:(scrap, w, miles) => `وُجد حفظ: ${scrap} خردة، أفضل موجة ${w}، الإنجازات ${miles}.`, importReplace:(scrap, w, c) => `سيحل محل ما لديك الآن: ${scrap} خردة، أفضل موجة ${w}.${c && c[0] !== c[1] ? ` وتصبح عملاتك ${c[1]} بدل ${c[0]}.` : ''}`, importRun:'ستنتهي الجولة المتوقفة.',
+    chooseFile:'اختيار ملف', importDo:'استيراد', importSure:'استبدال تقدمي', imported:'تم استيراد الحفظ', importedSub:n => `${n} ذهب في الهنغار`,
+    importFound:(scrap, w, miles) => `وُجد حفظ: ${scrap} ذهب، أفضل موجة ${w}، الإنجازات ${miles}.`, importReplace:(scrap, w, c) => `سيحل محل ما لديك الآن: ${scrap} ذهب، أفضل موجة ${w}.${c && c[0] !== c[1] ? ` ويصبح ألماسك ${c[1]} بدل ${c[0]}.` : ''}`, importRun:'ستنتهي الجولة المتوقفة.',
     importErr:{ empty:'لا يوجد ما يمكن استيراده بعد.', broken:'هذا النص غير مكتمل. انسخ الحفظ كاملًا ثم حاول مجددًا.', other:'هذا ليس حفظًا من لعبة معقل النيون.', newer:'هذا الحفظ من إصدار أحدث من اللعبة.', damaged:'هذا الحفظ تالف، فلم يتغير شيء.', file:'تعذّرت قراءة هذا الملف.' },
     muts: {
-      swift:['هجوم خاطف', 'مسيّرات وصواريخ أسرع، +60% خردة'],
-      salvage:['حمّى الخردة', 'خردة مضاعفة، لكن درعك أخف: +35% ضرر عليك'],
-      drones:['وابل الصواريخ', 'مسيّرات صواريخ إضافية، لكل منها خردة ×3'],
-      column:['رتل مدرّع', 'مدرّعات ثقيلة إضافية، بضعف الخبرة والخردة'],
+      swift:['هجوم خاطف', 'مسيّرات وصواريخ أسرع، +60% ذهب'],
+      salvage:['حمّى الذهب', 'ذهب مضاعف، لكن درعك أخف: +35% ضرر عليك'],
+      drones:['وابل الصواريخ', 'مسيّرات صواريخ إضافية، لكل منها ذهب ×3'],
+      column:['رتل مدرّع', 'مدرّعات ثقيلة إضافية، بضعف الخبرة والذهب'],
       core:['نواة غير مستقرة', '+35% لضررك، و+35% للضرر عليك'],
     },
     miles: {
-      flight:['أول تحوّل إلى طائرة', 'افتح أي مظهر طائرة غير مجاني'],
+      flight:['أجنحة جديدة', 'افتح أي مظهر طائرة غير مجاني'],
       wave10:['اجتياز الموجة 10', 'اجتز 10 موجات في جولة واحدة'],
       wave20:['اجتياز الموجة 20', 'اجتز 20 موجة في جولة واحدة'],
       wave30:['اجتياز الموجة 30', 'اجتز 30 موجة في جولة واحدة'],
       kills1k:['1,000 إقصاء', 'تُحسب من كل الجولات'],
       kills10k:['10,000 إقصاء', 'تُحسب من كل الجولات'],
+      jet1:['أول طائرة', 'افتح النفّاثة'], heli1:['التفوّق الجوي', 'افتح المروحية'], shaheen1:['ملك السماء', 'افتح الشاهين'], fleet:['الأسطول الكامل', 'افتح المركبات الأربع'],
+      runs25:['محارب قديم', 'ابدأ 25 جولة'], reroll20:['خبير البطاقات', 'بدّل بطاقات الترقية 20 مرة'], crates10:['الملاذ الأخير', 'اجمع 10 صناديق طوارئ'], bosses25:['صائد الزعماء', 'دمّر 25 زعيمًا'],
+      wave60:['إنهاء الموجة 60', 'أنهِ 60 موجة في جولة واحدة'], kills100k:['100,000 إقصاء', 'تُحسب من كل الجولات'],
+      skins5:['جامع المظاهر', 'امتلك 5 مظاهر غير مجانية'], skins15:['صالة العرض', 'امتلك 15 مظهرًا غير مجاني'], legend:['أسطورة', 'امتلك مظهرًا بسعر 100,000 ذهب أو أكثر'], million:['جامع المليون', 'امتلك مظهرًا بسعر 1,000,000 ذهب'],
+      adskin:['داعم', 'افتح مظهرًا بإعلان'], adskins:['راعي الإعلانات', 'افتح مظهر الإعلان لكل مركبة'], premium:['طيّار مميّز', 'امتلك مظهرًا مميّزًا'], explorer:['مستكشف', 'افتح خريطة ثانية'],
       overclock:['التعزيز الفائق الأول', 'خذ أول تعزيز فائق، في جولة أو في الهنغار'],
       bosses:['محطّم الزعماء', 'دمّر 5 زعماء'],
       quartet:['المجموعة الكاملة', 'دمّر كل واحد من الزعماء الأربعة'],
@@ -1033,9 +1114,9 @@ const I18N = {
       damage:['الضرر', n => `+${n < 5 ? 25 : 15}% ضرر لكل الأسلحة`],
       rate:['سرعة الإطلاق', n => n < 5 ? '+20% رشقات في الثانية' : `+${pct(F.rate(n + 1) / F.rate(n) - 1)} سرعة إطلاق، +10% ضرر`],
       multi:['طلقات متعددة', n => F.shots(n + 1) > F.shots(n) ? `القذائف في الرشقة: ${from(1, F.shots(n), F.shots(n + 1))}${n < 4 ? '' : '، +12% ضرر'}` : '+12% ضرر'],
-      speed:['سرعة الحركة', n => `+${pct(F.speed(n + 1) / F.speed(n) - 1)} سرعة`],
+      speed:['سرعة الحركة', n => `+${pct(speedWith(n + 1) / speedWith(n) - 1)} سرعة`],
       magnet:['المغناطيس', n => `+${pct(F.magnet(n + 1) / F.magnet(n) - 1)} لنطاق الالتقاط`],
-      health:['الصحة القصوى', n => `+${F.health(n + 1) - F.health(n)} للصحة القصوى، مع إصلاح 30`],
+      health:['الصحة القصوى', n => `+${Math.round((F.health(n + 1) - F.health(n)) * ride.mult)} للصحة القصوى، مع إصلاح ${Math.round(30 * ride.mult)}`],
       emp:['حلقة الصدمة الكهرومغناطيسية', n => n ? `+${pct(F.emp(n + 1).dmg / F.emp(n).dmg - 1)} ضرر، كل ${n1(F.emp(n + 1).every)} ث` : 'تشلّ المسيّرات القريبة كل 5 ث'],
       missile:['صواريخ موجّهة', n => `عدد الصواريخ: ${from(n, F.missile(n).count, F.missile(n + 1).count)}، كل ${n1(F.missile(n + 1).every)} ث`],
       aura:['هالة المفاعل', n => n ? `+${pct(F.aura(n + 1).dps / F.aura(n).dps - 1)} ضرر حرق` : 'تحرق كل ما يقترب منك'],
@@ -1052,26 +1133,27 @@ const I18N = {
       strike:['غارة جوية', n => `القنابل على أكبر تجمّع: ${from(n, F.strike(n).bombs, F.strike(n + 1).bombs)}، كل ${n1(F.strike(n + 1).every)} ث`],
       escort:['مسيّرات مرافقة', n => n < 4 ? `المسيّرات التي تطير معك وتطلق النار: ${from(n, n, n + 1)}` : `ضرر الطلقة ${pct(F.escort(n + 1).dmg)}`],
       crit:['ضربة حرجة فائقة', n => `فرصة الضربة: ${from(n, pct(F.crit(n).chance), pct(F.crit(n + 1).chance))}، بضرر ×${n1(F.crit(n + 1).x)}`],
-      regen:['إصلاح الهيكل', n => `الصحة المستعادة كل ثانية: ${from(n, n1(F.regen(n)), n1(F.regen(n + 1)))}`],
+      regen:['إصلاح الهيكل', n => `الصحة المستعادة كل ثانية: ${from(n, n1(F.regen(n) * ride.mult), n1(F.regen(n + 1) * ride.mult))}`],
       plating:['تدريع الطوارئ', n => `درع لمدة ${n1(F.plating(n + 1).shield)} ث عند انخفاض الصحة، −${pct(F.plating(n + 1).guard)} من الضرر`],
       pulse:['نبضة مغناطيسية', n => `تجذب البلورات البعيدة كل ${n1(F.pulse(n + 1).every)} ث${n < 3 ? '' : '، +5% خبرة'}`],
       nova:['التدمير الذاتي', n => n < 4 ? (n ? `ثمن الموجة من صحتك القصوى: ${from(n, pct(F.nova(n).cost), pct(F.nova(n + 1).cost))}` : `موجة تدمّر الطائرات القريبة مقابل ${pct(F.nova(1).cost)} من صحتك القصوى، ولا تقتلك`) : '+8% لضرر الموجة'],
       velocity:['سرعة القذائف', n => n < 6 ? '+18% لسرعة القذائف، +6% ضرر' : '+6% لضرر القذائف'],
       blast:['نطاق الانفجار', n => `+${n < 4 ? 14 : 5}% للمساحة، +10% لضرر الانفجار`],
-      greed:['جامع الخردة', n => `+${n < 5 ? 20 : 10}% خردة من الإقصاء`],
+      greed:['جامع الذهب', n => `+${n < 5 ? 20 : 10}% ذهب من الإقصاء`],
     },
-    parts: { armor:['درع الهيكل', 'صحة قصوى'], cannon:['المدفع الرئيسي', 'ضرر'], engine:['محرك الدفع', 'سرعة'], loader:['الملقّم الآلي', 'طلقة في الثانية'], magnet:['مغناطيس الخردة', 'نطاق الالتقاط'],
-      jcannon:['مدفع النفّاثة', 'ضرر'], jmorph:['محرك التحوّل', 'ث لشحن شكل المسيّرة'], jturn:['المناورة', 'سرعة، واستجابة أسرع'],
+    parts: { armor:['درع الهيكل', 'صحة قصوى'], cannon:['المدفع الرئيسي', 'ضرر'], engine:['محرك الدفع', 'سرعة'], loader:['الملقّم الآلي', 'طلقة في الثانية'], magnet:['مغناطيس الذهب', 'نطاق الالتقاط'],
+      jcannon:['مدفع النفّاثة', 'ضرر، وإطلاق أسرع'], jmorph:['محرك التحوّل', 'ث لشحن شكل المسيّرة'], jturn:['المناورة', 'سرعة، واستجابة أسرع'],
       hrotor:['المروحة', 'سرعة، واستجابة أسرع'], hgun:['رؤوس الصواريخ', 'ضرر'], hpods:['حاضنات الصواريخ', '% حمولة، وصواريخ أكثر في الدفعة'],
-      sseek:['التوجيه', 'مدى، وتتبّع أدق'], sblast:['شحنة الانفجار', 'ضرر'], sboost:['دفع الإطلاق', 'سرعة'] },
+      sseek:['التوجيه', 'مدى، وتتبّع أدق'], sblast:['شحنة الانفجار', 'ضرر، وإطلاق أسرع'], sboost:['دفع الإطلاق', 'سرعة'] },
     skins: {
       olive:['زيتوني البداية', 'طلاء ميداني قياسي'],
       desert:['تمويه الصحراء', 'بقع رملية وترابية'],
       cobalt:['معترضة الكوبالت', 'هيكل أزرق بخطوط ساطعة'],
       crimson:['الحارس القرمزي', 'أحمر داكن بخطوط سوداء'],
       obsidian:['السبج الذهبي', 'صفائح سوداء مطعّمة بالذهب'],
-      plasma:['نواة البلازما', 'بنفسجي بفتحات متوهجة'],
-      aegis:['المنشور الواقي', 'درع فاتح متعدد الأوجه'],
+      plasma:['نواة البلازما', 'هيكل بنفسجي بأقواس بلازما'],
+      aegis:['المنشور الواقي', 'درع سداسي بألوان الطيف'],
+      jet_hazard:['خط الخطر', 'خطوط تحذير'], jet_frost:['ضربة القطب', 'أمواج جليدية على أجنحة مائلة'], jet_phantom:['شبح البلازما', 'جناح خفي بدوائر بلازما'], jet_phoenix:['عنقاء النيون', 'أجنحة ملتهبة وأثر من الجمر'], jet_apex:['قمة الشفق', 'هيكل رئيسي بصفائح شفقية'], heli_hazard:['خط الإنقاذ', 'علامات حمراء وبيضاء'], heli_tide:['المد العميق', 'أمواج زرقاء محيطية'], heli_storm:['عاصفة الصحراء', 'أشرطة رمال متحركة'], heli_inferno:['الجحيم الأحمر', 'لهب من الذيل إلى المقدمة'], heli_wraith:['طيف الليل', 'هيكل أسود ببرق بنفسجي'], heli_emperor:['إمبراطور السماء', 'صفائح ذهبية وشرر أبيض'], heli_volt:['عدّاء الفولت', 'برق أخضر حمضي'], heli_titan:['تاج العملاق', 'هيكل رئيسي بدوائر نيون'], sh_frost:['حافة القطب', 'مربعات جليدية على أزرق داكن'], sh_copper:['دائرة النحاس', 'مسارات نحاسية متوهجة'], sh_dusk:['غازي الغسق', 'أمواج بلون الغروب'], sh_bolt:['صاعقة النيون', 'برق أصفر كهربائي'], sh_void:['رمح الفراغ', 'صفائح سداسية بنفسجية داكنة'], sh_galaxy:['صقر المجرّة', 'سديم ونجوم'], sh_solar:['التوهج الشمسي', 'نار الشمس على الجناحين'], sh_eclipse:['الكسوف الملكي', 'هيكل رئيسي أسود وذهبي بالنجوم'],
       jungle:['أدغال النيون', 'أخضر نيون ببقع بنية'],
       dunes:['كثبان النيون', 'رملي نيون ببقع برتقالية'],
       carbon:['كربون أزرق', 'نسيج كربوني ومربعات زرقاء'],
@@ -1134,34 +1216,41 @@ const weightOf = (u, p) => u.weight * (p.taken[u.id] ? 2.6 : 1) * (u.id === 'bla
 /* ---------- Vehicles ----------
    The registry every other part reads: what a vehicle fires, which Hangar parts it shows, how it moves. Its skins point back to it.
    power and drive: the parts that set damage and speed. turn: how quickly it answers the stick, plus agile for each drive level.
-   morph: can change into the drone form. The helicopter and the Shaheen fly already. */
-const isFree = k => !k.price && !k.ad;
+   morph: can change into the drone form. The helicopter and the Shaheen fly already.
+   mult: the power tier. Base HP, base damage and what every upgrade adds are all this many times the Tank's.
+   pace: its damage part also speeds up its fire, as the Auto-Loader does for the Tank.
+   price: coins to unlock it. ads: or this many rewarded ads instead. Set ads to 0 to sell it for coins only. */
+const isFree = k => k.unlockType === 'coins' && !k.price;
 const VEHICLES = {
-  tank:    { id:'tank',    gun:'cannon',  power:'cannon',  drive:'engine', parts:['cannon', 'armor', 'loader', 'engine', 'magnet'],  air:false, morph:true,  hp:1,   turn:18, agile:0,  trail:'tracks', hum:72,  icon:'M5 9h14v11H5zM8 12h8v5H8zM12 12V2' },
-  jet:     { id:'jet',     gun:'twin',    power:'jcannon', drive:'jturn',  parts:['jcannon', 'jmorph', 'jturn', 'armor', 'magnet'],  air:true,  morph:true,  hp:.95, turn:11, agile:.8, trail:'tips',   hum:124, icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z' },
-  heli:    { id:'heli',    gun:'rockets', power:'hgun',    drive:'hrotor', parts:['hrotor', 'hgun', 'hpods', 'armor', 'magnet'],     air:true,  morph:false, hp:1.2, turn:9,  agile:.9, trail:null,     hum:96,  icon:'M3 3l18 14M21 3L3 17M9.500 7h5v7l-2 2v6h-1v-6l-2-2zM9 21h6' },
-  shaheen: { id:'shaheen', gun:'guided',  power:'sblast',  drive:'sboost', parts:['sseek', 'sblast', 'sboost', 'armor', 'magnet'],   air:true,  morph:false, hp:.9,  turn:10, agile:.7, trail:'tips',   hum:146, icon:'M12 2l2 8 8 9v2h-8l-2-2-2 2H2v-2l8-9z' }
+  tank:    { id:'tank',    gun:'cannon',  power:'cannon',  drive:'engine', parts:['cannon', 'armor', 'loader', 'engine', 'magnet'],  air:false, morph:true,  mult:1,   price:0,      ads:0,  turn:18, agile:0,  trail:'tracks', hum:72,  icon:'M5 9h14v11H5zM8 12h8v5H8zM12 12V2' },
+  jet:     { id:'jet',     gun:'twin',    power:'jcannon', drive:'jturn',  parts:['jcannon', 'jmorph', 'jturn', 'armor', 'magnet'],  air:true,  morph:true,  mult:1.5, price:25000,  ads:5,  pace:true, turn:11, agile:.8, trail:'tips',   hum:124, icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z' },
+  heli:    { id:'heli',    gun:'rockets', power:'hgun',    drive:'hrotor', parts:['hrotor', 'hgun', 'hpods', 'armor', 'magnet'],     air:true,  morph:false, mult:2.5, price:50000,  ads:5,  turn:9,  agile:.9, trail:null,     hum:96,  icon:'M3 3l18 14M21 3L3 17M9.500 7h5v7l-2 2v6h-1v-6l-2-2zM9 21h6' },
+  shaheen: { id:'shaheen', gun:'guided',  power:'sblast',  drive:'sboost', parts:['sseek', 'sblast', 'sboost', 'armor', 'magnet'],   air:true,  morph:false, mult:4,   price:100000, ads:10, pace:true, turn:10, agile:.7, trail:'tips',   hum:146, icon:'M12 2l2 8 8 9v2h-8l-2-2-2 2H2v-2l8-9z' }
 };
 
 /* ---------- Hangar: permanent upgrades, skins and hulls ---------- */
 const grow = (base, step, more) => n => base * (n <= 10 ? 1 + step * n : 1 + 10 * step + more * (1 - .93 ** (n - 10)));
-const force = step => n => 10 + step * Math.min(n, 10) + 1.5 * past(n, 10);
+const force = mult => n => mult * (20 + 2 * Math.min(n, 10) + past(n, 10));
+const quicken = n => n <= 10 ? 1 + .04 * n : 1.4 + .6 * (1 - .93 ** (n - 10)); // fire rate
+// Past 460 each extra point of speed counts for a third, so the fastest builds stay steerable
+const fast = v => v <= 460 ? v : 460 + (v - 460) * .35;
+const drive = (base, mult) => { const raw = n => base + mult * (5.4 * Math.min(n, 10) + (n > 10 ? 54 * (1 - .93 ** (n - 10)) : 0)); return { raw, stat:n => fast(raw(n)) }; };
 // armor and magnet are shared by the whole fleet; every other part belongs to the vehicle that lists it
 const PARTS = [
   { id:'armor',  all:true, color:'#b06bff', cost:30, stat:n => 100 + 15 * n, icon:UP.health.icon },
-  { id:'cannon', color:'#ff3f5e', cost:40, stat:n => 10 + n + .5 * past(n, 10), icon:UP.damage.icon },
-  { id:'engine', color:'#5dffa8', cost:30, stat:n => 205 * (n <= 10 ? 1 + .03 * n : 1.3 + .3 * (1 - .93 ** (n - 10))), icon:UP.speed.icon },
-  { id:'loader', color:'#ffe36b', cost:40, stat:n => 2.6 * (n <= 10 ? 1 + .04 * n : 1.4 + .6 * (1 - .93 ** (n - 10))), icon:UP.rate.icon },
+  { id:'cannon', color:'#ff3f5e', cost:40, stat:force(1), icon:UP.damage.icon },
+  { id:'engine', color:'#5dffa8', cost:30, ...drive(180, 1), icon:UP.speed.icon },
+  { id:'loader', color:'#ffe36b', cost:40, stat:n => 2.6 * quicken(n), icon:UP.rate.icon },
   { id:'magnet', all:true, color:'#22e6ff', cost:20, stat:n => 95 * (n <= 10 ? 1 + .1 * n : 2 + 2 * (1 - .95 ** (n - 10))), icon:UP.magnet.icon },
-  { id:'jcannon',color:'#8dffd9', cost:40, stat:force(1.7), icon:'M9 3v18M15 3v18M9 3l-2 3M9 3l2 3M15 3l-2 3M15 3l2 3' },
+  { id:'jcannon',color:'#8dffd9', cost:40, stat:force(1.5), icon:'M9 3v18M15 3v18M9 3l-2 3M9 3l2 3M15 3l-2 3M15 3l2 3' },
   { id:'jmorph', color:'#ffd447', cost:35, stat:n => 4 + 10 * .94 ** n, icon:'M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4' },
-  { id:'jturn',  color:'#5dffa8', cost:30, stat:grow(228, .03, .3), icon:UP.speed.icon },
-  { id:'hrotor', color:'#5dffa8', cost:30, stat:grow(205, .032, .3), icon:'M12 12L3 5M12 12l9-7M12 12l-9 7M12 12l9 7M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4' },
-  { id:'hgun',   color:'#ff9a2e', cost:40, stat:force(1), icon:UP.missile.icon },
+  { id:'jturn',  color:'#5dffa8', cost:30, ...drive(270, 1.5), icon:UP.speed.icon },
+  { id:'hrotor', color:'#5dffa8', cost:30, ...drive(310, 2.5), icon:'M12 12L3 5M12 12l9-7M12 12l-9 7M12 12l9 7M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4' },
+  { id:'hgun',   color:'#ff9a2e', cost:40, stat:force(2.5), icon:UP.missile.icon },
   { id:'hpods',  color:'#ffe36b', cost:40, stat:n => 100 + 6 * Math.min(n, 10) + 3 * past(n, 10), icon:'M4 7h16v10H4zM8 7v10M12 7v10M16 7v10M4 12h16' },
   { id:'sseek',  color:'#7dfcff', cost:35, stat:grow(500, .03, .15), icon:UP.damage.icon },
-  { id:'sblast', color:'#ff7a3c', cost:40, stat:force(1.6), icon:UP.blast.icon },
-  { id:'sboost', color:'#5dffa8', cost:30, stat:grow(220, .03, .3), icon:'M12 2l4 7h-8zM9 9v6M15 9v6M12 9v9M8 20l4-2 4 2' }
+  { id:'sblast', color:'#ff7a3c', cost:40, stat:force(4), icon:UP.blast.icon },
+  { id:'sboost', color:'#5dffa8', cost:30, ...drive(380, 4), icon:'M12 2l4 7h-8zM9 9v6M15 9v6M12 9v9M8 20l4-2 4 2' }
 ];
 const PART = Object.fromEntries(PARTS.map(q => [q.id, q]));
 const PART_MAX = 10;
@@ -1169,44 +1258,90 @@ const PART_MAX = 10;
 const partCost = (part, n) => Math.round(Math.min(1e15, part.cost * 1.6 ** lvOf(n, PART_MAX) * 4 ** mkOf(n, PART_MAX)) / 5) * 5; // past the cap no bank can pay it
 
 /* Skins. Only looks: none changes a number.
-   vehicle: whose it is. No price and no ad means free. hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern.
-   camo: [patch colors], and edge: the neon line around each patch. These patterns are drawn by paintCamo(), shape by shape. seed picks the layout. */
+   vehicle: whose it is. hull: body, light: raised panels, dark: recesses, trim: glowing edges, accent: pattern. fx: two colors it leaves behind while moving.
+   camo: [colors], and edge: the neon line around each patch. These patterns are drawn by paintCamo(), shape by shape. seed picks the layout. crest: a second glowing line.
+   unlockType: 'coins' (price, 0 is free), 'ad' (one rewarded ad) or 'iap' (sku: the product id in Play Console; the store decides the amount).
+   Prices follow the tiers: Common 500, Rare 1,500, Epic 20,000, Legendary 100,000 to 150,000, Mythic 1,000,000. Each vehicle's list is in the order the Hangar shows. */
 const SKINS = [
-  { id:'olive',    vehicle:'tank', price:0,    hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
-  { id:'jungle',   vehicle:'tank', price:300,  hull:'#12401f', light:'#2f9a4a', dark:'#0a2010', trim:'#4dff7c', accent:'#b9ffca', pattern:'patches', camo:['#27b04c', '#a35a1f', '#0c2a14'], edge:'#ffa04d', seed:7 },
-  { id:'dunes',    vehicle:'tank', price:450,  hull:'#8a6a35', light:'#e0b766', dark:'#3d2710', trim:'#ffb04a', accent:'#fff0cf', pattern:'patches', camo:['#d9691a', '#d8b36a', '#5b3a17'], edge:'#ffcb70', seed:23 },
-  { id:'carbon',   vehicle:'tank', price:700,  hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:11 },
-  { id:'desert',   vehicle:'tank', price:400,  hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
-  { id:'cobalt',   vehicle:'tank', price:900,  hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
-  { id:'crimson',  vehicle:'tank', ad:true,    hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
-  { id:'obsidian', vehicle:'tank', price:3000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay' },
-  { id:'plasma',   vehicle:'tank', price:5000, hull:'#2b1356', light:'#5327a0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'vents' },
-  { id:'aegis',    vehicle:'tank', ad:true,    hull:'#5b6a92', light:'#b9c8ee', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'facet' },
-  // The free ones here and under the Shaheen are open for testing. Give one a price to put it in the store.
-  { id:'jet_military', vehicle:'jet', price:0, jet:'falcon', hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:5 },
-  { id:'jet_ghost',    vehicle:'jet', price:0, jet:'falcon', hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:9 },
-  { id:'jet_radio',    vehicle:'jet', price:0, jet:'falcon', hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:17 },
-  { id:'falcon',    vehicle:'jet', price:8000,  jet:'falcon',    hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
-  { id:'valkyrie',  vehicle:'jet', ad:true,     jet:'valkyrie',  hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
-  { id:'sovereign', vehicle:'jet', price:20000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4' },
-  { id:'heli_jungle', vehicle:'heli', price:0,   hull:'#0f4a22', light:'#2fae52', dark:'#082312', trim:'#39ff7a', accent:'#c2ffd4', pattern:'patches', camo:['#a8591c', '#26b850', '#7a3f14'], edge:'#ffa04d', seed:13 },
-  { id:'heli_night',  vehicle:'heli', price:600, hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:3 },
-  { id:'sh_military', vehicle:'shaheen', price:0, hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:29 },
-  { id:'sh_ghost',    vehicle:'shaheen', price:0, hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:31 },
-  { id:'sh_radio',    vehicle:'shaheen', price:0, hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:37 }
+  { id:'olive', vehicle:'tank', unlockType:'coins', price:0, hull:'#3f4b22', light:'#66783a', dark:'#1c2310', trim:'#a5d66a', accent:'#2f3919', pattern:'plain' },
+  { id:'jungle', vehicle:'tank', unlockType:'coins', price:500, hull:'#12401f', light:'#2f9a4a', dark:'#0a2010', trim:'#4dff7c', accent:'#b9ffca', pattern:'patches', camo:['#27b04c', '#a35a1f', '#0c2a14'], edge:'#ffa04d', seed:7 },
+  { id:'desert', vehicle:'tank', unlockType:'coins', price:500, hull:'#7a6139', light:'#a8884f', dark:'#3a2d18', trim:'#f0cb86', accent:'#54421f', pattern:'camo' },
+  { id:'dunes', vehicle:'tank', unlockType:'coins', price:1500, hull:'#8a6a35', light:'#e0b766', dark:'#3d2710', trim:'#ffb04a', accent:'#fff0cf', pattern:'patches', camo:['#d9691a', '#d8b36a', '#5b3a17'], edge:'#ffcb70', seed:23 },
+  { id:'cobalt', vehicle:'tank', unlockType:'coins', price:1500, hull:'#1b3676', light:'#2f5bb8', dark:'#0b1737', trim:'#6aa6ff', accent:'#d6e6ff', pattern:'stripe' },
+  { id:'carbon', vehicle:'tank', unlockType:'coins', price:20000, hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:11 },
+  { id:'obsidian', vehicle:'tank', unlockType:'coins', price:100000, hull:'#17161d', light:'#2d2b38', dark:'#08080b', trim:'#ffd447', accent:'#ffd447', pattern:'inlay', fx:['#ffd447', '#fff2b0'] },
+  { id:'plasma', vehicle:'tank', unlockType:'coins', price:1000000, hull:'#2b1356', light:'#7a3fe0', dark:'#120726', trim:'#cf8bff', accent:'#7dfcff', pattern:'bolt', camo:['#7dfcff', '#e08bff', '#5327a0'], edge:'#ffffff', seed:19, crest:true, fx:['#cf8bff', '#7dfcff'] },
+  { id:'crimson', vehicle:'tank', unlockType:'ad', hull:'#5c1426', light:'#96283f', dark:'#280811', trim:'#ff7583', accent:'#2a0a12', pattern:'stripe' },
+  { id:'aegis', vehicle:'tank', unlockType:'iap', sku:'skin_tank_aegis', hull:'#5b6a92', light:'#e4ecff', dark:'#29324d', trim:'#ffffff', accent:'#8fe9ff', pattern:'hex', camo:['#8fe9ff', '#ffc2ec', '#ffe9a8', '#b7ffd9'], edge:'#ffffff', seed:41, crest:true, fx:['#8fe9ff', '#ffc2ec'] },
+  { id:'jet_military', vehicle:'jet', unlockType:'coins', price:0, jet:'falcon', hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:5 },
+  { id:'jet_ghost', vehicle:'jet', unlockType:'coins', price:500, jet:'falcon', hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:9 },
+  { id:'jet_hazard', vehicle:'jet', unlockType:'coins', price:500, jet:'falcon', hull:'#1b1a16', light:'#4a4326', dark:'#0c0b08', trim:'#ffcf2e', accent:'#fff0a8', pattern:'hazard', camo:['#ffc21a'], edge:'#ffe27a', seed:3 },
+  { id:'jet_radio', vehicle:'jet', unlockType:'coins', price:1500, jet:'falcon', hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:17 },
+  { id:'jet_frost', vehicle:'jet', unlockType:'coins', price:1500, jet:'valkyrie', hull:'#1d4a66', light:'#8fd6f5', dark:'#0c2230', trim:'#a8ecff', accent:'#ffffff', pattern:'waves', camo:['#d8f6ff', '#4fb4e0', '#8fe0ff'], edge:'#ffffff', seed:12 },
+  { id:'falcon', vehicle:'jet', unlockType:'coins', price:20000, jet:'falcon', hull:'#33405f', light:'#5d7099', dark:'#141a2b', trim:'#8fd8ff', accent:'#c9e9ff' },
+  { id:'sovereign', vehicle:'jet', unlockType:'coins', price:100000, jet:'sovereign', hull:'#3a3524', light:'#776a3c', dark:'#17150c', trim:'#ffdf7a', accent:'#fff2c4', fx:['#ffdf7a', '#fff2c4'] },
+  { id:'jet_phantom', vehicle:'jet', unlockType:'coins', price:150000, jet:'phantom', hull:'#1a0f33', light:'#4a2590', dark:'#0b0618', trim:'#b46bff', accent:'#7dfcff', pattern:'circuit', camo:['#b46bff', '#7dfcff', '#5a2fb8'], edge:'#e6ccff', seed:21, crest:true, fx:['#b46bff', '#7dfcff'] },
+  { id:'jet_phoenix', vehicle:'jet', unlockType:'coins', price:1000000, jet:'phoenix', hull:'#5a1408', light:'#ff8a2e', dark:'#250703', trim:'#ff7a2e', accent:'#fff0a8', pattern:'flame', camo:['#ff3d1f', '#ff9a2e', '#ffe36b'], edge:'#fff3b0', seed:33, crest:true, fx:['#ff6a1f', '#ffe36b'] },
+  { id:'valkyrie', vehicle:'jet', unlockType:'ad', jet:'valkyrie', hull:'#4a2a4f', light:'#7f4d86', dark:'#1f1023', trim:'#ffa8f0', accent:'#ffd9f8' },
+  { id:'jet_apex', vehicle:'jet', unlockType:'iap', sku:'skin_jet_apex', jet:'apex', hull:'#0e2f38', light:'#d8fff6', dark:'#06161b', trim:'#5dffd8', accent:'#ffffff', pattern:'hex', camo:['#5dffd8', '#7dc8ff', '#c79bff', '#ffffff'], edge:'#ffffff', seed:47, crest:true, fx:['#5dffd8', '#c79bff'] },
+  { id:'heli_jungle', vehicle:'heli', unlockType:'coins', price:0, hull:'#0f4a22', light:'#2fae52', dark:'#082312', trim:'#39ff7a', accent:'#c2ffd4', pattern:'patches', camo:['#a8591c', '#26b850', '#7a3f14'], edge:'#ffa04d', seed:13 },
+  { id:'heli_night', vehicle:'heli', unlockType:'coins', price:500, hull:'#14161c', light:'#2b3040', dark:'#07080b', trim:'#3fb4ff', accent:'#9fdcff', pattern:'digital', camo:['#0f62c9', '#262b38', '#1b9bff'], edge:'#5cc6ff', seed:3 },
+  { id:'heli_hazard', vehicle:'heli', unlockType:'coins', price:1500, hull:'#7a1f16', light:'#e8e4da', dark:'#2b0b08', trim:'#ff8a6b', accent:'#ffffff', pattern:'hazard', camo:['#f4efe2'], edge:'#ffffff', seed:8 },
+  { id:'heli_tide', vehicle:'heli', unlockType:'coins', price:1500, hull:'#0c3a5c', light:'#2f8fc4', dark:'#061b2c', trim:'#4fd0ff', accent:'#d6f6ff', pattern:'waves', camo:['#1f7fc0', '#7fe4ff', '#125a8c'], edge:'#c9f6ff', seed:15 },
+  { id:'heli_storm', vehicle:'heli', unlockType:'coins', price:20000, hull:'#6e4f28', light:'#e0b06a', dark:'#2e1f0e', trim:'#ffc46b', accent:'#fff0cf', pattern:'ghost', camo:['#e0a55a', '#8a5a2a', '#ffdca0'], edge:'#fff0cf', seed:27 },
+  { id:'heli_inferno', vehicle:'heli', unlockType:'coins', price:100000, hull:'#3a0a0a', light:'#b8341c', dark:'#170404', trim:'#ff5a3c', accent:'#ffd9a0', pattern:'flame', camo:['#c81e14', '#ff6a1f', '#ffc04d'], edge:'#ffe08a', seed:31, fx:['#ff5a3c', '#ffc04d'] },
+  { id:'heli_wraith', vehicle:'heli', unlockType:'coins', price:150000, hull:'#0c0d18', light:'#2a2e55', dark:'#05060c', trim:'#8f7bff', accent:'#e2dcff', pattern:'bolt', camo:['#8f7bff', '#4fe0ff', '#3a2f8c'], edge:'#f0ecff', seed:44, crest:true, fx:['#8f7bff', '#4fe0ff'] },
+  { id:'heli_emperor', vehicle:'heli', unlockType:'coins', price:1000000, hull:'#4a3508', light:'#ffd447', dark:'#1e1503', trim:'#ffd447', accent:'#ffffff', pattern:'hex', camo:['#ffd447', '#fff2b0', '#ff9a2e', '#a8740c'], edge:'#fff6cf', seed:52, crest:true, fx:['#ffd447', '#ffffff'] },
+  { id:'heli_volt', vehicle:'heli', unlockType:'ad', hull:'#1c3a0c', light:'#7ad421', dark:'#0c1a05', trim:'#a8ff3d', accent:'#f0ffd0', pattern:'bolt', camo:['#a8ff3d', '#eaff6b', '#3f8a12'], edge:'#ffffff', seed:6 },
+  { id:'heli_titan', vehicle:'heli', unlockType:'iap', sku:'skin_heli_titan', hull:'#1c1f2e', light:'#ffffff', dark:'#0a0b12', trim:'#ff6ad5', accent:'#7dfcff', pattern:'circuit', camo:['#ff6ad5', '#7dfcff', '#ffe36b'], edge:'#ffffff', seed:58, crest:true, fx:['#ff6ad5', '#7dfcff'] },
+  { id:'sh_military', vehicle:'shaheen', unlockType:'coins', price:0, hull:'#35421f', light:'#6d8440', dark:'#161c0d', trim:'#b7f06a', accent:'#e4ffc0', pattern:'patches', camo:['#5f7a2c', '#6b4a24', '#1c240f'], edge:'#c6ff7a', seed:29 },
+  { id:'sh_ghost', vehicle:'shaheen', unlockType:'coins', price:500, hull:'#8d9bb4', light:'#dfe8f7', dark:'#3a4459', trim:'#e9f6ff', accent:'#ffffff', pattern:'ghost', camo:['#c3cfe2', '#6b7992', '#e6eefb'], edge:'#ffffff', seed:31 },
+  { id:'sh_frost', vehicle:'shaheen', unlockType:'coins', price:500, hull:'#23506a', light:'#a8e4fa', dark:'#0d2432', trim:'#a8ecff', accent:'#ffffff', pattern:'digital', camo:['#d8f6ff', '#5cb8dd', '#2f7fa6'], edge:'#ffffff', seed:18 },
+  { id:'sh_radio', vehicle:'shaheen', unlockType:'coins', price:1500, hull:'#141a0c', light:'#3b4d10', dark:'#080a04', trim:'#c8ff1f', accent:'#f2ff4a', pattern:'radio', camo:['#8fd400', '#e8f500', '#2b3a08'], edge:'#d9ff4a', seed:37 },
+  { id:'sh_copper', vehicle:'shaheen', unlockType:'coins', price:1500, hull:'#3a1d10', light:'#c4703a', dark:'#180b06', trim:'#ff9a5c', accent:'#ffe0c4', pattern:'circuit', camo:['#ff9a5c', '#e0b04a', '#8a4a24'], edge:'#ffd9b0', seed:14 },
+  { id:'sh_dusk', vehicle:'shaheen', unlockType:'coins', price:20000, hull:'#3a1440', light:'#d8508a', dark:'#17071a', trim:'#ff7ab8', accent:'#ffd9a8', pattern:'waves', camo:['#ff7ab8', '#ff9a5c', '#6a2a7a'], edge:'#ffe0c4', seed:26 },
+  { id:'sh_bolt', vehicle:'shaheen', unlockType:'coins', price:100000, hull:'#0a1a3a', light:'#2f6bff', dark:'#040a18', trim:'#4fa0ff', accent:'#f4ff6b', pattern:'bolt', camo:['#f4ff6b', '#4fd8ff', '#2f6bff'], edge:'#ffffff', seed:35, fx:['#f4ff6b', '#4fd8ff'] },
+  { id:'sh_void', vehicle:'shaheen', unlockType:'coins', price:150000, hull:'#0a0612', light:'#3a1f5c', dark:'#040208', trim:'#c04fff', accent:'#ff8af0', pattern:'hex', camo:['#c04fff', '#5a1f8c', '#ff4fb8', '#1f0f33'], edge:'#f0c4ff', seed:61, crest:true, fx:['#c04fff', '#ff4fb8'] },
+  { id:'sh_galaxy', vehicle:'shaheen', unlockType:'coins', price:1000000, hull:'#10103a', light:'#5a4fd8', dark:'#06061a', trim:'#8fa8ff', accent:'#ffffff', pattern:'stars', camo:['#7a3fd8', '#2f7fff', '#ff6ad5'], edge:'#ffffff', seed:72, crest:true, fx:['#ffffff', '#ff6ad5'] },
+  { id:'sh_solar', vehicle:'shaheen', unlockType:'ad', hull:'#5a3a06', light:'#ffb82e', dark:'#261803', trim:'#ffc43d', accent:'#fff4c4', pattern:'flame', camo:['#ff8a1f', '#ffc43d', '#fff0a0'], edge:'#fff6cf', seed:24 },
+  { id:'sh_eclipse', vehicle:'shaheen', unlockType:'iap', sku:'skin_shaheen_eclipse', hull:'#08080c', light:'#ffe9a8', dark:'#020204', trim:'#ffe08a', accent:'#ffffff', pattern:'stars', camo:['#ffb82e', '#ff5a3c', '#8a4fff'], edge:'#fff6cf', seed:83, crest:true, fx:['#ffe08a', '#ff8a4f'] }
 ];
+const TIERS = { base:'#9aa6d0', common:'#c9d4f5', rare:'#58a6ff', epic:'#c77bff', legendary:'#ffb02e', mythic:'#ff5fa2', ad:'#5dffa8', iap:'#7dfcff' };
+const tierName = k => k.unlockType !== 'coins' ? k.unlockType : !k.price ? 'base' : k.price < 1500 ? 'common' : k.price < 20000 ? 'rare' : k.price < 1e5 ? 'epic' : k.price < 1e6 ? 'legendary' : 'mythic';
 const SKIN = Object.fromEntries(SKINS.map(k => [k.id, k]));
 
-/* ---------- Coins ----------
-   Bought coins are counted apart from scrap and spend the same way: one coin covers one scrap. Scrap goes first, and using any coins
-   takes a second press. The amounts live here, never in what the store sends back. */
-const PACKS = [{ id:'coins_500', coins:500 }, { id:'coins_1500', coins:1500 }, { id:'coins_5000', coins:5000 }];
-const MAX_COINS = 1e9, MAX_ORDERS = 300;
-const COIN_ICON = 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7.500l4.500 4.500-4.500 4.500L7.500 12z';
+/* Maps. The ground's colors and what stands on it. Paths, hills and rocks follow the same rules on every one, so none is easier: a map is a look, like a skin.
+   price: in diamonds. ridge: darkest and lightest slope. road: edge, surface, dashes. hill and prop: which shapes paintChunk() draws. rock: darkest and lightest face, edge. */
+const LANDS = [
+  { id:'grid',   price:0,   bg:'#0d0f1a', grid:'#1a1f38', bold:'#232a4c', shade:'#090b15', ridge:[[16, 20, 38], [39, 47, 80]],   crest:'#2f3860', road:['#2b3560', '#181e38', '#333e6c'], hill:'slope', prop:'tree',  leaf:['#142d27', '#23493d', '#1d3f34'], rock:[[52, 60, 90], [122, 134, 176], '#98a4d2'] },
+  { id:'desert', price:100, bg:'#1a110a', grid:'#291b10', bold:'#38260f', shade:'#0e0905', ridge:[[42, 27, 15], [94, 62, 34]],   crest:'#7d5429', road:['#6b4827', '#2b1d11', '#8a6334'], hill:'dune',  prop:'spire', leaf:['#4a3018', '#8a5c30', '#6b4624'], rock:[[84, 54, 34], [180, 126, 82], '#e3ac70'] },
+  { id:'frost',  price:200, bg:'#0a151e', grid:'#122733', bold:'#1a3747', shade:'#060d13', ridge:[[22, 48, 66], [56, 98, 122]],  crest:'#4d8aa8', road:['#2c5a70', '#112531', '#4b87a0'], hill:'lake',  prop:'shard', leaf:['#1d4a60', '#6fb8d4', '#3a7c98'], rock:[[70, 104, 128], [176, 214, 234], '#d4f3ff'] },
+  { id:'city',   price:350, bg:'#0f0a1b', grid:'#1e1435', bold:'#2f1c52', shade:'#08050f', ridge:[[22, 14, 40], [46, 28, 80]],   crest:'#7a3fd0', road:['#6a2f9c', '#150e26', '#c452b4'], hill:'roof',  prop:'block', leaf:['#1d1436', '#5a37a0', '#2a1c4e'], rock:[[52, 42, 82], [128, 108, 184], '#b79bff'] }
+];
+const LAND = Object.fromEntries(LANDS.map(q => [q.id, q]));
+
+/* ---------- Money ----------
+   Coins (kept as `bank`, saved as 'scrap') are earned in every run and also sold in packs. They pay for vehicles, upgrades, skins and rerolls.
+   Diamonds come from bosses and milestones and are sold too. They pay for maps. The amounts live here, never in what the store sends back. */
+const PACKS = [
+  { id:'coins_500', coins:500 }, { id:'coins_2000', coins:2000 }, { id:'coins_10000', coins:10000, top:true }, { id:'coins_30000', coins:30000 }, { id:'coins_100000', coins:100000 }, { id:'coins_250000', coins:250000, top:true },
+  { id:'diamonds_100', diamonds:100 }, { id:'diamonds_600', diamonds:600 }, { id:'diamonds_1400', diamonds:1400, top:true }
+];
+const BOSS_DIAMONDS = 5;
+const MAX_BANK = 1e12, MAX_ORDERS = 300;
+const GEM_ICON = 'M6 4h12l4 6-10 11L2 10zM2 10h20M9 10l3 11 3-11M9 10l3-6 3 6';
 
 const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
 // These take whatever was stored or imported and return only what this version can use
-const readOwned = o => SKINS.filter(k => isFree(k) || Array.isArray(o.owned) && o.owned.includes(k.id)).map(k => k.id);
+// Version 4 gave these four a price. Before that they were free for testing and listed as owned, so an older save does not keep them.
+const WERE_FREE = ['jet_ghost', 'jet_radio', 'sh_ghost', 'sh_radio'];
+const readOwned = o => SKINS.filter(k => isFree(k) || Array.isArray(o.owned) && o.owned.includes(k.id) && (o.v >= 4 || !WERE_FREE.includes(k.id))).map(k => k.id);
+// Older saves could fly anything. They keep each vehicle that was paid for: one with a skin that is not free, or with upgrades of its own.
+const readGarage = o => Object.keys(VEHICLES).filter(id => id === 'tank' || (Array.isArray(o.garage) ? o.garage.includes(id)
+  : SKINS.some(k => k.vehicle === id && !isFree(k) && owned.has(k.id)) || VEHICLES[id].parts.some(q => !PART[q].all && parts[q] > 0)));
+const readViews = o => Object.fromEntries(Object.keys(VEHICLES).map(id => [id, whole(o.views?.[id], VEHICLES[id].ads)])); // ads watched so far toward each vehicle
+const readLands = o => LANDS.filter(q => !q.price || Array.isArray(o.lands) && o.lands.includes(q.id)).map(q => q.id);
+const readLand = o => LAND[lands.has(o.land) ? o.land : 'grid'];
 // Before version 3 there was one set of parts and the jets were skins of the tank. Whoever flew one keeps its cannon and engine levels on the new jet.
 const readParts = (o, skins) => {
   const was = !skins.worn && Array.isArray(skins.owned) && skins.owned.some(id => SKIN[id]?.vehicle === 'jet') ? { jcannon:o.cannon, jturn:o.engine } : {};
@@ -1216,7 +1351,7 @@ const readWorn = o => { // the skin each vehicle wears
   const last = SKIN[o.equipped], pick = id => (o.worn && typeof o.worn === 'object' ? o.worn[id] : last?.vehicle === id && last.id);
   return Object.fromEntries(Object.keys(VEHICLES).map(id => { const k = SKIN[pick(id)]; return [id, k?.vehicle === id && owned.has(k.id) ? k.id : SKINS.find(q => q.vehicle === id && isFree(q)).id]; }));
 };
-const readSkin = o => SKIN[worn[Object.hasOwn(VEHICLES, o.vehicle) ? o.vehicle : SKIN[o.equipped]?.vehicle || 'tank']];
+const readSkin = o => { const id = Object.hasOwn(VEHICLES, o.vehicle) ? o.vehicle : SKIN[o.equipped]?.vehicle; return SKIN[worn[garage.has(id) ? id : 'tank']]; };
 const readOrders = o => Array.isArray(o) ? o.filter(t => typeof t === 'string').slice(-MAX_ORDERS) : [];
 const readStats = o => Object.fromEntries(STATS.map(k => [k, whole(o.stats?.[k], 1e12)]));
 const readDone = o => MILESTONES.map(m => m.id).filter(id => Array.isArray(o.done) && o.done.includes(id));
@@ -1224,28 +1359,49 @@ const readDone = o => MILESTONES.map(m => m.id).filter(id => Array.isArray(o.don
 /* ---------- Milestones ----------
    Counted over every run in `stats`, and each one pays its scrap into the Hangar once. */
 // cleared: most waves cleared in one run. met: bosses met so far, which decides whose turn is next. The last four count each boss.
-const STATS = ['kills', 'bosses', 'intercepts', 'mutators', 'overclocks', 'cleared', 'met', ...BOSSES.map(b => b.id)];
+const STATS = ['kills', 'bosses', 'intercepts', 'mutators', 'overclocks', 'cleared', 'met', 'runs', 'rerolls', 'crates', ...BOSSES.map(b => b.id)];
+const REROLL_ICON = 'M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4', PALETTE = 'M4 4h10v6H4zM14 7h6v5h-9v3M9 15h4v6H9z', ownedSkins = (test = k => !isFree(k)) => SKINS.filter(k => owned.has(k.id) && test(k));
 const CHEVRONS = 'M5 9l7-5 7 5M5 15l7-5 7 5M5 21l7-5 7 5', TARGET = 'M12 2v5M12 17v5M2 12h5M17 12h5M12 9l3 3-3 3-3-3z';
 const MILESTONES = [
-  { id:'wave10',    pay:150,  goal:10,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
-  { id:'kills1k',   pay:300,  goal:1000,  color:'#ff7583', icon:TARGET, count:() => stats.kills },
-  { id:'overclock', pay:250,  goal:1,     color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z', count:() => stats.overclocks },
-  { id:'flight',    pay:500,  goal:1,     color:'#8fd8ff', icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z', count:() => SKINS.filter(k => VEHICLES[k.vehicle].air && !isFree(k) && owned.has(k.id)).length },
-  { id:'intercept', pay:250,  goal:100,   color:'#9ff4ff', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', count:() => stats.intercepts },
-  { id:'mutators',  pay:300,  goal:5,     color:'#ff9a2e', icon:'M3 6l6 6-6 6M10 6l6 6-6 6M17 6l4 6-4 6', count:() => stats.mutators },
-  { id:'bosses',    pay:600,  goal:5,     color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
-  { id:'wave20',    pay:500,  goal:20,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
-  { id:'wave30',    pay:1500, goal:30,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
-  { id:'quartet',   pay:800,  goal:4,     color:'#58a6ff', icon:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', count:() => BOSSES.filter(b => stats[b.id]).length },
-  { id:'wave40',    pay:2500, goal:40,    color:'#5dffa8', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8v4l3 2', count:() => stats.cleared },
-  { id:'kills10k',  pay:2000, goal:10000, color:'#ff7583', icon:TARGET, count:() => stats.kills }
+  { id:'wave10',    pay:150,  gems:5, goal:10,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'kills1k',   pay:300,  gems:5, goal:1000,  color:'#ff7583', icon:TARGET, count:() => stats.kills },
+  { id:'overclock', pay:250,  gems:5, goal:1,     color:'#ffe36b', icon:'M13 2L5 14h6l-1 8 8-12h-6z', count:() => stats.overclocks },
+  { id:'flight',    pay:500,  gems:5, goal:1,     color:'#8fd8ff', icon:'M12 2l2 8 8 6v2l-8-2-1 5h-2l-1-5-8 2v-2l8-6z', count:() => SKINS.filter(k => VEHICLES[k.vehicle].air && !isFree(k) && owned.has(k.id)).length },
+  { id:'intercept', pay:250,  gems:5, goal:100,   color:'#9ff4ff', icon:'M12 2l3 5v9H9V7zM9 11l-4 5h4M15 11l4 5h-4M12 19v3', count:() => stats.intercepts },
+  { id:'mutators',  pay:300,  gems:5, goal:5,     color:'#ff9a2e', icon:'M3 6l6 6-6 6M10 6l6 6-6 6M17 6l4 6-4 6', count:() => stats.mutators },
+  { id:'bosses',    pay:600,  gems:10, goal:5,     color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
+  { id:'wave20',    pay:500,  gems:10, goal:20,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'wave30',    pay:1500, gems:15, goal:30,    color:'#ffd447', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'quartet',   pay:800,  gems:10, goal:4,     color:'#58a6ff', icon:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', count:() => BOSSES.filter(b => stats[b.id]).length },
+  { id:'wave40',    pay:2500, gems:25, goal:40,    color:'#5dffa8', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4M12 8v4l3 2', count:() => stats.cleared },
+  { id:'kills10k',  pay:2000, gems:15, goal:10000, color:'#ff7583', icon:TARGET, count:() => stats.kills },
+  { id:'jet1',      pay:2500,  gems:10, goal:1,  color:'#8fd8ff', icon:VEHICLES.jet.icon, count:() => +garage.has('jet') },
+  { id:'heli1',     pay:5000,  gems:20, goal:1,  color:'#ff9a2e', icon:VEHICLES.heli.icon, count:() => +garage.has('heli') },
+  { id:'shaheen1',  pay:10000, gems:40, goal:1,  color:'#ffd447', icon:VEHICLES.shaheen.icon, count:() => +garage.has('shaheen') },
+  { id:'fleet',     pay:10000, gems:50, goal:4,  color:'#5dffa8', icon:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', count:() => garage.size },
+  { id:'runs25',    pay:1500,  gems:10, goal:25, color:'#c9d4f5', icon:'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4', count:() => stats.runs },
+  { id:'reroll20',  pay:1000,  gems:5,  goal:20, color:'#22e6ff', icon:REROLL_ICON, count:() => stats.rerolls },
+  { id:'crates10',  pay:1000,  gems:5,  goal:10, color:'#5dffa8', icon:'M4 7h16v13H4zM4 12h16M12 7v13M8 3h8v4H8z', count:() => stats.crates },
+  { id:'bosses25',  pay:5000,  gems:25, goal:25, color:'#ff9be8', icon:'M8 2.500h8L21.500 8v8L16 21.500H8L2.500 16V8zM9.500 8h5M9.500 12h5M9.500 16h5', count:() => stats.bosses },
+  { id:'wave60',    pay:10000, gems:50, goal:60, color:'#5dffa8', icon:CHEVRONS, count:() => stats.cleared },
+  { id:'kills100k', pay:15000, gems:50, goal:1e5, color:'#ff7583', icon:TARGET, count:() => stats.kills },
+  { id:'skins5',    pay:1000,  gems:10, goal:5,  color:'#58a6ff', icon:PALETTE, count:() => ownedSkins().length },
+  { id:'skins15',   pay:5000,  gems:30, goal:15, color:'#c77bff', icon:PALETTE, count:() => ownedSkins().length },
+  { id:'legend',    pay:5000,  gems:40, goal:1,  color:'#ffb02e', icon:'M12 2l3 7h7l-5.500 4.500L18.500 21 12 16.500 5.500 21l2-7.500L2 9h7z', count:() => ownedSkins(k => k.price >= 1e5).length },
+  { id:'million',   pay:25000, gems:100, goal:1, color:'#ff5fa2', icon:GEM_ICON, count:() => ownedSkins(k => k.price >= 1e6).length },
+  { id:'adskin',    pay:500,   gems:5,  goal:1,  color:'#5dffa8', icon:'M3 5h18v14H3zM10 9l5 3-5 3z', count:() => ownedSkins(k => k.unlockType === 'ad').length },
+  { id:'adskins',   pay:2500,  gems:20, goal:4,  color:'#5dffa8', icon:'M3 5h18v14H3zM10 9l5 3-5 3z', count:() => ownedSkins(k => k.unlockType === 'ad').length },
+  { id:'premium',   pay:5000,  gems:50, goal:1,  color:'#7dfcff', icon:'M3 18h18M4 15L3 6l5 4 4-6 4 6 5-4-1 9z', count:() => ownedSkins(k => k.unlockType === 'iap').length },
+  { id:'explorer',  pay:1000,  gems:0,  goal:2,  color:'#e0a96f', icon:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15', count:() => lands.size }
 ];
 const savedSkins = readJson('skins'), savedMiles = readJson('milestones');
-let bank = whole(store.get('scrap'), 1e12);
+let bank = whole(whole(store.get('scrap'), MAX_BANK) + whole(store.get('coins'), MAX_BANK), MAX_BANK), diamonds = whole(store.get('diamonds'), MAX_BANK); // before version 4 bought coins were counted apart from scrap
 const parts = readParts(readJson('hangar'), savedSkins), owned = new Set(readOwned(savedSkins)), stats = readStats(savedMiles), done = new Set(readDone(savedMiles));
+const garage = new Set(readGarage(savedSkins)), views = readViews(savedSkins), lands = new Set(readLands(savedSkins));
+let land = readLand(savedSkins);
 const worn = readWorn(savedSkins);
 let skin = readSkin(savedSkins), ride = VEHICLES[skin.vehicle]; // the skin decides the vehicle, so the two can never disagree
-let coins = whole(store.get('coins'), MAX_COINS), orders = readOrders(readJson('orders')); // orders: purchases already paid out, so none is counted twice
+let orders = readOrders(readJson('orders')); // orders: purchases already paid out, so none is counted twice
 function catchUp() { // what an older save already proves
   stats.dread += Math.max(0, stats.bosses - BOSSES.reduce((sum, b) => sum + stats[b.id], 0)); // before version 2 every boss was a Dreadnought
   stats.cleared = Math.max(stats.cleared, bestWave - 1);
@@ -1255,16 +1411,17 @@ function catchUp() { // what an older save already proves
 function checkMilestones() {
   for (const m of MILESTONES) {
     if (done.has(m.id) || m.count() < m.goal) continue;
-    done.add(m.id); bank += m.pay; saveProgress(); sfx.play('badge');
-    notify(() => [tx.mileGot(tx.miles[m.id][0]), tx.milePay(m.pay)]);
+    done.add(m.id); bank = Math.min(MAX_BANK, bank + m.pay); diamonds = Math.min(MAX_BANK, diamonds + m.gems); saveProgress(); sfx.play('badge');
+    notify(() => [tx.mileGot(tx.miles[m.id][0]), tx.milePay(full(m.pay), m.gems)]);
     if (state === 'hangar') openHangar();
   }
 }
+const speedWith = n => fast(PART[ride.drive].raw(parts[ride.drive]) * F.speed(n)); // with n Move Speed upgrades taken
 const stat = id => PARTS.find(q => q.id === id).stat(parts[id]);
-const wardrobe = () => ({ owned:[...owned], equipped:skin.id, vehicle:ride.id, worn });
+const wardrobe = () => ({ v:4, garage:[...garage], views, lands:[...lands], land:land.id, owned:[...owned], equipped:skin.id, vehicle:ride.id, worn });
 function saveProgress() {
   store.set('scrap', bank); store.set('hangar', JSON.stringify(parts));
-  store.set('skins', JSON.stringify(wardrobe())); store.set('coins', coins); store.set('orders', JSON.stringify(orders));
+  store.set('skins', JSON.stringify(wardrobe())); store.set('coins', 0); store.set('diamonds', diamonds); store.set('orders', JSON.stringify(orders));
   store.set('milestones', JSON.stringify({ done:[...done], stats }));
   syncSoon();
 }
@@ -1276,11 +1433,12 @@ function flush() {
 }
 
 /* ---------- Export and import ----------
-   One JSON object holding every key the game stores. Version 2 added counters. Version 3 added vehicles, their parts, coins and orders. Older text still loads, and one without coins leaves yours alone. parseSave() only reads. Nothing changes until applySave(), and that
+   One JSON object holding every key the game stores. Version 2 added counters. Version 3 added vehicles, their parts, coins and orders. Version 4 made scrap and coins one, and added diamonds, unlocked vehicles and maps.
+   Older text still loads, and one without diamonds leaves yours alone. Skins paid for with real money are never lost to an import. parseSave() only reads. Nothing changes until applySave(), and that
    replaces the values in memory as well, because the page writes those again when it closes. */
-const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 3, SAVE_LIMIT = 1e5;
+const SAVE_GAME = 'neon-holdout', SAVE_VERSION = 4, SAVE_LIMIT = 1e5;
 const progress = () => ({
-  best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, coins, orders, hangar:parts, skins:wardrobe(),
+  best:Math.round(topTime() * 100) / 100, bestWave:topWave(), scrap:bank, diamonds, orders, hangar:parts, skins:wardrobe(),
   milestones:{ done:[...done], stats }, settings, muted:sfx.muted });
 const saveText = () => JSON.stringify({ game:SAVE_GAME, version:SAVE_VERSION, saved:new Date().toISOString(), data:progress() });
 function parseSave(text) { // gives { save } or { error }
@@ -1293,45 +1451,49 @@ function parseSave(text) { // gives { save } or { error }
   if (o.version > SAVE_VERSION) return { error:'newer' };
   const d = o.data, nums = (box, keys) => plain(box) && keys.every(k => box[k] === undefined || num(box[k])), names = v => Array.isArray(v) && v.every(q => typeof q === 'string');
   const sound = num(d.best) && num(d.bestWave) && num(d.scrap) && nums(d.hangar, PARTS.map(q => q.id)) && plain(d.skins) && names(d.skins.owned) && (d.skins.worn === undefined || plain(d.skins.worn))
-    && (d.coins === undefined || num(d.coins)) && (d.orders === undefined || names(d.orders))
+    && (d.coins === undefined || num(d.coins)) && (d.diamonds === undefined || num(d.diamonds)) && ['garage', 'lands'].every(k => d.skins[k] === undefined || names(d.skins[k])) && (d.skins.views === undefined || plain(d.skins.views)) && (d.orders === undefined || names(d.orders))
     && plain(d.milestones) && names(d.milestones.done) && nums(d.milestones.stats, STATS) && (d.settings === undefined || plain(d.settings));
   return sound ? { save:d } : { error:'damaged' };
 }
+const goldIn = d => whole(whole(d.scrap, MAX_BANK) + whole(d.coins, MAX_BANK), MAX_BANK);
 function applySave(d) {
-  best = Math.min(d.best, 1e7); bestWave = whole(d.bestWave, 1e6); bank = whole(d.scrap, 1e12); time = 0; wave = 1;
-  if (d.coins !== undefined) { coins = whole(d.coins, MAX_COINS); orders = [...new Set([...orders, ...readOrders(d.orders)])].slice(-MAX_ORDERS); }
+  best = Math.min(d.best, 1e7); bestWave = whole(d.bestWave, 1e6); bank = goldIn(d); if (d.diamonds !== undefined) diamonds = whole(d.diamonds, MAX_BANK); time = 0; wave = 1;
+  orders = [...new Set([...orders, ...readOrders(d.orders)])].slice(-MAX_ORDERS);
   Object.assign(parts, readParts(d.hangar, d.skins)); Object.assign(stats, readStats(d.milestones));
-  owned.clear(); for (const id of readOwned(d.skins)) owned.add(id);
+  const paid = SKINS.filter(k => k.unlockType === 'iap' && owned.has(k.id)); owned.clear(); for (const id of [...readOwned(d.skins), ...paid.map(k => k.id)]) owned.add(id);
+  garage.clear(); for (const id of readGarage(d.skins)) garage.add(id); Object.assign(views, readViews(d.skins)); lands.clear(); for (const id of readLands(d.skins)) lands.add(id); setLand(readLand(d.skins));
   done.clear(); for (const id of readDone(d.milestones)) done.add(id);
   Object.assign(worn, readWorn(d.skins)); skin = readSkin(d.skins); ride = VEHICLES[skin.vehicle];
   if (cloud?.save && progressKey(cloud.save) === progressKey(progress())) cloud = null; // that was the online save, so the two agree now
   if (d.settings) Object.assign(settings, readSettings({ ...settings, ...d.settings }));
   if (typeof d.muted === 'boolean' && d.muted !== sfx.muted) sfx.toggle();
   mutator = coming = null; notices.length = 0;
-  notify(() => [tx.imported, tx.importedSub(bank)]); sfx.play('buy');
+  notify(() => [tx.imported, tx.importedSub(full(bank))]); sfx.play('buy');
   saveSettings(); flush(); catchUp();
   stepped = false; applyQuality(); setState('title'); openPanel(null); showLanguage(); // the paused run, if there was one, is over
 }
 
 /* ---------- Rewarded ads ----------
    AdManager.showRewarded(placement, onReward) is the only entry point the game uses. onReward runs once, and only
-   if the ad was watched to the end. Placements in use: 'extra_life' and 'unlock_<skin id>'.
-
-   TODO(ads): connect a real service here.
-     1. Load the SDK (AdMob through a Capacitor or Cordova plugin, or a web rewarded-ad SDK) and preload one ad.
-     2. In showRewarded, when an ad is ready, show it and call finish(true) from its "reward earned" event and
-        finish(false) from its "closed", "failed" or "no fill" events. Then return before the simulated ad opens.
-     3. Mute the game while a real ad plays, and ask for consent first where the law requires it.
-     4. If rewards ever carry real value, verify them on a server. Anything in this file can be edited by a player. */
+   if the ad was watched to the end. Placements in use: 'extra_life', 'unlock_<skin id>' and 'vehicle_<vehicle id>'.
+   In the Android app the ad comes from GooglePlayBridge.showRewardedAd(placement). In a browser with ALLOW_MOCK on, a simulated ad stands in.
+   With neither, the player is told that no ad is available and nothing is given.
+   Ask for ad consent first where the law requires it. If rewards ever carry real value, verify them on a server. */
 const AdManager = {
   SECONDS: 5, active: null,
   showRewarded(placement, onReward) {
     if (this.active) return false;
-    // TODO(ads): if (realSdk.isReady(placement)) { realSdk.show(placement, ...); return true; }
+    if (Bridge.mode !== 'mock') { this.real(placement, onReward); return true; }
     this.active = { placement, onReward, left:this.SECONDS, last:performance.now(), back:document.activeElement };
     $('ad').hidden = false; $('ad').focus({ preventScroll:true });
     this.active.timer = setInterval(() => this.tick(), 100); this.tick();
     return true;
+  },
+  async real(placement, onReward) {
+    const a = this.active = { placement, real:true }; sfx.sleep();
+    const r = await Promise.race([Bridge.showRewardedAd(placement), new Promise(go => setTimeout(go, 180000, { status:'error' }))]); // never locked out by an ad that does not answer
+    if (this.active === a) this.active = null; if (!document.hidden) sfx.wake();
+    if (r.status === 'rewarded') onReward(); else if (r.status !== 'closed') notify(() => tx.adNone);
   },
   tick() {
     const a = this.active, now = performance.now();
@@ -1341,7 +1503,7 @@ const AdManager = {
     $('adClaim').disabled = a.left > 0; $('adClose').hidden = a.left <= 0;
   },
   finish(rewarded) {
-    const a = this.active; if (!a || rewarded && a.left > 0) return;
+    const a = this.active; if (!a || a.real || rewarded && a.left > 0) return;
     clearInterval(a.timer); this.active = null; $('ad').hidden = true;
     if (a.back?.isConnected) a.back.focus({ preventScroll:true });
     if (rewarded) a.onReward();
@@ -1428,30 +1590,52 @@ function paintChunk(cx, cy) {
   const c = el.getContext('2d', { alpha:false }); // opaque: background and grid are baked in, so the ground is painted once a frame
   c.scale(el.width / (CHUNK + 2), el.width / (CHUNK + 2)); c.translate(1 - own.X, 1 - own.Y); c.lineJoin = c.lineCap = 'round';
   const near = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) near.push(chunkAt(cx + i, cy + j));
-  c.fillStyle = C.bg; c.fillRect(own.X - 1, own.Y - 1, CHUNK + 2, CHUNK + 2); c.lineWidth = 1;
+  c.fillStyle = land.bg; c.fillRect(own.X - 1, own.Y - 1, CHUNK + 2, CHUNK + 2); c.lineWidth = 1;
   for (const bold of [false, true]) {
-    c.strokeStyle = bold ? C.gridBold : C.grid; c.beginPath();
+    c.strokeStyle = bold ? land.bold : land.grid; c.beginPath();
     for (let d = 0; d <= CHUNK; d += 60) if ((d % 240 === 0) === bold) { c.moveTo(own.X + d, own.Y - 1); c.lineTo(own.X + d, own.Y + CHUNK + 1); c.moveTo(own.X - 1, own.Y + d); c.lineTo(own.X + CHUNK + 1, own.Y + d); }
     c.stroke();
   }
   // Ridges: faceted slopes lit from the upper left, kept close to the ground color
   for (const n of near) for (const q of n.ridges) {
     const at = (j, k) => { const [a, d] = q.pts[j % 9]; return [q.x + q.px * q.r * (1 - k) + Math.cos(a) * d * q.r * k, q.y + q.py * q.r * (1 - k) + Math.sin(a) * d * q.r * k]; };
+    if (land.hill === 'lake') { // a flat sheet of ice with a pale rim and cracks
+      shape(c, q.pts.map((_, j) => at(j, 1)), mix(...land.ridge, .45), land.crest, 2.5); shape(c, q.pts.map((_, j) => at(j, .82)), mix(...land.ridge, .8));
+      c.strokeStyle = land.leaf[1]; c.lineWidth = 1.4; c.globalAlpha = .6; c.beginPath(); for (const j of [0, 2, 5, 7]) { const [a, b] = at(j, .8), [x, y] = at(j + 1, .36); c.moveTo(a, b); c.lineTo(x, y); c.lineTo(...at(j + 4, .12)); } c.stroke(); c.globalAlpha = 1; continue;
+    }
+    if (land.hill === 'roof') { // a lit landing plate set into the street
+      shape(c, q.pts.map((_, j) => at(j, 1)), mix(...land.ridge, .35), land.crest, 2.5); shape(c, q.pts.map((_, j) => at(j, .74)), mix(...land.ridge, .85), '#ff6ad566', 1.6);
+      c.strokeStyle = land.leaf[1]; c.lineWidth = 1.6; c.beginPath(); for (let j = 0; j < 9; j++) { c.moveTo(...at(j, .74)); c.lineTo(...at(j, 1)); } c.stroke(); c.fillStyle = '#7dfcff88'; for (let j = 0; j < 9; j += 2) { const [x, y] = at(j, .87); c.fillRect(x - 2.5, y - 2.5, 5, 5); } continue;
+    }
     for (const [outer, inner] of [[1, .55], [.55, 0]]) for (let j = 0; j < 9; j++) {
-      const a = (q.pts[j][0] + q.pts[(j + 1) % 9][0] + (j === 8 ? TAU : 0)) / 2, lit = .5 + .5 * Math.cos(a - Math.PI * 1.25), tone = mix([16, 20, 38], [39, 47, 80], lit * (inner ? .75 : 1));
+      const a = (q.pts[j][0] + q.pts[(j + 1) % 9][0] + (j === 8 ? TAU : 0)) / 2, lit = .5 + .5 * Math.cos(a - Math.PI * 1.25), tone = mix(...land.ridge, lit * (inner ? .75 : 1));
       shape(c, [at(j, outer), at(j + 1, outer), at(j + 1, inner), at(j, inner)], tone, tone, 1);
     }
-    shape(c, q.pts.map((_, j) => at(j, 1)), null, '#2f3860', 1.5);
+    shape(c, q.pts.map((_, j) => at(j, 1)), null, land.crest, 1.5);
+    if (land.hill === 'dune') { c.strokeStyle = land.crest; c.lineWidth = 1.3; c.globalAlpha = .55; for (const k of [.35, .55, .75]) { c.beginPath(); for (let j = 4; j < 9; j++) c.lineTo(...at(j, k)); c.stroke(); } c.globalAlpha = 1; } // wind ripples
   }
   const trace = () => { for (const [x, y, dx, dy] of own.roads) { c.beginPath(); c.moveTo(x - dx * 4, y - dy * 4); c.lineTo(x, y); c.quadraticCurveTo(x + dx * 150, y + dy * 150, ...own.node); c.stroke(); } };
   if (own.roads.length) {
-    c.strokeStyle = '#2b3560'; c.lineWidth = 66; trace(); c.strokeStyle = '#181e38'; c.lineWidth = 61; trace();
-    c.strokeStyle = '#333e6c'; c.lineWidth = 2; c.setLineDash([12, 20]); c.lineCap = 'butt'; trace(); c.setLineDash([]);
+    c.strokeStyle = land.road[0]; c.lineWidth = 66; trace(); c.strokeStyle = land.road[1]; c.lineWidth = 61; trace();
+    c.strokeStyle = land.road[2]; c.lineWidth = 2; c.setLineDash([12, 20]); c.lineCap = 'butt'; trace(); c.setLineDash([]);
   }
   for (const n of near) for (const t of n.trees) { // trunk and shadow first, then two offset hexagon crowns
     const hex = (k, x, y, turn) => Array.from({ length:6 }, (_, i) => { const a = t.a + turn + i / 6 * TAU; return [x + Math.cos(a) * t.r * k, y + Math.sin(a) * t.r * k]; });
-    shape(c, hex(1, t.x + 5, t.y + 7, 0), '#090b15'); c.fillStyle = '#3a3027'; c.fillRect(t.x + t.r * .5, t.y + t.r * .6, 5, 7);
-    shape(c, hex(1, t.x, t.y, 0), '#142d27', '#23493d', 1.3); shape(c, hex(.58, t.x - 1.5, t.y - 2, .5), '#1d3f34');
+    const [dark, rim, light] = land.leaf;
+    if (land.prop === 'spire') { // sandstone, lit from the upper left
+      const p = Array.from({ length:5 }, (_, i) => { const a = t.a + i / 5 * TAU, d = t.r * (i % 2 ? .7 : 1); return [t.x + Math.cos(a) * d, t.y + Math.sin(a) * d]; });
+      shape(c, p.map(([x, y]) => [x + 5, y + 7]), land.shade); shape(c, p, dark, rim, 1.3); shape(c, [p[0], p[1], [t.x - 2, t.y - 3], p[4]], light); continue;
+    }
+    if (land.prop === 'shard') { // three crystals from one root
+      for (let i = 0; i < 3; i++) { const a = t.a + (i - 1) * .75, x = Math.cos(a), y = Math.sin(a), L = t.r * (i === 1 ? 1.35 : 1), w = t.r * .26, tip = [t.x + x * L, t.y + y * L], l = [t.x + x * L * .35 - y * w, t.y + y * L * .35 + x * w], r = [t.x + x * L * .35 + y * w, t.y + y * L * .35 - x * w];
+        shape(c, [[t.x, t.y], l, tip, r], dark, rim, 1.2); shape(c, [[t.x, t.y], l, tip], light); } continue;
+    }
+    if (land.prop === 'block') { // rooftop unit with lit vents
+      const w = t.r * .85; c.fillStyle = land.shade; c.fillRect(t.x - w + 5, t.y - w + 7, w * 2, w * 2); c.fillStyle = dark; c.fillRect(t.x - w, t.y - w, w * 2, w * 2); c.strokeStyle = rim; c.lineWidth = 1.6; c.strokeRect(t.x - w, t.y - w, w * 2, w * 2);
+      c.fillStyle = light; c.fillRect(t.x - w * .6, t.y - w * .6, w * 1.2, w * 1.2); c.fillStyle = t.a < 2 ? '#ff6ad5aa' : t.a < 4 ? '#7dfcffaa' : '#ffd447aa'; for (const k of [-.4, 0, .4]) c.fillRect(t.x - w * .45, t.y + w * k - 1, w * .9, 2); continue;
+    }
+    shape(c, hex(1, t.x + 5, t.y + 7, 0), land.shade); c.fillStyle = '#3a3027'; c.fillRect(t.x + t.r * .5, t.y + t.r * .6, 5, 7);
+    shape(c, hex(1, t.x, t.y, 0), dark, rim, 1.3); shape(c, hex(.58, t.x - 1.5, t.y - 2, .5), light);
   }
   return el;
 }
@@ -1554,7 +1738,32 @@ function paintCamo(c, glow, outline, k) {
   } else if (k.pattern === 'radio') { // glowing leaks and warning chevrons on a black hull
     for (let y = y0; y <= y1; y += 9) for (let x = x0; x <= x1; x += 11) if (r() < .5) patch(x + r() * 7, y + r() * 6, 2.4 + r() * 3, pick(k.camo), k.edge);
     c.strokeStyle = k.accent; c.lineWidth = 2; for (const x of [-13, -8, -3]) { c.beginPath(); c.moveTo(x, -9); c.lineTo(x + 5, 0); c.lineTo(x, 9); c.stroke(); }
+  } else if (k.pattern === 'hazard') { // broad slanted stripes
+    const lean = (y1 - y0) * .5; for (let x = x0 - lean; x < x1 + 8; x += 13) shape(c, [[x, y1], [x + 6.5, y1], [x + 6.5 + lean, y0], [x + lean, y0]], k.camo[0], k.edge, .7);
+  } else if (k.pattern === 'waves') { // stacked swells running nose to tail
+    let i = 0; for (let x = x0 - 4; x < x1 + 6; x += 6.5, i++) { c.strokeStyle = k.camo[i % k.camo.length]; c.lineWidth = i % 3 === 1 ? 1.6 : 3.2; c.beginPath(); for (let y = y0; y <= y1; y += 2) c.lineTo(x + Math.sin(y * .32 + i * .5) * 3.4, y); c.stroke(); }
+  } else if (k.pattern === 'flame') { // tongues of fire from the tail, three colors deep
+    k.camo.forEach((col, j) => { for (let y = y0; y <= y1; y += 5.5) { const len = (x1 - x0) * (.78 - j * .2) * (.6 + r() * .55), w = 5 - j * 1.2; shape(c, [[x0, y - w], [x0 + len * .55, y - w * .55 + r() * 2], [x0 + len, y + r() * 3 - 1.5], [x0 + len * .5, y + w * .7], [x0, y + w]], col); } });
+  } else if (k.pattern === 'bolt') { // forked lightning, each branch with a white-hot core
+    for (let i = 0; i < 7; i++) {
+      let x = x0 + r() * (x1 - x0) * .4, y = y0 + (i + .5) / 7 * (y1 - y0); const pts = [[x, y]]; for (let j = 0; j < 5; j++) pts.push([x += 5 + r() * 7, y += (j % 2 ? -1 : 1) * (2 + r() * 5)]);
+      for (const [col, w] of [[k.camo[i % k.camo.length], 2.6], [k.edge, .8]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (const q of pts) c.lineTo(...q); c.stroke(); }
+    }
+  } else if (k.pattern === 'circuit') { // traces that turn at 45 degrees and end in pads
+    for (let i = 0; i < 15; i++) {
+      const col = k.camo[i % k.camo.length], x = x0 + r() * (x1 - x0), y = y0 + (i + .5) / 15 * (y1 - y0), a = 5 + r() * 9, d = (r() < .5 ? -1 : 1) * (3 + r() * 4), ex = x + a + Math.abs(d) + 4 + r() * 6;
+      c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + a, y); c.lineTo(x + a + Math.abs(d), y + d); c.lineTo(ex, y + d); c.stroke(); c.fillStyle = k.edge; c.fillRect(x - 1.3, y - 1.3, 2.6, 2.6); c.fillStyle = col; c.fillRect(ex - 1.6, y + d - 1.6, 3.2, 3.2);
+    }
+  } else if (k.pattern === 'hex') { // honeycomb plates, some of them lit
+    const R = 5; for (let i = 0, x = x0; x <= x1 + R; x += R * 1.5, i++) for (let y = y0 + (i % 2) * R * .87; y <= y1 + R; y += R * 1.74) {
+      const lit = r() < .62; c.globalAlpha = lit ? .55 + r() * .45 : 1; shape(c, Array.from({ length:6 }, (_, j) => [x + Math.cos(j / 6 * TAU) * R * .92, y + Math.sin(j / 6 * TAU) * R * .92]), lit ? pick(k.camo) : k.dark, k.trim, .6);
+    } c.globalAlpha = 1;
+  } else if (k.pattern === 'stars') { // clouds of color under a scatter of stars
+    c.globalAlpha = .5; for (let i = 0; i < 16; i++) patch(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), 4 + r() * 5, k.camo[i % k.camo.length], null); c.globalAlpha = 1; c.fillStyle = k.edge;
+    for (let i = 0; i < 46; i++) { const z = .7 + r() * 1.1; c.fillRect(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0), z, z); }
+    for (let i = 0; i < 6; i++) { const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), z = 2.4 + r() * 1.6; shape(c, Array.from({ length:8 }, (_, j) => { const a = j / 8 * TAU, d = j % 2 ? z * .28 : z; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; }), k.edge); }
   }
+  if (k.crest) { const mx = (x0 + x1) / 2; shape(c, outline.map(([x, y]) => [mx + (x - mx) * .8, y * .74]), null, k.accent, 1.1); }
   c.restore();
 }
 function paintPattern(c, k, glow) { // drawn inside the hull outline only
@@ -1602,7 +1811,10 @@ function paintTurret(c, glow, _, k = skin) {
 const JETS = {
   falcon:    { body:[[37, 0], [22, -4], [9, -6], [-7, -25], [-17, -27], [-12, -9], [-21, -13], [-27, -12], [-22, -3]], panel:[[20, -2.500], [7, -4.500], [-7, -19], [-11, -18], [-9, -3]], jets:[[-22, 0, 3.4]], tips:[-15, 26] },
   valkyrie:  { body:[[35, 0], [20, -5], [4, -8], [-3, -10], [9, -31], [0, -32], [-15, -12], [-20, -20], [-29, -19], [-24, -4]], panel:[[17, -3], [2, -6], [-4, -11], [3, -26], [0, -27], [-14, -9], [-16, -3]], jets:[[-24, -6, 2.8], [-24, 6, 2.8]], tips:[2, 31] },
-  sovereign: { body:[[34, -4], [25, -11], [9, -13], [3, -36], [-13, -38], [-14, -15], [-23, -23], [-33, -22], [-30, -4]], panel:[[24, -3], [18, -8], [4, -10], [-1, -30], [-9, -31], [-11, -10], [-24, -8], [-24, -3]], jets:[[-30, -9, 3.2], [-30, 9, 3.2], [-13, -29, 2.6], [-13, 29, 2.6]], tips:[-10, 36] }
+  sovereign: { body:[[34, -4], [25, -11], [9, -13], [3, -36], [-13, -38], [-14, -15], [-23, -23], [-33, -22], [-30, -4]], panel:[[24, -3], [18, -8], [4, -10], [-1, -30], [-9, -31], [-11, -10], [-24, -8], [-24, -3]], jets:[[-30, -9, 3.2], [-30, 9, 3.2], [-13, -29, 2.6], [-13, 29, 2.6]], tips:[-10, 36] },
+  phantom:   { body:[[33, 0], [17, -7], [-4, -30], [-20, -36], [-15, -19], [-27, -13], [-18, -3]], panel:[[16, -2], [8, -8], [-6, -24], [-12, -20], [-10, -4]], jets:[[-20, -7, 2.8], [-20, 7, 2.8]], tips:[-14, 33] },
+  phoenix:   { body:[[38, 0], [25, -4], [15, -7], [7, -23], [-13, -38], [-8, -21], [-15, -12], [-22, -26], [-35, -30], [-27, -10], [-33, -3]], panel:[[22, -2], [12, -5], [3, -20], [-4, -24], [-2, -10], [-14, -4]], jets:[[-29, 0, 3.4], [-19, -13, 2.4], [-19, 13, 2.4]], tips:[-10, 35] },
+  apex:      { body:[[40, 0], [28, -4], [23, -14], [15, -15], [16, -7], [6, -9], [-11, -34], [-23, -36], [-14, -13], [-24, -21], [-33, -21], [-27, -4]], panel:[[24, -2], [6, -6], [-9, -28], [-14, -28], [-10, -9], [-18, -3]], jets:[[-28, -5, 3], [-28, 5, 3]], tips:[-17, 34] }
 };
 function paintJet(c, glow, burn, k = skin) {
   const j = JETS[k.jet];
@@ -1671,8 +1883,8 @@ function paintSaw(c, glow) {
 function paintRock(c, glow, i) {
   const n = 8, bits = i % 3, cracked = i > 2, at = (j, k) => { const a = j / n * TAU, d = 28 * (.86 + .16 * Math.sin((j % n) * 2.3 + bits * 1.7)) * k; return [Math.cos(a) * d, Math.sin(a) * d]; };
   c.fillStyle = '#090b15'; shape(c, Array.from({ length:n }, (_, j) => { const [x, y] = at(j, 1.06); return [x + 3, y + 4]; }), '#090b15');
-  for (let j = 0; j < n; j++) { const lit = .5 + .5 * Math.cos((j + .5) / n * TAU - Math.PI * 1.25); shape(c, [at(j, 1), at(j + 1, 1), [-3, -4]], mix([52, 60, 90], [122, 134, 176], lit)); }
-  shape(c, Array.from({ length:n }, (_, j) => at(j, 1)), null, '#98a4d2', 1.8);
+  for (let j = 0; j < n; j++) { const lit = .5 + .5 * Math.cos((j + .5) / n * TAU - Math.PI * 1.25); shape(c, [at(j, 1), at(j + 1, 1), [-3, -4]], mix(land.rock[0], land.rock[1], lit)); }
+  shape(c, Array.from({ length:n }, (_, j) => at(j, 1)), null, land.rock[2], 1.8);
   if (cracked) { c.strokeStyle = '#12162a'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-20, -8); c.lineTo(-6, -3); c.lineTo(-1, 8); c.lineTo(15, 13); c.moveTo(-6, -3); c.lineTo(5, -18); c.stroke(); }
 }
 function paintScout(c, glow, spin, lit) {
@@ -2061,14 +2273,14 @@ function recalc() {
   const p = player, n = id => p.taken[id] || 0, vel = F.velocity(n('velocity')), area = F.blast(n('blast'));
   const gun = GUNS[ride.gun];
   p.damage = stat(ride.power) * F.damage(n('damage')) * (1 + .1 * past(n('rate'), 5)) * (1 + .12 * past(n('multi'), 4));
-  p.rate = Math.min(12, (gun.rate || stat('loader')) * F.rate(n('rate'))); p.shots = F.shots(n('multi'));
-  p.turn = ride.turn + ride.agile * Math.min(parts[ride.drive], 10); p.speed = stat(ride.drive) * F.speed(n('speed')); p.magnet = Math.min(900, stat('magnet') * F.magnet(n('magnet')));
-  p.maxHp = Math.round(stat('armor') * ride.hp) + F.health(n('health'));
+  p.rate = Math.min(12, (gun.rate ? gun.rate * (ride.pace ? quicken(parts[ride.power]) : 1) : stat('loader')) * F.rate(n('rate'))); p.shots = F.shots(n('multi'));
+  p.turn = ride.turn + ride.agile * Math.min(parts[ride.drive], 10); p.speed = speedWith(n('speed')); p.magnet = Math.min(900, stat('magnet') * F.magnet(n('magnet')));
+  p.maxHp = Math.round((stat('armor') + F.health(n('health'))) * ride.mult);
   p.morphEvery = ride.id === 'jet' ? stat('jmorph') : MORPH.cd; p.morphTell = MORPH.tell * p.morphEvery / MORPH.cd;
   p.pierce = F.pierce(n('pierce')); p.rico = F.ricochet(n('ricochet')); p.side = F.side(n('side')); p.cryo = F.cryo(n('cryo'));
   p.cluster = F.cluster(n('cluster')); p.saw = F.saw(n('saw')); p.chain = F.chain(n('chain')); p.crit = F.crit(n('crit'));
-  p.shellSpeed = BULLET_SPEED * vel.speed; p.shellDmg = vel.dmg * p.pierce.dmg; p.range = gun.range() * (1 + .04 * Math.min(n('velocity'), 6)); p.shotV = p.shellSpeed * gun.v;
-  p.area = area.radius; p.areaDmg = area.dmg; p.greed = F.greed(n('greed')); p.regen = F.regen(n('regen'));
+  p.shellSpeed = BULLET_SPEED * vel.speed; p.shellDmg = vel.dmg * p.pierce.dmg; p.range = gun.range() * (1 + .04 * Math.min(n('velocity'), 6)); p.shotV = Math.max(p.shellSpeed * gun.v, p.speed * 1.3); // never outrun by its own vehicle
+  p.area = area.radius; p.areaDmg = area.dmg; p.greed = F.greed(n('greed')); p.regen = F.regen(n('regen')) * ride.mult;
   p.guard = n('plating') ? F.plating(n('plating')).guard : 0; p.xpGain = n('pulse') ? F.pulse(n('pulse')).xp : 1;
   for (const id of ['emp', 'missile', 'aura', 'mine', 'rail', 'flame', 'strike', 'escort', 'nova']) p[id] = n(id);
   overclocks = UPGRADES.reduce((sum, u) => sum + mkOf(n(u.id), u.max), 0);
@@ -2077,7 +2289,7 @@ function grant(id) {
   const p = player, reach = p.magnet, had = overclocks;
   p.taken[id] = Math.min(MAX_TAKEN, (p.taken[id] || 0) + 1); recalc();
   if (overclocks > had) { stats.overclocks++; checkMilestones(); }
-  if (id === 'health') p.hp = Math.min(p.maxHp, p.hp + 30);
+  if (id === 'health') p.hp = Math.min(p.maxHp, p.hp + 30 * ride.mult);
   else if (id === 'magnet') p.pulse = { from:reach, t:0 };
   else if (p.taken[id] === 1 && p[id + 'Cd'] !== undefined) p[id + 'Cd'] = id === 'nova' || id === 'plating' ? 0 : .5;
 }
@@ -2087,9 +2299,9 @@ function start() {
   newWorld();
   enemies = []; bullets = []; gems = []; particles = []; texts = []; treads = [];
   chips = []; orbs = []; missiles = []; pulses = []; rings = []; bombs = []; bolts = []; mines = []; drops = []; beams = []; boss = null; clearHazards();
-  time = kills = trauma = runScrap = 0; crate = null; spawnCd = .4; mutator = coming = null; bag = []; drawn = null; cam.x = 0; cam.y = -HUD.shift / zoom;
+  time = kills = trauma = runScrap = 0; crate = null; freeRerolls = FREE_REROLLS; paidRerolls = 0; stats.runs++; spawnCd = .4; mutator = coming = null; bag = []; drawn = null; cam.x = 0; cam.y = -HUD.shift / zoom;
   startWave(1);
-  setState('play');
+  setState('play'); checkMilestones();
   hintUntil = performance.now() + 6000; turnScreen();
 }
 function setState(next) {
@@ -2114,42 +2326,55 @@ function labelPause() { label($('pauseBtn'), state === 'paused' ? tx.resume : st
 function pause() { if (state === 'play') setState('paused'); }
 const mkBadge = mk => mk ? `<span class="mk">${tx.mk(mk)}</span>` : '';
 const pips = (l, max) => `<div class="pips" aria-label="${tx.pips(l, max)}" role="img">${'<i class="on"></i>'.repeat(l)}${'<i></i>'.repeat(max - l)}</div>`;
-const price = n => `<span class="scrap">${icon(SCRAP_ICON)}${short(n)}</span>`;
-const priceOf = (cost, key) => armed === key ? tx.useCoins(cost - bank) : price(cost);
+const price = n => `<span class="scrap">${icon(SCRAP_ICON)}${n < 1e7 ? full(n) : short(n)}</span>`;
+const gemPrice = n => `<span class="gems">${icon(GEM_ICON)}${full(n)}</span>`;
+const priceOf = (cost, key) => armed === key ? tx.spend(full(cost)) : price(cost);
+let look = ride; // the vehicle on show in the Hangar. A locked one can be looked at, while `ride` stays the one you play.
 function openHangar(tab = hangarTab) {
-  if (state !== 'hangar') { hangarFrom = state; armed = null; }
+  if (state !== 'hangar') { hangarFrom = state; armed = null; look = ride; }
   hangarTab = tab;
-  $('bank').innerHTML = `<span class="scrap">${icon(SCRAP_ICON)}<span>${tx.bank(bank)}</span></span><span class="coins">${icon(COIN_ICON)}<span>${tx.coins(coins)}</span></span>`;
+  $('bank').innerHTML = `<span class="scrap">${icon(SCRAP_ICON)}<span>${tx.bank(full(bank))}</span></span><span class="gems">${icon(GEM_ICON)}<span>${tx.gems(full(diamonds))}</span></span>`;
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.tab === tab);
-  $('shop').hidden = tab !== 'parts'; $('skins').hidden = tab !== 'skins'; $('miles').hidden = tab !== 'miles'; $('store').hidden = tab !== 'store';
-  $('fleet').hidden = $('rideInfo').hidden = tab !== 'parts' && tab !== 'skins';
-  if (!$('fleet').hidden) showFleet();
-  if (tab === 'parts') $('shop').innerHTML = ride.parts.map(id => {
-    const q = PART[id], n = parts[id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => { const x = q.stat(m) * (id === 'armor' ? ride.hp : 1); return x < 20 ? n1(x) : Math.round(x); }, over = l === PART_MAX, [name, unit] = tx.parts[id];
+  const fleet = tab === 'parts' || tab === 'skins', shut = fleet && !garage.has(look.id);
+  $('shop').hidden = tab !== 'parts' || shut; $('skins').hidden = tab !== 'skins'; $('lands').hidden = tab !== 'lands'; $('miles').hidden = tab !== 'miles'; $('store').hidden = tab !== 'store';
+  $('fleet').hidden = $('rideInfo').hidden = !fleet; $('locked').hidden = !shut;
+  if (fleet) showFleet();
+  if (shut) showLocked();
+  if (tab === 'parts') $('shop').innerHTML = shut ? '' : look.parts.map(id => {
+    const q = PART[id], n = parts[id], l = lvOf(n, PART_MAX), mk = mkOf(n, PART_MAX), cost = partCost(q, n), v = m => { const x = q.stat(m) * (id === 'armor' ? look.mult : 1); return x < 20 ? n1(x) : Math.round(x); }, over = l === PART_MAX, [name, unit] = tx.parts[id];
     return `<div class="part" style="--c:${q.color}">${icon(q.icon)}<div><strong>${name}${mkBadge(mk)}${q.all ? `<span class="all">${tx.allVehicles}</span>` : ''}</strong><span class="now">${over ? tx.overclockTo(tx.mk(mk + 1)) + ' ' : ''}${tx.change(v(n), v(n + 1), unit)}</span>${pips(l, PART_MAX)}</div>
-      <button type="button" data-part="${id}"${armed === id ? ' class="sure"' : ''} aria-label="${armed === id ? tx.useCoins(cost - bank) : over ? tx.overPart(name, cost) : tx.buyPart(name, cost)}"${bank + coins < cost ? ' disabled' : ''}>${priceOf(cost, id)}</button></div>`;
+      <button type="button" data-part="${id}"${armed === id ? ' class="sure"' : ''} aria-label="${armed === id ? tx.spend(full(cost)) : over ? tx.overPart(name, full(cost)) : tx.buyPart(name, full(cost))}"${bank < cost ? ' disabled' : ''}>${priceOf(cost, id)}</button></div>`;
   }).join('');
   else if (tab === 'miles') $('miles').innerHTML = MILESTONES.map(m => {
     const got = done.has(m.id), n = Math.min(m.goal, m.count()), [name, about] = tx.miles[m.id];
-    return `<div class="mile${got ? ' done' : ''}" style="--c:${m.color}"><span class="medal">${icon(m.icon)}</span><div><strong>${name}</strong><span class="now">${about}${got || m.goal === 1 ? '' : ` <span class="count">(${tx.mileCount(n, m.goal)})</span>`}</span>${got || m.goal === 1 ? '' : `<div class="track"><i style="width:${n / m.goal * 100}%"></i></div>`}</div>
-      <div class="pay">${price(m.pay)}${got ? `<span class="got">${tx.mileDone}</span>` : ''}</div></div>`;
+    return `<div class="mile${got ? ' done' : ''}" style="--c:${m.color}"><span class="medal">${icon(m.icon)}</span><div><strong>${name}</strong><span class="now">${about}${got || m.goal === 1 ? '' : ` <span class="count">(${tx.mileCount(full(n), full(m.goal))})</span>`}</span>${got || m.goal === 1 ? '' : `<div class="track"><i style="width:${n / m.goal * 100}%"></i></div>`}</div>
+      <div class="pay">${price(m.pay)}${m.gems ? gemPrice(m.gems) : ''}${got ? `<span class="got">${tx.mileDone}</span>` : ''}</div></div>`;
   }).join('');
   else if (tab === 'store') showStore();
+  else if (tab === 'lands') showLands();
   else {
-    $('skins').innerHTML = SKINS.filter(k => k.vehicle === ride.id).map(k => {
-      const has = owned.has(k.id), on = k === skin, [name, about] = tx.skins[k.id];
-      const [cls, text, off] = on ? ['', tx.equipped, true] : has ? ['own', tx.equip, false] : k.ad ? ['ad', tx.adUnlock, false] : [armed === k.id ? 'sure' : '', priceOf(k.price, k.id), bank + coins < k.price];
-      return `<div class="skin${on ? ' on' : ''}" style="--c:${k.trim}"><canvas data-skin="${k.id}"></canvas><strong>${name}</strong><span class="now">${about}</span>
-        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${on ? tx.sayEquipped(name) : has ? tx.sayEquip(name) : k.ad ? tx.sayAd(name) : armed === k.id ? tx.useCoins(k.price - bank) : tx.sayBuy(name, k.price)}"${off ? ' disabled' : ''}>${text}</button></div>`;
+    $('skins').innerHTML = SKINS.filter(k => k.vehicle === look.id).map(k => {
+      const has = owned.has(k.id), on = k === skin, how = k.unlockType, [name, about] = tx.skins[k.id], cash = esc(prices[k.sku] || ''), busy = packBusy === k.sku;
+      const [cls, text, off, say] = shut ? ['', tx.lockedSkin, true, `${name}. ${tx.lockedSkin}`] : on ? ['', tx.equipped, true, tx.sayEquipped(name)] : has ? ['own', tx.equip, false, tx.sayEquip(name)]
+        : how === 'ad' ? ['ad', tx.adUnlock, false, tx.sayAd(name)] : how === 'iap' ? ['iap', busy ? tx.packWait : cash || tx.packBuy, !!packBusy || Bridge.mode === 'none', tx.sayPack(name, cash)]
+        : [armed === k.id ? 'sure' : '', priceOf(k.price, k.id), bank < k.price, armed === k.id ? tx.spend(full(k.price)) : tx.sayBuy(name, full(k.price))];
+      return `<div class="skin${on ? ' on' : ''}" style="--c:${k.trim};--t:${TIERS[tierName(k)]}"><span class="tierName">${tx.tiers[tierName(k)]}</span><canvas data-skin="${k.id}"></canvas><strong>${name}</strong><span class="now">${about}</span>
+        <button type="button" class="${cls}" data-skin="${k.id}" aria-label="${say}"${off ? ' disabled' : ''}>${text}</button></div>`;
     }).join('');
     for (const el of $('skins').querySelectorAll('canvas')) previewSkin(el, SKIN[el.dataset.skin]);
   }
   if (state !== 'hangar') setState('hangar');
 }
+function showLocked() {
+  const v = look, top = VEHICLES.shaheen, name = tx.vehicles[v.id][0], stats = [[stat('armor') * v.mult, stat('armor') * top.mult], [stat(v.power), stat(top.power)], [stat(v.drive), stat(top.drive)]], short = v.price - bank, key = 'ride_' + v.id;
+  $('locked').innerHTML = `<h3>${tx.lockTitle(name)}</h3><dl>${stats.map(([n, most], i) => `<dt>${tx.lockStats[i]}</dt><div class="meter"><i style="width:${Math.min(100, n / most * 100)}%"></i></div><dd>${Math.round(n)}</dd>`).join('')}</dl>
+    <div class="ways"><button type="button" data-unlock="coins"${armed === key ? ' class="sure"' : ''}${short > 0 ? ' disabled' : ''}>${priceOf(v.price, key)}${short > 0 ? `<small>${tx.lockShort(full(short))}</small>` : ''}</button>${v.ads ? `<button type="button" class="ad" data-unlock="ad">${tx.lockAds}<small>${tx.lockAdsLeft(views[v.id], v.ads)}</small></button>` : ''}</div>`;
+}
+const LOCK_ICON = 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4';
 function showFleet() {
-  $('fleet').innerHTML = Object.keys(VEHICLES).map(id => `<button type="button" data-ride="${id}" aria-pressed="${id === ride.id}"><canvas></canvas><span class="rideName">${tx.vehicles[id][0]}</span></button>`).join('');
+  $('fleet').innerHTML = Object.keys(VEHICLES).map(id => `<button type="button" data-ride="${id}" aria-pressed="${id === look.id}"${garage.has(id) ? '' : ` class="shut" aria-label="${tx.sayLocked(tx.vehicles[id][0])}"`}><canvas></canvas><span class="rideName">${tx.vehicles[id][0]}</span>${garage.has(id) ? '' : `<span class="tag">${icon(LOCK_ICON)}${short(VEHICLES[id].price)}</span>`}</button>`).join('');
   for (const b of $('fleet').children) previewSkin(b.firstChild, SKIN[worn[b.dataset.ride]]);
-  const [, gun, about] = tx.vehicles[ride.id]; $('rideInfo').innerHTML = `<b>${gun}</b> ${about}`;
+  const [, gun, about] = tx.vehicles[look.id]; $('rideInfo').innerHTML = `<b>${gun}</b> ${about}<span class="tier">${tx.power(look.mult)}</span>`;
 }
 function previewSkin(el, k) {
   const q = dpr * 1.25, air = VEHICLES[k.vehicle].air; el.width = 130 * dpr; el.height = 96 * dpr;
@@ -2160,15 +2385,16 @@ function previewSkin(el, k) {
   if (k.vehicle === 'heli') for (const [x, y, R] of COPTER_ROTOR) { c.strokeStyle = R > 20 ? '#e9fff0' : k.trim; c.lineWidth = 2; c.globalAlpha = .6; c.beginPath(); for (let i = 0; i < 4; i++) { const a = .4 + i / 4 * TAU; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } c.stroke(); }
 }
 function refocus(sel) { const b = document.querySelector(sel); (b && !b.disabled ? b : $('hangar')).focus({ preventScroll:true }); }
-// Scrap first, then coins. `armed` remembers the one purchase that was told it would use coins; the second press goes through.
+// Large sums take a second press. `armed` remembers which purchase had its first.
+const SURE_FROM = 10000;
 let armed = null;
 function pay(cost, key) {
-  const extra = Math.max(0, cost - bank); if (extra > coins) return false;
-  if (extra && armed !== key) { armed = key; return false; }
-  armed = null; bank -= cost - extra; coins -= extra; return true;
+  if (cost > bank) return false;
+  if (cost >= SURE_FROM && armed !== key) { armed = key; return false; }
+  armed = null; bank -= cost; return true;
 }
 function buy(id) {
-  const q = PART[id]; if (!q || state !== 'hangar' || !ride.parts.includes(id)) return;
+  const q = PART[id]; if (!q || state !== 'hangar' || !garage.has(look.id) || !look.parts.includes(id)) return;
   const mk = mkOf(parts[id], PART_MAX), paid = pay(partCost(q, parts[id]), id);
   if (paid) {
     parts[id]++; saveProgress(); sfx.unlock(); sfx.play('buy');
@@ -2177,30 +2403,112 @@ function buy(id) {
   openHangar('parts'); refocus(`#shop [data-part="${id}"]`); // keep keyboard focus on the same part
 }
 function equip(k) {
-  skin = k; ride = VEHICLES[k.vehicle]; worn[k.vehicle] = k.id; armed = null; saveProgress(); buildSprites(); sfx.unlock(); sfx.play('buy');
+  skin = k; look = ride = VEHICLES[k.vehicle]; worn[k.vehicle] = k.id; armed = null; saveProgress(); buildSprites(); sfx.unlock(); sfx.play('buy');
   if (state === 'hangar') { openHangar(); refocus('#hangar'); }
 }
-function unlockSkin(k) { owned.add(k.id); equip(k); sfx.play('unlock'); checkMilestones(); }
+// Payments and real ads answer later, when a run may already be under way. Then the skin is only added, not put on.
+const inHangar = k => state === 'hangar' && garage.has(k.vehicle);
+function unlockSkin(k) { owned.add(k.id); if (inHangar(k)) equip(k); else saveProgress(); sfx.play('unlock'); checkMilestones(); }
 function pickSkin(id) {
-  const k = SKIN[id]; if (!k || state !== 'hangar' || k === skin) return;
+  const k = SKIN[id]; if (!k || state !== 'hangar' || k === skin || !garage.has(k.vehicle)) return;
   if (owned.has(id)) equip(k);
-  else if (k.ad) AdManager.showRewarded('unlock_' + id, () => unlockSkin(k));
+  else if (k.unlockType === 'ad') watchAdForSkin(k.vehicle, id);
+  else if (k.unlockType === 'iap') purchaseIapSkin(k.vehicle, id, k.sku);
   else if (pay(k.price, id)) unlockSkin(k); else { openHangar('skins'); refocus(`#skins [data-skin="${id}"]:is(button)`); }
 }
-function pickVehicle(id) { if (state === 'hangar' && Object.hasOwn(VEHICLES, id) && id !== ride.id) { equip(SKIN[worn[id]]); refocus(`#fleet [data-ride="${id}"]`); } }
+// One rewarded ad, one skin. Which ad plays is AdManager's business; false means the request made no sense or an ad is already open.
+function watchAdForSkin(vehicleId, skinId) {
+  const k = SKIN[skinId]; if (!k || k.vehicle !== vehicleId || k.unlockType !== 'ad' || owned.has(skinId)) return false;
+  return AdManager.showRewarded('unlock_' + skinId, () => unlockSkin(k));
+}
+// Resolves to true once the skin is safely in the save
+async function purchaseIapSkin(vehicleId, skinId, sku) {
+  const k = SKIN[skinId]; if (!k || k.vehicle !== vehicleId || k.unlockType !== 'iap' || k.sku !== sku || owned.has(skinId) || packBusy) return false;
+  packBusy = sku; sfx.unlock(); if (state === 'hangar') openHangar();
+  const r = await Bridge.purchaseSkin(sku); packBusy = null;
+  const got = r.status === 'purchased' && grantSkin({ productId:sku, token:r.token });
+  if (!got) { const why = r.status !== 'purchased' && Object.hasOwn(tx.packStates, r.status) ? r.status : 'error'; notify(() => [tx.skins[skinId][0], tx.packStates[why]]); }
+  if (state === 'hangar') openHangar();
+  return got;
+}
+function grantSkin(r, quiet) {
+  const k = SKINS.find(q => q.unlockType === 'iap' && q.sku === r?.productId); if (!k || typeof r.token !== 'string' || !r.token) return false;
+  if (!owned.has(k.id)) {
+    if (quiet) { owned.add(k.id); saveProgress(); checkMilestones(); }
+    else { unlockSkin(k); const test = Bridge.mode === 'mock'; notify(() => [tx.packGot(tx.skins[k.id][0]), test ? tx.packTest : '']); }
+  }
+  if (readOwned(readJson('skins')).includes(k.id)) Bridge.acknowledgePurchase(r.token); // left open if this browser could not save it
+  return true;
+}
+async function restoreSkins(tell) { // one-time products belong to the account, so a new device gets them back
+  const r = await Bridge.ownedSkins(), list = r.status === 'ok' && Array.isArray(r.purchases) ? r.purchases : [], had = owned.size; for (const q of list) grantSkin(q, true);
+  if (tell) { const n = owned.size - had; notify(() => [r.status === 'ok' ? tx.restored(n) : tx.packStates.unavailable]); if (state === 'hangar') openHangar(); }
+}
+function pickVehicle(id) {
+  if (state !== 'hangar' || !Object.hasOwn(VEHICLES, id) || id === look.id) return;
+  armed = null; if (garage.has(id)) equip(SKIN[worn[id]]); else { look = VEHICLES[id]; openHangar(); }
+  refocus(`#fleet [data-ride="${id}"]`);
+}
+function unlockVehicle(id) {
+  garage.add(id); sfx.unlock(); notify(() => [tx.rideGot(tx.vehicles[id][0]), tx.rideReady]);
+  if (state === 'hangar') equip(SKIN[worn[id]]); else saveProgress();
+  sfx.play('unlock'); checkMilestones();
+}
+function buyVehicle(id) {
+  const v = VEHICLES[id]; if (!v || state !== 'hangar' || garage.has(id)) return;
+  if (pay(v.price, 'ride_' + id)) unlockVehicle(id); else { openHangar(); refocus('#locked [data-unlock=coins]'); }
+}
+function watchAdForVehicle(id) {
+  const v = VEHICLES[id]; if (!v?.ads || garage.has(id)) return false;
+  return AdManager.showRewarded('vehicle_' + id, () => {
+    if (garage.has(id)) return; views[id] = Math.min(v.ads, views[id] + 1); if (views[id] >= v.ads) { unlockVehicle(id); return; }
+    const n = views[id]; saveProgress(); notify(() => [tx.adCounted(n, v.ads), tx.vehicles[id][0]]); if (state === 'hangar') { openHangar(); refocus('#locked [data-unlock=ad]'); }
+  });
+}
 
-/* ---------- Coin store ----------
-   Everything about money goes through window.GooglePlayBridge. The coins are saved first and the purchase is finished after that,
-   so closing the game at the worst moment delays coins but never loses them, and the token list never pays one purchase twice. */
+/* ---------- Maps ---------- */
+function setLand(q) { if (q === land) return; land = q; chunkArt.clear(); if (sprites.rock) buildSprites(); }
+function showLands() {
+  $('lands').innerHTML = LANDS.map(q => {
+    const has = lands.has(q.id), on = q === land, [name, about] = tx.lands[q.id], sure = armed === 'land_' + q.id;
+    return `<div class="land${on ? ' on' : ''}"><canvas data-land="${q.id}"></canvas><strong>${name}</strong><span class="now">${about}</span>
+      <button type="button" data-land="${q.id}" class="${has ? '' : sure ? 'sure' : 'gems'}" aria-label="${has ? tx.sayLandUse(name) : sure ? tx.spend(tx.gems(q.price)) : tx.sayLand(name, q.price)}"${on || !has && diamonds < q.price ? ' disabled' : ''}>${on ? tx.landOn : has ? tx.landUse : sure ? tx.spend(tx.gems(q.price)) : gemPrice(q.price)}</button></div>`;
+  }).join('') + `<p class="hint" style="grid-column:1/-1">${tx.landsHelp}</p>`;
+  for (const el of $('lands').querySelectorAll('canvas')) previewLand(el, LAND[el.dataset.land]);
+}
+function previewLand(el, q) { // a real piece of that map, always the same one
+  const keep = [land, worldSeed, originX, originY, chunkData], w = 320, h = 180, k = 1.4; el.width = w * k; el.height = h * k;
+  try {
+    land = q; worldSeed = 3647; originX = originY = 0; chunkData = new Map();
+    const c = el.getContext('2d'), z = .52 * k, rocks = []; c.scale(z, z);
+    for (let x = 0; x < 2; x++) { c.drawImage(paintChunk(x, 0), x * CHUNK - 1, -1, CHUNK + 2, CHUNK + 2); rocks.push(...chunkAt(x, 0).rocks); }
+    c.lineJoin = 'round'; for (const o of rocks) { c.save(); c.translate(o.x, o.y); c.rotate(o.rot); c.scale(o.r / 20, o.r / 20); paintRock(c, () => {}, o.art); c.restore(); }
+  } finally { [land, worldSeed, originX, originY, chunkData] = keep; }
+}
+function pickLand(id) {
+  const q = LAND[id], key = 'land_' + id; if (!q || state !== 'hangar' || q === land) return;
+  if (!lands.has(id)) {
+    if (diamonds < q.price) return;
+    if (armed !== key) { armed = key; openHangar('lands'); refocus(`#lands button[data-land="${id}"]`); return; }
+    diamonds -= q.price; lands.add(id); sfx.play('unlock');
+  }
+  armed = null; setLand(q); saveProgress(); sfx.unlock(); sfx.play('buy'); checkMilestones(); openHangar('lands'); refocus('#hangar');
+}
+
+/* ---------- Store ----------
+   Everything about money goes through window.GooglePlayBridge. What was bought is saved first and the purchase is finished after that,
+   so closing the game at the worst moment delays a purchase but never loses it, and the token list never pays one purchase twice. */
 const Bridge = window.GooglePlayBridge, prices = {};
 let packBusy = null, storeState = '';
 function showStore() {
   $('storeTest').hidden = Bridge.mode !== 'mock';
-  $('packs').innerHTML = PACKS.map(q => `<div class="pack">${icon(COIN_ICON)}<strong>${q.coins}</strong><small>${tx.coinWord}</small><button type="button" data-pack="${q.id}" aria-label="${tx.sayPack(q.coins, esc(prices[q.id] || ''))}"${packBusy || Bridge.mode === 'none' ? ' disabled' : ''}>${packBusy === q.id ? tx.packWait : esc(prices[q.id] || tx.packBuy)}</button></div>`).join('');
+  const what = q => q.coins ? tx.bank(full(q.coins)) : tx.gems(full(q.diamonds));
+  for (const [box, key, art] of [['packs', 'coins', SCRAP_ICON], ['gemPacks', 'diamonds', GEM_ICON]]) $(box).innerHTML = PACKS.filter(q => q[key]).map(q => `<div class="pack${q.top ? ' top' : ''}">${icon(art)}<strong>${full(q[key])}</strong><small>${tx.packTags[q.id]}</small><button type="button" data-pack="${q.id}" aria-label="${tx.sayPack(what(q), esc(prices[q.id] || ''))}"${packBusy || Bridge.mode === 'none' ? ' disabled' : ''}>${packBusy === q.id ? tx.packWait : esc(prices[q.id] || tx.packBuy)}</button></div>`).join('');
+  $('restore').disabled = Bridge.mode === 'none';
   $('storeNote').textContent = Bridge.mode === 'none' ? tx.packStates.unavailable : tx.packStates[storeState] || ''; renderAccount();
 }
-const refreshStore = () => { if (state === 'hangar' && hangarTab === 'store') openHangar('store'); };
-async function loadPrices() { const r = await Bridge.products(PACKS.map(q => q.id)); if (r.status === 'ok' && Array.isArray(r.products)) for (const q of r.products) if (typeof q?.price === 'string') prices[q.productId] = q.price; refreshStore(); }
+const refreshStore = () => { if (state === 'hangar' && (hangarTab === 'store' || hangarTab === 'skins')) openHangar(); };
+async function loadPrices() { const r = await Bridge.products([...PACKS.map(q => q.id), ...SKINS.filter(k => k.sku).map(k => k.sku)]); if (r.status === 'ok' && Array.isArray(r.products)) for (const q of r.products) if (typeof q?.price === 'string') prices[q.productId] = q.price; refreshStore(); }
 async function buyPack(id) {
   if (packBusy || state !== 'hangar') return;
   packBusy = id; storeState = ''; sfx.unlock(); refreshStore();
@@ -2208,27 +2516,27 @@ async function buyPack(id) {
   if (r.status === 'purchased') { storeState = grantPack(r) ? '' : 'error'; } else storeState = Object.hasOwn(tx.packStates, r.status) ? r.status : 'error';
   refreshStore();
 }
-function grantPack(r) { // true once the coins are safely in the save
+function grantPack(r) { // true once it is safely in the save
   const pack = PACKS.find(q => q.id === r?.productId), token = r?.token; if (!pack || typeof token !== 'string' || !token) return false;
   if (!orders.includes(token)) {
-    orders.push(token); orders = orders.slice(-MAX_ORDERS); coins = Math.min(MAX_COINS, coins + pack.coins); saveProgress(); sfx.play('unlock');
-    const test = Bridge.mode === 'mock'; notify(() => [tx.packGot(pack.coins), test ? tx.packTest : '']); refreshStore();
+    orders.push(token); orders = orders.slice(-MAX_ORDERS); bank = Math.min(MAX_BANK, bank + (pack.coins || 0)); diamonds = Math.min(MAX_BANK, diamonds + (pack.diamonds || 0)); saveProgress(); sfx.play('unlock');
+    const test = Bridge.mode === 'mock'; notify(() => [tx.packGot(pack.coins ? tx.bank(full(pack.coins)) : tx.gems(full(pack.diamonds))), test ? tx.packTest : '']); refreshStore();
   }
   if (readOrders(readJson('orders')).includes(token)) Bridge.finishPurchase(token); // left open if this browser could not save it
   return true;
 }
-async function claimPurchases() { const r = await Bridge.unfinishedPurchases(); if (r.status === 'ok' && Array.isArray(r.purchases)) r.purchases.forEach(grantPack); }
+async function claimPurchases() { const r = await Bridge.unfinishedPurchases(); if (r.status === 'ok' && Array.isArray(r.purchases)) r.purchases.forEach(grantPack); restoreSkins(); }
 
 /* ---------- Account and online save ----------
    Signed in, the save goes online after every change. `synced` is what both sides last agreed on: if only one side has changed since, that side
    is the newer one. If both have, nothing is overwritten on either side until the player chooses. */
 let account = null, cloud = null, accBusy = false, accState = '', syncTimer = 0; // cloud: the online save that differs from this one
-const progressKey = d => JSON.stringify([d.scrap, d.coins || 0, d.bestWave, Math.floor(d.best), PARTS.map(q => d.hangar[q.id] || 0), SKINS.filter(k => !isFree(k) && d.skins.owned.includes(k.id)).map(k => k.id), STATS.map(k => d.milestones.stats?.[k] || 0)]);
-const untouched = () => !bank && !coins && !best && !bestWave && !stats.kills && PARTS.every(q => !parts[q.id]);
+const progressKey = d => JSON.stringify([goldIn(d), d.diamonds || 0, Object.keys(VEHICLES).filter(id => d.skins.garage?.includes(id)), Object.keys(VEHICLES).map(id => d.skins.views?.[id] || 0), LANDS.filter(q => q.price && d.skins.lands?.includes(q.id)).map(q => q.id), d.bestWave, Math.floor(d.best), PARTS.map(q => d.hangar[q.id] || 0), SKINS.filter(k => !isFree(k) && d.skins.owned.includes(k.id)).map(k => k.id), STATS.map(k => d.milestones.stats?.[k] || 0)]);
+const untouched = () => !bank && !diamonds && garage.size === 1 && !best && !bestWave && !stats.kills && PARTS.every(q => !parts[q.id]);
 function renderAccount() {
   const none = Bridge.mode === 'none', off = accBusy || none ? ' disabled' : '', note = Bridge.mode === 'mock' ? `<p>${tx.accTest}</p>` : '';
   const html = !account ? `<button type="button" data-acc="in"${off}>${accBusy ? tx.packWait : tx.signIn}</button><p>${none ? tx.accNone : tx.accStates[accState] || tx.accWhy}</p>${note}`
-    : `<p>${tx.signedIn} <b><bdi>${esc(account.name || account.id)}</bdi></b></p>` + (cloud ? `<p>${cloud.save ? tx.cloudDiffers(whole(cloud.save.scrap, 1e12), whole(cloud.save.bestWave, 1e6)) : tx.cloudBad}</p>${cloud.save ? `<button type="button" data-acc="load"${off}>${tx.cloudLoad}</button>` : ''}<button type="button" data-acc="keep"${off}>${tx.cloudKeep}</button>`
+    : `<p>${tx.signedIn} <b><bdi>${esc(account.name || account.id)}</bdi></b></p>` + (cloud ? `<p>${cloud.save ? tx.cloudDiffers(full(goldIn(cloud.save)), whole(cloud.save.bestWave, 1e6)) : tx.cloudBad}</p>${cloud.save ? `<button type="button" data-acc="load"${off}>${tx.cloudLoad}</button>` : ''}<button type="button" data-acc="keep"${off}>${tx.cloudKeep}</button>`
       : `<p>${tx.accStates[accState] || ''}</p>`) + `<button type="button" data-acc="out"${off}>${tx.signOut}</button>${note}`;
   for (const el of document.querySelectorAll('.account')) if (el.innerHTML !== html) el.innerHTML = html;
 }
@@ -2318,7 +2626,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyP' || e.code === 'Escape') state === 'paused' ? resume() : pause();
   else if (state === 'levelup') {
     const m = /^(?:Digit|Numpad)([123])$/.exec(e.code);
-    if (m) choose(m[1] - 1);
+    if (m) choose(m[1] - 1); else if (e.code === 'KeyR' && !e.repeat) reroll();
   }
 });
 addEventListener('keyup', e => held.delete(e.code));
@@ -2378,8 +2686,11 @@ $('play').onclick = $('again').onclick = $('deploy').onclick = start;
 for (const b of document.querySelectorAll('.toHangar')) b.onclick = () => openHangar('parts');
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { armed = null; openHangar(b.dataset.tab); } };
 $('fleet').onclick = e => { const b = e.target.closest('button'); if (b) pickVehicle(b.dataset.ride); };
-$('packs').onclick = e => { const b = e.target.closest('button'); if (b) buyPack(b.dataset.pack); };
+$('packs').onclick = $('gemPacks').onclick = e => { const b = e.target.closest('button'); if (b) buyPack(b.dataset.pack); };
 for (const el of document.querySelectorAll('.account')) el.onclick = e => { const b = e.target.closest('button'); if (b) accountDo(b.dataset.acc); };
+$('restore').onclick = () => restoreSkins(true);
+$('lands').onclick = e => { const b = e.target.closest('button'); if (b) pickLand(b.dataset.land); };
+$('locked').onclick = e => { const b = e.target.closest('button'); if (b) b.dataset.unlock === 'ad' ? watchAdForVehicle(look.id) : buyVehicle(look.id); };
 $('skins').onclick = e => { const b = e.target.closest('button'); if (b) pickSkin(b.dataset.skin); };
 $('revive').onclick = () => AdManager.showRewarded('extra_life', revive);
 $('dash').addEventListener('pointerdown', e => { if (panel) return; e.preventDefault(); e.stopPropagation(); dash(); });
@@ -2433,6 +2744,7 @@ onPress($('tools'), b => {
   else if (b.id === 'gear') { pause(); openPanel('settings'); }
   else if (state === 'paused') resume(); else pause();
 });
+onPress($('rerollRow'), reroll);
 onPress($('cards'), b => choose([...$('cards').children].indexOf(b)));
 
 /* ---------- HUD layout ---------- */
@@ -2532,7 +2844,7 @@ function downloadSave() {
 function checkImport() {
   const { save, error } = parseSave($('saveText').value); found = save || null;
   if (error) { saveNote(tx.importErr[error], 'bad'); return; }
-  saveNote([tx.importFound(whole(save.scrap, 1e12), whole(save.bestWave, 1e6), readDone(save.milestones).length), tx.importReplace(bank, topWave(), save.coins === undefined ? null : [coins, whole(save.coins, MAX_COINS)]), state === 'paused' ? tx.importRun : ''].join(' ').trim(), 'good');
+  saveNote([tx.importFound(full(goldIn(save)), whole(save.bestWave, 1e6), readDone(save.milestones).length), tx.importReplace(full(bank), topWave(), save.diamonds === undefined ? null : [diamonds, whole(save.diamonds, MAX_BANK)]), state === 'paused' ? tx.importRun : ''].join(' ').trim(), 'good');
 }
 function showSettings() {
   renderAccount();
@@ -2705,7 +3017,7 @@ function startBuff(id) {
 function stepRescue(dt) {
   const p = player, b = p.buff; p.rescueCd = Math.max(0, p.rescueCd - dt);
   if (crate) {
-    if (Math.hypot(crate.x - p.x, crate.y - p.y) < RESCUE.r + p.r + 8) { const id = crate.id; crate = null; startBuff(id); }
+    if (Math.hypot(crate.x - p.x, crate.y - p.y) < RESCUE.r + p.r + 8) { const id = crate.id; crate = null; stats.crates++; startBuff(id); checkMilestones(); }
     else if ((crate.t -= dt) <= 0) { explode(crate.x, crate.y, BUFFS[crate.id].color, 10, 140, 4); crate = null; sfx.play('expire'); }
   } else if (!b && p.hp > 0 && p.hp <= p.maxHp * RESCUE.hp && p.rescueCd <= 0 && p.rescueWave !== wave) sendCrate();
   if (!b) return;
@@ -2737,7 +3049,7 @@ function checkNumbers() {
   if (!num(p.hp)) p.hp = p.maxHp;
   const c = p.camp; if (!num(c.x + c.y + c.t + c.next)) { c.x = p.x; c.y = p.y; c.t = c.next = c.stage = 0; }
   p.inv = Math.min(p.inv, MAX_INV); if (p.driven > 1e6) { p.driven = 0; p.lastTread = 0; }
-  if (!num(bank)) bank = 0; if (!num(coins)) coins = 0; if (!num(runScrap)) runScrap = 0; if (!num(scrapPart)) scrapPart = 0;
+  if (!num(bank)) bank = 0; if (!num(diamonds)) diamonds = 0; if (!num(runScrap)) runScrap = 0; if (!num(scrapPart)) scrapPart = 0;
   kills = Math.min(kills, MAX_TOTAL); for (const k of STATS) stats[k] = num(stats[k]) ? Math.min(stats[k], MAX_TOTAL) : 0;
   const sound = e => num(e.x + e.y + e.hp + e.kx + e.ky); if (enemies.every(sound)) return;
   const lost = boss && !sound(boss); enemies = enemies.filter(sound); if (lost) { boss = null; clearHazards(); startWave(wave + 1); }
@@ -2752,7 +3064,10 @@ function moveInput() {
 }
 
 /* ---------- Effects ---------- */
-const particleCap = () => low ? 140 : MAX_PARTICLES, few = n => Math.min(low ? Math.ceil(n * .35) : n, particleCap() - particles.length);
+// crowd: 0 on a calm field, 1 when shells, sparks and numbers cover it. Your own effects thin out as it rises; enemy shots never do.
+let crowd = 0;
+const readCrowd = () => { crowd += (clamp((bullets.length + particles.length * .35 + beams.length * 4 + texts.length * 2 + missiles.length * 2 - 110) / 260, 0, 1) - crowd) * .08; };
+const particleCap = () => low ? 140 : MAX_PARTICLES, few = n => Math.min(Math.ceil(n * (low ? .35 : 1) * (1 - .6 * crowd)), particleCap() - particles.length), textCap = () => crowd > .5 ? 22 : MAX_TEXTS;
 function explode(x, y, color, n, speed, size = 4) {
   n = few(n);
   for (let i = 0; i < n; i++) {
@@ -2777,10 +3092,10 @@ function floatText(x, y, amount, color, size, sign = '') {
   let top = null;
   for (let row = 0; row <= STACK; row++) {
     const under = texts.find(t => t.life > .25 && Math.abs(t.x - fresh.x) < wide(t) + wide(fresh) && Math.abs(t.y - fresh.y) < (t.size + size) * .5);
-    if (!under) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return fresh; }
+    if (!under) { while (texts.length >= textCap()) texts.shift(); texts.push(fresh); return fresh; }
     top = under; fresh.y = under.y - (under.size + size) * .5 - .5;
   }
-  if (top.color !== color) { if (texts.length >= MAX_TEXTS) texts.shift(); texts.push(fresh); return fresh; }
+  if (top.color !== color) { while (texts.length >= textCap()) texts.shift(); texts.push(fresh); return fresh; }
   top.amount += amount; top.str = top.sign + short(top.amount); top.life = Math.max(top.life, .6);
   return top;
 }
@@ -3131,7 +3446,7 @@ function stepBoss(dt) {
   else if (b.t <= 0) restBoss(b, -.6);
 }
 function bossDown(b) {
-  boss = null; stats.bosses++; stats[b.id]++; checkMilestones();
+  boss = null; stats.bosses++; stats[b.id]++; diamonds = Math.min(MAX_BANK, diamonds + BOSS_DIAMONDS); freeRerolls++; notify(() => [tx.bossGift(BOSS_DIAMONDS), tx.bossGiftWhy]); checkMilestones();
   for (let i = 0; i < 5; i++) explode(b.x + rnd(-45, 45), b.y + rnd(-45, 45), i % 2 ? '#ffb547' : b.k.color, 34, 420, 8);
   explode(b.x, b.y, '#ffffff', 30, 300, 6); ring(b.x, b.y, 260, .7, b.k.color, 10); ring(b.x, b.y, 170, .5, '#ffffff', 5);
   shake(1); sfx.play('bossDown');
@@ -3205,7 +3520,9 @@ function hurtPlayer(dmg, e) {
     ring(p.x, p.y, 90, .5, '#c9a6ff', 7); sfx.play('shield');
   } player.flash = .16;
   shake(dmg >= 20 ? .7 : .5); sfx.play('hurt');
-  floatText(player.x, player.y - 26, dmg, '#ff6b83', 22, '-');
+  // Hits in quick succession add into one number above the hull, so a swarm cannot hide you behind a column of them
+  const t = p.hurtText;
+  if (t && t.life > .15 && texts.includes(t)) { t.amount += dmg; t.str = '-' + short(t.amount); t.x = p.x; t.y = p.y - 40; t.life = .75; } else p.hurtText = floatText(p.x, p.y - 40, dmg, '#ff6b83', 22, '-');
   explode(player.x, player.y, skin.trim, 12, 220, 4);
   const hx = player.x - e.x, hy = player.y - e.y, hd = Math.hypot(hx, hy) || 1;
   sparks(player.x - hx / hd * player.r, player.y - hy / hd * player.r, hx / hd, hy / hd, 10);
@@ -3264,18 +3581,18 @@ const GUNS = {
     fire(p, dmg) { for (let i = 0; i < p.shots; i++) shell(p.aim + (i - (p.shots - 1) / 2) * Math.min(.13, .7 / p.shots), dmg, true); } },
   // Two barrels, three quick pulses, then a pause. stepBurst() fires the pulses.
   twin:    { id:'twin', rate:1.5, muzzle:32, range:() => RANGE, v:1.65, sound:null,
-    fire(p, dmg) { p.burst = PULSES; p.burstCd = 0; p.burstDmg = dmg * 1.9 / PULSES; } },
+    fire(p, dmg) { p.burst = PULSES; p.burstCd = 0; p.burstDmg = dmg * 1.75 / PULSES; } },
   // A spread of unguided rockets. Each hits what it touches and everything beside it, so crowds suffer most.
   rockets: { id:'rockets', rate:1.05, muzzle:28, range:() => 345, v:.95, sound:'launch',
     fire(p, dmg) {
-      const n = Math.min(9, 2 + Math.floor(Math.min(parts.hpods, 12) / 3) + p.shots - 1), each = dmg * 2.35 * stat('hpods') / 100 * p.shots / n;
-      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * Math.min(.1, .55 / n), each * .5, true, { type:'pod', v:p.shotV * rnd(.94, 1.06), blast:Math.min(150, 50 * p.area), boom:each * .5 * p.areaDmg });
+      const n = Math.min(9, 2 + Math.floor(Math.min(parts.hpods, 12) / 3) + p.shots - 1), each = dmg * 2.5 * stat('hpods') / 100 * p.shots / n;
+      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * Math.min(.1, .3 / n), each * .5, true, { type:'pod', v:p.shotV * rnd(.94, 1.06), blast:Math.min(150, 50 * p.area), boom:each * .5 * p.areaDmg });
     } },
   // Slow, far-reaching and guided: each one turns after its own target
   guided:  { id:'guided', rate:.95, muzzle:24, range:() => stat('sseek'), v:.95, sound:'glide',
     fire(p, dmg, target) {
-      const n = Math.min(6, p.shots), each = dmg * 2.6 * p.shots / n, used = new Set([target]);
-      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * .3, each * .45, true, { type:'glide', v:p.shotV * .55, top:p.shotV, turn:6 * stat('sseek') / 500, target:i ? missileTarget(i % 2 > 0, used) : target, blast:Math.min(160, 54 * p.area), boom:each * .55 * p.areaDmg });
+      const n = Math.min(6, p.shots), each = dmg * 2.75 * p.shots / n, used = new Set([target]);
+      for (let i = 0; i < n; i++) shell(p.aim + (i - (n - 1) / 2) * .3, each * .45, true, { type:'glide', v:Math.max(p.shotV * .55, Math.min(p.shotV, p.speed * 1.1)), top:p.shotV, turn:6 * stat('sseek') / 500, target:i ? missileTarget(i % 2 > 0, used) : target, blast:Math.min(160, 54 * p.area), boom:each * .55 * p.areaDmg });
     } }
 };
 function shell(a, dmg, aimed, extra) {
@@ -3732,7 +4049,8 @@ function stepEffects(dt) {
   if (state === 'play' && speed > 12) {
     const was = p.hull; p.hull = turnTo(p.hull, Math.atan2(p.vy, p.vx), 1 - Math.exp(-dt * (flying() ? 7 : 11))); p.driven += speed * dt;
     p.bank += (clamp((p.hull - was) / dt * .16, -.75, .75) - p.bank) * Math.min(1, dt * 9); // aircraft lean into turns
-    if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; if (p.form === 'tank') treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE }); }
+    if (p.driven - p.lastTread > 9) { p.lastTread = p.driven; if (p.form === 'tank') treads.push({ x:p.x, y:p.y, a:p.hull, life:TREAD_LIFE });
+      if (skin.fx && p.form === 'tank' && !low && !calm.matches && particles.length < 200) { const a = p.hull + Math.PI + rnd(-.35, .35), life = rnd(.35, .7); particles.push({ x:p.x + Math.cos(a) * 24, y:p.y + Math.sin(a) * 24, vx:Math.cos(a) * 60, vy:Math.sin(a) * 60, life, max:life, size:rnd(2, 4.5), color:skin.fx[Math.random() < .5 ? 0 : 1] }); } }
   }
   if (speed <= 12) p.bank *= Math.exp(-dt * 6);
   for (const t of treads) t.life -= dt * (ride.air ? 3 : 1);
@@ -3754,10 +4072,8 @@ function stepEffects(dt) {
 
 /* ---------- Level up ---------- */
 let cardsAt = 0;
-function levelUp() {
-  const p = player;
-  p.xp = Math.max(0, p.xp - xpNeeded(p.level)); p.level = Math.min(MAX_LEVEL, p.level + 1);
-  const pool = [...UPGRADES];
+function drawChoices(skip = []) { // skip: cards just rerolled away, so all three change
+  const p = player, pool = UPGRADES.filter(u => !skip.includes(u));
   choices = [];
   while (choices.length < 3) { // weighted draw without repeats; the first card is always a weapon, so no run is left without firepower
     const from = choices.length ? pool : pool.filter(u => WEAPONS.has(u.id));
@@ -3766,16 +4082,34 @@ function levelUp() {
     choices.push(...pool.splice(pool.indexOf(from[i]), 1));
   }
   choices.sort(() => Math.random() - .5);
-  showCards();
-  // A short lock, so a tap already on its way does not pick a card by accident
+}
+function lockCards() { // a short lock, so a tap already on its way does not pick a card by accident
   cardsAt = performance.now() + 220; $('cards').classList.add('locked');
   setTimeout(() => $('cards').classList.remove('locked'), 220);
+}
+/* Reroll: swaps the three cards for three others. A run starts with two free ones and every boss adds one. After those it costs coins, twice as many each time. */
+const FREE_REROLLS = 2, REROLL_COST = 100;
+let freeRerolls = 0, paidRerolls = 0;
+const rerollCost = () => freeRerolls > 0 ? 0 : Math.min(1e6, REROLL_COST * 2 ** paidRerolls);
+function reroll() {
+  const cost = rerollCost(); if (state !== 'levelup' || panel || performance.now() < cardsAt || cost > bank) return;
+  if (cost) { bank -= cost; paidRerolls++; } else freeRerolls--;
+  stats.rerolls++; saveProgress(); drawChoices(choices); showCards(); lockCards(); sfx.play('pick'); checkMilestones();
+}
+function showReroll() {
+  const cost = rerollCost(), b = $('reroll'); b.disabled = cost > bank; b.setAttribute('aria-label', tx.sayReroll(cost && full(cost)));
+  b.innerHTML = `${icon(REROLL_ICON)}<span>${tx.reroll}</span>${cost ? price(cost) : `<span>(${tx.rerollFree(freeRerolls)})</span>`}`;
+}
+function levelUp() {
+  const p = player;
+  p.xp = Math.max(0, p.xp - xpNeeded(p.level)); p.level = Math.min(MAX_LEVEL, p.level + 1);
+  drawChoices(); showCards(); lockCards();
   $('xp').classList.remove('flash'); $('xp').offsetWidth; $('xp').classList.add('flash');
   sfx.play('level'); setState('levelup');
 }
 function showCards() {
   const p = player;
-  $('luTitle').textContent = tx.levelUp(p.level);
+  $('luTitle').textContent = tx.levelUp(p.level); showReroll();
   $('cards').innerHTML = choices.map((u, i) => {
     const n = p.taken[u.id] || 0, l = lvOf(n, u.max), mk = mkOf(n, u.max), over = l === u.max, [name, text] = tx.ups[u.id];
     return `<button type="button" data-id="${u.id}" style="--c:${u.color}">${icon(u.icon)}<span class="txt"><strong>${over ? tx.overclock(name) : name}${over ? mkBadge(mk + 1) : mkBadge(mk)}</strong><span class="now">${text(n)}</span>${pips(over ? 0 : l + 1, u.max)}</span><kbd>${i + 1}</kbd></button>`;
@@ -4030,7 +4364,7 @@ function drawArsenal(p, alive, seen) { // under the machines: mines, airstrike m
   if (alive && p.flame && p.flameT > 0) {
     const R = Math.min(230, F.flame(p.flame).reach * Math.sqrt(p.area)), t = calm.matches ? 0 : clock * 22;
     for (const [k, w, col] of [[1, 1, '#ff5a1f'], [.8, .72, '#ff9a2e'], [.52, .45, '#ffe08a']]) {
-      ctx.fillStyle = col; ctx.globalAlpha = .4 * p.flameT / .15; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.flameA) * 16, p.y + Math.sin(p.flameA) * 16);
+      ctx.fillStyle = col; ctx.globalAlpha = (.4 - .2 * crowd) * p.flameT / .15; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(p.flameA) * 16, p.y + Math.sin(p.flameA) * 16);
       for (let i = -4; i <= 4; i++) { const a = p.flameA + i / 4 * FLAME_ARC * w, d = R * k * (1 - .1 * (i / 4) ** 2) * (.88 + .12 * Math.sin(t + i * 2.3 + k * 9)); ctx.lineTo(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d); }
       ctx.closePath(); ctx.fill();
     }
@@ -4113,9 +4447,9 @@ function draw() {
   drawTerrain(...box);
   if (state === 'title' || state === 'hangar' && hangarFrom === 'title') { drawTitleField(hw, hh); drawStick(); return; }
 
-  drawTreads();
+  readCrowd(); drawTreads();
   const alive = state !== 'dying' && state !== 'over' && state !== 'hangar';
-  if (alive && player.aura) drawAura(player);
+  if (alive && player.aura) { ctx.globalAlpha = 1 - .45 * crowd; drawAura(player); ctx.globalAlpha = 1; }
   drawRocks(...box);
   if (alive && ride.air && player.form === 'tank' && !low) drawJetShadow(player);
   if (alive) drawCamp(player.camp);
@@ -4127,13 +4461,15 @@ function draw() {
   for (const g of gems) if (seen(g)) stamp(g.value > 1 ? sprites.gemBig : sprites.gem, g.x, g.y + Math.sin(clock * 4 + g.seed) * 2);
   for (const c of chips) if (seen(c)) stamp(sprites.chip, c.x, c.y, c.rot);
   for (const air of [false, true]) for (const e of enemies) if (e.kind !== 'boss' && !e.dead && !e.k.air === !air && seen(e)) drawEnemy(e); // a boss destroyed in the same instant as the tank is still listed here
-  for (const b of bullets) {
+  ctx.globalAlpha = 1 - .4 * crowd;
+  for (const b of bullets) if (seen(b)) {
     const gone = b.gone; if (b.aimed && gone < b.mz - 5) continue; // still inside the barrel
     const k = clamp(1 - (gone - b.mz) / 90, 0, 1); // spread shots fan out from the muzzle, not from the hull
     stamp(sprites[b.type || 'tracer'], b.x + b.mx * k, b.y + b.my * k, Math.atan2(b.dy, b.dx));
   }
   for (const m of missiles) stamp(sprites.missile, m.x, m.y, m.a);
   ctx.fillStyle = '#ffd98a'; for (const b of bombs) ctx.fillRect(b.x - 3.5, b.y - 3.5, 7, 7);
+  ctx.globalAlpha = 1;
   if (boss) drawBoss(boss);
   if (alive && player.saw.count) for (let i = 0; i < player.saw.count; i++) stamp(sprites.saw, ...sawAt(player, i), calm.matches ? 0 : -clock * 14);
   if (alive && player.buff) drawBuffMarks(seen);
@@ -4141,9 +4477,7 @@ function draw() {
   if (alive) { if (player.escort) drawEscorts(player); drawCharging(player); drawPlayer(); }
   drawFalling();
   if (alive && player.inv > .55) { ctx.strokeStyle = '#c9a6ff'; ctx.lineWidth = 3; ctx.globalAlpha = Math.min(1, player.inv); ctx.beginPath(); ctx.arc(player.x, player.y, 40, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
-  for (const m of rockets) stamp(sprites.rocket, m.x, m.y, m.a);
   drawBolts(); drawBeams();
-  for (const o of orbs) if (seen(o)) o.type === 'plasma' ? stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3) : stamp(sprites[o.type], o.x, o.y, o.a);
   drawPulses();
   for (const q of rings) {
     const k = q.t / q.dur; ctx.globalAlpha = 1 - k; ctx.strokeStyle = q.color; ctx.lineWidth = q.width * (1 - k * .7);
@@ -4152,16 +4486,20 @@ function draw() {
   ctx.globalAlpha = 1;
 
   if (!low) ctx.globalCompositeOperation = 'lighter';
-  for (const q of particles) {
+  for (const q of particles) if (seen(q)) {
     const k = q.life / q.max, z = q.size * (.4 + k * .8);
-    ctx.globalAlpha = k;
+    ctx.globalAlpha = k * (1 - .45 * crowd);
     if (q.streak) {
       ctx.strokeStyle = q.color; ctx.lineWidth = q.size; ctx.beginPath();
       ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * .045, q.y - q.vy * .045); ctx.stroke(); continue;
     }
     ctx.fillStyle = q.color; ctx.fillRect(q.x - z / 2, q.y - z / 2, z, z);
   }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  if (alive && crowd > .1) { ctx.globalAlpha = Math.min(1, crowd * 1.6); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(player.x, player.y, 27, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; } // so you never lose yourself
+  // Everything that can hurt you goes over your own effects
+  for (const m of rockets) stamp(sprites.rocket, m.x, m.y, m.a);
+  for (const o of orbs) if (seen(o)) o.type === 'plasma' ? stamp(sprites.orb, o.x, o.y, calm.matches ? 0 : clock * 3) : stamp(sprites[o.type], o.x, o.y, o.a);
   ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#0d0f1acc';
   for (const t of texts) {
     ctx.globalAlpha = Math.min(1, t.life * 3); ctx.font = `800 ${t.size}px ${FONT}`;
@@ -4300,7 +4638,7 @@ function setLanguage(lang) { settings.lang = lang; saveSettings(); showLanguage(
 for (const b of document.querySelectorAll('.lang')) b.onclick = e => { setLanguage(settings.lang === 'ar' ? 'en' : 'ar'); if (e.detail) b.blur(); }; // so Enter still starts the game after a tap
 
 applyQuality(); setState('title'); showLanguage(); catchUp();
-Bridge.onPurchase(grantPack); claimPurchases(); loadPrices(); resumeAccount();
+Bridge.onPurchase(r => { if (!grantSkin(r)) grantPack(r); }); claimPurchases(); loadPrices(); resumeAccount();
 requestAnimationFrame(frame);
 })();
 </script>
